@@ -1,1 +1,50 @@
+name: Clinic OS CI
 
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Compile clinical bundle (when content exists)
+        run: |
+          if [ -d "content" ] && [ -n "$(find content -name '*.md' -print -quit)" ]; then
+            python -m clinic_core.build_bundle
+          else
+            echo "Skipping bundle compile until medical content is added."
+          fi
+
+      - name: Set up Node.js (for PWA syntax check)
+        if: ${{ hashFiles('docs/**/*.js') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        if: ${{ hashFiles('docs/**/*.js') != '' }}
+        run: |
+          for f in docs/sw.js docs/js/*.js; do
+            if [ -f "$f" ]; then
+              echo "Checking $f"
+              node --check "$f"
+            fi
+          done
