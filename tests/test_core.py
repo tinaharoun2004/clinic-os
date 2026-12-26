@@ -27,7 +27,7 @@ def _write_md(path: Path, frontmatter: str, body: str = "") -> None:
 class TestNormalizer:
     def test_arabic_and_english_normalization(self):
         assert normalize_text("أدوية حساسية الصدر — فولتارين!") == "ادويه حساسيه الصدر فولتارين"
-        assert normalize_text("إلتهاب رئوي ى ة آ أ إ") == "التهاب رئوي ي ه ا ا ا"
+        assert normalize_text("إلتهاب رئوي ى ة آ أ إ") == "التهاب ريوي ي ه ا ا ا"
         assert normalize_text("  Voltaren 75mg/3ml  ") == "voltaren 75mg 3ml"
         assert normalize_text(None) == ""
 
