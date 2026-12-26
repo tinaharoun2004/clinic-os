@@ -1,0 +1,97 @@
+"""Compile Clinic OS Markdown content into an offline-first JSON bundle for PWA."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .graph_builder import build_clinical_graph
+
+
+def compute_bundle_hash(payload: dict[str, Any]) -> str:
+    """Compute a deterministic short SHA-256 hash over content (excluding timestamps)."""
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+
+
+def compile_bundle(content_dir: Path, output_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate content, build bidirectional graph, and write clinic_bundle.json & meta.json."""
+    graph, errors = build_clinical_graph(content_dir)
+    if errors:
+        error_lines = "\n".join(f"  - {e}" for e in errors)
+        raise ValueError(f"Clinic OS build failed with {len(errors)} error(s):\n{error_lines}")
+
+    counts = {
+        "drugs": len(graph["drugs"]),
+        "diseases": len(graph["diseases"]),
+        "cases": len(graph["cases"]),
+        "pearls": len(graph["pearls"]),
+        "total_searchable": len(graph["search_index"]),
+    }
+
+    bundle_hash = compute_bundle_hash(graph)
+    meta = {
+        "app": "Clinic OS",
+        "schema_version": __version__,
+        "bundle_hash": bundle_hash,
+        "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "counts": counts,
+    }
+
+    bundle = {
+        "meta": meta,
+        **graph,
+    }
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = output_dir / "clinic_bundle.json"
+    meta_path = output_dir / "meta.json"
+
+    bundle_path.write_text(
+        json.dumps(bundle, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    meta_path.write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return bundle, meta
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build Clinic OS offline PWA bundle.")
+    parser.add_argument(
+        "--content-dir",
+        type=Path,
+        default=Path("content"),
+        help="Path to the Markdown content directory (default: content)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("docs/data"),
+        help="Output directory for generated JSON files (default: docs/data)",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        _, meta = compile_bundle(args.content_dir, args.output_dir)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    print(
+        f"Clinic OS bundle built successfully! "
+        f"hash={meta['bundle_hash']} counts={meta['counts']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
