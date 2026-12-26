@@ -27,7 +27,9 @@ formulations:
     mg_per_ml: 1
     allowed_routes: [IV_infusion]
     forbidden_routes:
-
+      - route: IV_bolus
+        severity: fatal
+        reason: ممنوع الحقن الوريدي المباشر (IV Bolus) أو العضل — يُعطى فقط بالتنقيط المستمر المضبوط (Syringe Pump) مع مراقبة الضغط والـ ECG.
 iv_compatibility:
   ns_09: true
   ringer: false

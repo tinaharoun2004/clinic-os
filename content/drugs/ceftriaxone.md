@@ -7,7 +7,6 @@ drug_class: Antibiotic — 3rd-Generation Cephalosporin
 search_aliases:
   - سيفترياكسون
   - زوراكسون
-  - وينترياكسف
   - روسيفين
   - سيفاكسون
   - مضاد حيوي وريدي
@@ -31,14 +30,18 @@ formulations:
     mg_per_ml: 100
     allowed_routes: [IV_slow, IV_infusion]
     forbidden_routes:
-
+      - route: IV_with_calcium_or_ringer
+        severity: fatal
+        reason: ممنوع خلطه أو إعطاؤه في نفس الخط مع محلول الرنجر (Ringer) أو أي محلول يحتوي كالسيوم — يسبب ترسّباً قاتلاً في الرئة والكلى.
   - form: vial_im
     label: IM Vial 1000mg (with Lidocaine solvent)
     strength_mg: 1000
     volume_ml: 3.5
     allowed_routes: [IM]
     forbidden_routes:
-
+      - route: IV_lidocaine_vial
+        severity: fatal
+        reason: "أمبول العضل المُذاب في ليدوكايين ممنوع حقنه بالوريد نهائياً!"
 iv_compatibility:
   ns_09: true
   ringer: false
