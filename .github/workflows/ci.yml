@@ -23,9 +23,13 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run pytest suite
-        run: pytest -v
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -v
 
       - name: Compile clinical bundle (when content exists)
+        env:
+          PYTHONPATH: .
         run: |
           if [ -d "content" ] && [ -n "$(find content -name '*.md' -print -quit)" ]; then
             python -m clinic_core.build_bundle
