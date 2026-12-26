@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+docs/data/clinic_bundle.json
+docs/data/meta.json
+.DS_Store
+.obsidian/workspace*.json
