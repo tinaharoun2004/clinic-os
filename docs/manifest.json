@@ -1,0 +1,19 @@
+{
+  "name": "Clinic OS \u2014 Clinical Decision Support",
+  "short_name": "Clinic OS",
+  "description": "Offline-First Personal Clinical Decision Support & Egyptian Drug Reference",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

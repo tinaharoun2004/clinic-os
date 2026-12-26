@@ -1,1 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Clinic OS">
+  <title>Clinic OS — Clinical Decision Support</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- ==================== IPAD / DESKTOP SIDEBAR ==================== -->
+  <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+    <div class="sb-brand">
+      <img src="./icon.png" alt="Clinic OS" class="brand-logo" width="34" height="34">
+      <div>
+        <h1>Clinic OS</h1>
+        <small>Offline ER &amp; OPD Reference</small>
+      </div>
+    </div>
 
+    <div class="sb-status-row">
+      <span class="status-pill" id="sbNetStatus">● Offline Ready</span>
+      <span class="status-pill muted" id="sbBundleVersion">v1.0</span>
+    </div>
+
+    <div class="sb-group-lbl">CLINICAL LIBRARY</div>
+    <nav class="sb-nav">
+      <button class="sb-item active" data-route="home">
+        <span class="sb-ico">🩺 Dashboard</span>
+      </button>
+      <button class="sb-item" data-route="diseases">
+        <span class="sb-ico">📋 Diseases &amp; Protocols</span>
+        <span class="sb-badge" id="cntDiseases">0</span>
+      </button>
+      <button class="sb-item" data-route="drugs">
+        <span class="sb-ico">💊 Egyptian Drug Library</span>
+        <span class="sb-badge" id="cntDrugs">0</span>
+      </button>
+      <button class="sb-item" data-route="cases">
+        <span class="sb-ico">🗂️ Cases &amp; Analyzed Rx</span>
+        <span class="sb-badge" id="cntCases">0</span>
+      </button>
+      <button class="sb-item" data-route="pearls">
+        <span class="sb-ico">⚡ Clinical Pearls</span>
+        <span class="sb-badge" id="cntPearls">0</span>
+      </button>
+    </nav>
+
+    <div class="sb-group-lbl">POINT-OF-CARE TOOLS</div>
+    <nav class="sb-nav">
+      <button class="sb-item" data-route="tools">
+        <span class="sb-ico">🧮 Calculators &amp; Rx Check</span>
+        <span class="sb-badge accent" id="cntScratchpad">0</span>
+      </button>
+      <button class="sb-item" data-route="notes">
+        <span class="sb-ico">📝 Quick Shift Notes</span>
+        <span class="sb-badge" id="cntNotes">0</span>
+      </button>
+    </nav>
+
+    <div class="sb-footer">
+      <button class="btn-ghost full" id="btnThemeToggle" type="button">☀️ Light / Dark Mode</button>
+      <button class="btn-ghost full" id="btnCheckUpdate" type="button">🔄 Check Library Update</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="app-main">
+    <!-- STICKY TOPBAR + COMMAND SEARCH -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="mobile-brand" data-route="home">
+          <img src="./icon.png" alt="" width="28" height="28">
+          <span class="mobile-brand-title">Clinic OS</span>
+        </div>
+
+        <div class="search-shell">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="globalSearch"
+            class="search-input"
+            dir="auto"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Search drug, Egyptian brand, disease, symptom... / ابحث بالدواء أو المرض"
+            aria-label="Global clinical search"
+          >
+          <button type="button" id="btnClearSearch" class="search-clear hidden" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn mobile-only" id="btnMobileTheme" title="Toggle Theme" aria-label="Toggle theme">🌓</button>
+          <span class="net-dot" id="topNetDot" title="Network status"></span>
+        </div>
+      </div>
+
+      <!-- PERSISTENT PATIENT SAFETY FILTER BAR -->
+      <div class="safety-bar" id="safetyBar" role="region" aria-label="Patient Safety Filters">
+        <div class="safety-bar-scroll">
+          <span class="safety-label">SAFETY:</span>
+
+          <div class="peds-chip-wrap">
+            <button type="button" class="safety-chip" data-flag="pediatric">👶 Child</button>
+            <div class="weight-input-wrap" id="weightInputWrap">
+              <input
+                type="number"
+                id="childWeightInput"
+                class="weight-input"
+                min="1"
+                max="120"
+                step="0.5"
+                inputmode="decimal"
+                placeholder="kg"
+                aria-label="Child weight in kg"
+              >
+              <span class="weight-unit">kg</span>
+            </div>
+          </div>
+
+          <button type="button" class="safety-chip" data-flag="asthma">🫁 Asthma</button>
+          <button type="button" class="safety-chip" data-flag="renal_impairment">🫘 Renal/AKI</button>
+          <button type="button" class="safety-chip" data-flag="peptic_ulcer">🔥 PUD/Ulcer</button>
+          <button type="button" class="safety-chip" data-flag="pregnancy">🤰 Pregnancy</button>
+          <button type="button" class="safety-chip" data-flag="elderly">👴 Elderly</button>
+          <button type="button" class="safety-chip" data-flag="glaucoma_bph">👁️ Glaucoma/BPH</button>
+
+          <button type="button" class="safety-reset hidden" id="btnResetSafety">✕ Clear</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ACTIVE SAFETY BANNER (shows summary when filters are active) -->
+    <div id="activeSafetyBanner" class="active-safety-banner hidden"></div>
+
+    <!-- UPDATE AVAILABLE BANNER -->
+    <div id="updateBanner" class="update-banner hidden">
+      <span>✨ A newer medical library version is ready from GitHub.</span>
+      <button type="button" class="btn-primary sm" id="btnApplyUpdate">Update Now</button>
+    </div>
+
+    <!-- DYNAMIC PAGE VIEWPORT -->
+    <main class="view-container" id="mainView" tabindex="-1">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading Clinic OS offline library...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+    <button class="bn-item active" data-route="home">
+      <span class="bn-ico">🩺</span>
+      <span>Home</span>
+    </button>
+    <button class="bn-item" data-route="diseases">
+      <span class="bn-ico">📋</span>
+      <span>Diseases</span>
+    </button>
+    <button class="bn-item" data-route="drugs">
+      <span class="bn-ico">💊</span>
+      <span>Drugs</span>
+    </button>
+    <button class="bn-item" data-route="tools">
+      <span class="bn-ico">🧮</span>
+      <span>Tools</span>
+    </button>
+    <button class="bn-item" data-route="notes">
+      <span class="bn-ico">📝</span>
+      <span>Notes</span>
+    </button>
+  </nav>
+
+  <!-- ==================== LIVE DRUG SLIDE-OVER DRAWER ==================== -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drug-drawer hidden" id="drugDrawer" role="dialog" aria-modal="true" aria-label="Drug Details">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-eyebrow">EGYPTIAN DRUG CARD</span>
+        <h2 id="drawerTitle">Drug</h2>
+      </div>
+      <div class="drawer-header-actions">
+        <button type="button" class="btn-outline sm" id="btnAddDrawerToRx">+ Rx Check</button>
+        <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="Close drug card">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- MODULAR ZERO-TOKEN SCRIPTS -->
+  <script src="./js/store.js"></script>
+  <script src="./js/search.js"></script>
+  <script src="./js/safety_engine.js"></script>
+  <script src="./js/calculators.js"></script>
+  <script src="./js/renderers.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
