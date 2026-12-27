@@ -22,6 +22,25 @@ VALID_DOSAGE_RULES = {"mg/kg", "mcg/kg", "ml/kg", "mg/m2", "fixed", "block"}
 VALID_TIMING_UNITS = {"s", "min", "h", "d", "wk", "mo", "a"}
 VALID_DOSE_TYPES = {"ordered", "calculated"}
 
+# v2.1 Guided Clinical Drug Selector taxonomy (for specialty packs & UI browsing)
+VALID_DRUG_CATEGORIES = {
+    "analgesics",
+    "antibiotics",
+    "respiratory",
+    "cardio",
+    "gi",
+    "endocrine",
+    "cns",
+    "urology",
+    "dermatology",
+    "ophthalmology_ent",
+    "iv_fluids",
+    "oncology",
+    "vitamins",
+    "other",
+}
+VALID_DRUG_POTENCIES = {"weak", "moderate", "strong", "maintenance", "emergency"}
+
 CORE_SAFETY_FLAG_KEYS = (
     "asthma",
     "renal_impairment",
@@ -276,6 +295,24 @@ def _validate_drug(
     for field in ("generic_name", "arabic_name", "drug_class"):
         if not _is_non_empty_str(record.get(field)):
             errors.append(f"{source}: drug missing required string field '{field}'.")
+
+    # Optional v2.1 Guided Drug Selector & Triple Imaging fields
+    if "category" in record and record.get("category") is not None:
+        if record.get("category") not in VALID_DRUG_CATEGORIES:
+            errors.append(
+                f"{source}: 'category' must be in {sorted(VALID_DRUG_CATEGORIES)} (got {record.get('category')!r})."
+            )
+    if "subclass" in record and record.get("subclass") is not None:
+        if not _is_non_empty_str(record.get("subclass")):
+            errors.append(f"{source}: 'subclass' must be a non-empty string if provided.")
+    if "potency" in record and record.get("potency") is not None:
+        if record.get("potency") not in VALID_DRUG_POTENCIES:
+            errors.append(
+                f"{source}: 'potency' must be in {sorted(VALID_DRUG_POTENCIES)} (got {record.get('potency')!r})."
+            )
+    if "image" in record and record.get("image") is not None:
+        if not _is_non_empty_str(record.get("image")):
+            errors.append(f"{source}: 'image' must be a non-empty relative path string if provided.")
 
     # Optional v2 descriptive fields
     if "mechanism_of_action" in record and not _is_non_empty_str(record.get("mechanism_of_action")):

@@ -250,6 +250,8 @@ def load_eg_market_records(
                         "company": str(row[5] or "").strip(),
                         "price": str(row[6] or "").strip(),
                         "category": str(row[7] or "").strip() if len(row) > 7 else "",
+                        "family": str(row[8] or "other").strip() if len(row) > 8 else "other",
+                        "subclass": str(row[9] or "").strip() if len(row) > 9 else "",
                     }
                 )
             elif isinstance(row, dict):
@@ -265,6 +267,8 @@ def load_eg_market_records(
                         "company": str(row.get("company") or "").strip(),
                         "price": str(row.get("price") or "").strip(),
                         "category": str(row.get("category") or row.get("description") or "").strip(),
+                        "family": str(row.get("family") or "other").strip(),
+                        "subclass": str(row.get("subclass") or "").strip(),
                     }
                 )
     elif isinstance(raw_payload, list):
@@ -359,19 +363,25 @@ def export_eg_market_bundle(
     if not market_records:
         return None
 
-    rows = [
-        [
-            r["id"],
-            r["name"],
-            r["arabic"],
-            r["active"],
-            r["form"],
-            r["company"],
-            r["price"],
-            r["category"],
-        ]
-        for r in market_records
-    ]
+    family_counts: dict[str, int] = {}
+    rows = []
+    for r in market_records:
+        fam = str(r.get("family") or "other").strip() or "other"
+        family_counts[fam] = family_counts.get(fam, 0) + 1
+        rows.append(
+            [
+                r["id"],
+                r["name"],
+                r["arabic"],
+                r["active"],
+                r["form"],
+                r["company"],
+                r["price"],
+                r["category"],
+                fam,
+                str(r.get("subclass") or "").strip(),
+            ]
+        )
 
     meta_out = {
         "source": "eg-drugs",
@@ -379,7 +389,8 @@ def export_eg_market_bundle(
         "attribution": EG_DRUGS_ATTRIBUTION,
         "snapshot_date": (market_meta or {}).get("snapshot_date"),
         "total_records": len(rows),
-        "columns": ["id", "name", "arabic", "active", "form", "company", "price", "category"],
+        "columns": ["id", "name", "arabic", "active", "form", "company", "price", "category", "family", "subclass"],
+        "family_counts": dict(sorted(family_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
     }
 
     payload = {

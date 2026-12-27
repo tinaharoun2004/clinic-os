@@ -29,7 +29,7 @@ FOLDER_TO_TYPE = {
 
 
 def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
-    """Parse YAML frontmatter and Markdown body from a content file."""
+    """Parse YAML frontmatter and Markdown body from a single-record .md file."""
     raw = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
     match = FRONTMATTER_RE.match(raw)
     if not match:
@@ -41,11 +41,40 @@ def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
     return data, body
 
 
+def parse_yaml_pack_file(path: Path) -> list[tuple[dict[str, Any], str]]:
+    """Parse a multi-record specialty pack (.yaml/.yml) returning (record_dict, body_md) pairs."""
+    raw = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    data = yaml.safe_load(raw)
+    if data is None:
+        return []
+    if isinstance(data, dict) and isinstance(data.get("records"), list):
+        items = data["records"]
+        pack_category = data.get("pack_category")
+    elif isinstance(data, list):
+        items = data
+        pack_category = None
+    else:
+        raise ValueError(
+            f"{path}: YAML pack must be a list of records or a mapping with a 'records' list."
+        )
+
+    parsed: list[tuple[dict[str, Any], str]] = []
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}: records[{idx}] must be a YAML mapping/object.")
+        rec = dict(item)
+        if pack_category and "category" not in rec:
+            rec["category"] = pack_category
+        body = str(rec.pop("body_md", "") or "").strip()
+        parsed.append((rec, body))
+    return parsed
+
+
 def load_content_tree(
     content_dir: Path,
     strict_v2: bool = False,
 ) -> tuple[dict[str, dict[str, dict[str, Any]]], list[str], list[str]]:
-    """Load and validate all content records grouped by bucket."""
+    """Load and validate all .md files and multi-record specialty .yaml/.yml packs."""
     buckets: dict[str, dict[str, dict[str, Any]]] = {
         "drugs": {},
         "diseases": {},
@@ -62,6 +91,47 @@ def load_content_tree(
         sub = content_dir / folder
         if not sub.exists():
             continue
+
+        # 1. Load specialty YAML packs FIRST (authoritative v2 packs supersede legacy .md with same id)
+        pack_ids: set[str] = set()
+        yaml_paths = sorted(list(sub.glob("*.yaml")) + list(sub.glob("*.yml")))
+        for yml_path in yaml_paths:
+            if yml_path.name.startswith("_"):
+                continue
+            rel = str(yml_path.relative_to(content_dir))
+            try:
+                pack_items = parse_yaml_pack_file(yml_path)
+            except Exception as exc:
+                errors.append(f"{rel}: failed to parse YAML pack ({exc}).")
+                continue
+
+            for idx, (record, body) in enumerate(pack_items):
+                rec_src = f"{rel}[{idx}]"
+                if record.get("type") is None:
+                    record["type"] = expected_type
+                if record.get("type") != expected_type:
+                    errors.append(
+                        f"{rec_src}: located in '{folder}/' so type must be '{expected_type}' "
+                        f"(got {record.get('type')!r})."
+                    )
+
+                schema_errors = validate_record(record, source=rec_src, strict_v2=strict_v2)
+                errors.extend(schema_errors)
+                warnings.extend(collect_v2_warnings(record, source=rec_src))
+
+                rec_id = record.get("id")
+                if isinstance(rec_id, str) and rec_id:
+                    if rec_id in pack_ids:
+                        errors.append(f"{rec_src}: duplicate {expected_type} id '{rec_id}' in YAML packs.")
+                    else:
+                        pack_ids.add(rec_id)
+                        record = dict(record)
+                        record["body_md"] = body
+                        record["source_file"] = rec_src
+                        buckets[folder][rec_id] = record
+
+        # 2. Load legacy individual .md files (skip cleanly if already upgraded in a YAML pack)
+        md_ids: set[str] = set()
         for md_path in sorted(sub.glob("*.md")):
             if md_path.name.startswith("_") or md_path.name.lower() == "readme.md":
                 continue
@@ -70,6 +140,10 @@ def load_content_tree(
                 record, body = parse_markdown_file(md_path)
             except Exception as exc:
                 errors.append(f"{rel}: failed to parse frontmatter ({exc}).")
+                continue
+
+            rec_id = record.get("id")
+            if isinstance(rec_id, str) and rec_id in pack_ids:
                 continue
 
             if record.get("type") != expected_type:
@@ -82,11 +156,11 @@ def load_content_tree(
             errors.extend(schema_errors)
             warnings.extend(collect_v2_warnings(record, source=rel))
 
-            rec_id = record.get("id")
             if isinstance(rec_id, str) and rec_id:
-                if rec_id in buckets[folder]:
+                if rec_id in md_ids or rec_id in buckets[folder]:
                     errors.append(f"{rel}: duplicate {expected_type} id '{rec_id}'.")
                 else:
+                    md_ids.add(rec_id)
                     record = dict(record)
                     record["body_md"] = body
                     record["source_file"] = rel
@@ -477,6 +551,9 @@ def build_clinical_graph(
                         d["generic_name"],
                         d["arabic_name"],
                         d["drug_class"],
+                        d.get("category"),
+                        d.get("subclass"),
+                        d.get("potency"),
                         d.get("mechanism_of_action"),
                         d.get("indications"),
                         brand_names,
