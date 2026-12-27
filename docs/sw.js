@@ -1,7 +1,8 @@
-/* Clinic OS v2.1.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode) */
+/* Clinic OS v2.2.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode + Visual Atlas Cache) */
 "use strict";
 
-const CACHE_NAME = "clinic-os-v2.1.0";
+const CACHE_NAME = "clinic-os-v2.2.0";
+const ATLAS_CACHE_NAME = "clinic-os-atlas-v1";
 const NETWORK_TIMEOUT_MS = 2500;
 
 const APP_SHELL_ASSETS = [
@@ -14,6 +15,7 @@ const APP_SHELL_ASSETS = [
   "./js/safety_engine.js",
   "./js/calculators.js",
   "./js/market_db.js",
+  "./js/drug_images.js",
   "./js/rx_builder.js",
   "./js/renderers.js",
   "./js/app.js"
@@ -22,7 +24,8 @@ const APP_SHELL_ASSETS = [
 const OPTIONAL_DATA_ASSETS = [
   "./data/clinic_bundle.json",
   "./data/meta.json",
-  "./data/eg_market.json"
+  "./data/eg_market.json",
+  "./data/visual_atlas.json"
 ];
 
 async function cacheUrlsResiliently(cache, urls, forceNetwork) {
@@ -72,7 +75,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => key !== CACHE_NAME && key !== ATLAS_CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
@@ -109,6 +112,26 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Visual Drug Atlas images (./img/atlas/*.webp): Cache-First permanently in dedicated atlas cache
+  if (url.pathname.includes("/img/atlas/")) {
+    event.respondWith(
+      caches.open(ATLAS_CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req)
+            .then((res) => {
+              if (res && res.ok) {
+                cache.put(req, res.clone());
+              }
+              return res;
+            })
+            .catch(() => null);
+        })
+      )
+    );
+    return;
+  }
+
   // Large 27k Egyptian market file: Cache-First (versioned by market_hash in IndexedDB)
   if (url.pathname.endsWith("/eg_market.json")) {
     event.respondWith(
@@ -132,7 +155,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation & App Shell (.html, .css, .js, clinic_bundle.json, meta.json):
+  // Navigation & App Shell (.html, .css, .js, clinic_bundle.json, visual_atlas.json, meta.json):
   // Network-First with fast 2.5s timeout -> instant Cache fallback when offline!
   event.respondWith(
     fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
