@@ -1,0 +1,558 @@
+# Clinic OS v2.2 Specialty Disease Pack — ER, Internal Medicine, Cardiology & Urology Protocols
+pack_name: "ER, Internal Medicine, Cardiology & Urology Protocols"
+records:
+  - id: septic_shock_aki
+    type: disease
+    title_en: Septic Shock with Prerenal AKI (Elderly ER Protocol)
+    title_ar: "الصدمة التسممية مع القصور الكلوي الحاد في المسنين (بروتوكول الطوارئ)"
+    icd11: 1G41
+    definition: "Life-threatening subset of sepsis characterized by profound circulatory, cellular, and metabolic abnormalities requiring vasopressors to maintain MAP >= 65 mmHg and often complicated by acute prerenal kidney injury (AKI) in elderly and multimorbid patients."
+    specialty: [emergency, internal_medicine, icu]
+    setting: [er, icu]
+    search_aliases:
+      - "صدمة تسممية"
+      - "هبوط ضغط"
+      - "قصور كلوي حاد"
+      - sepsis
+      - septic shock
+      - acute kidney injury
+      - aki
+      - hypotension
+    clinical_features:
+      - group: Typical Presentation
+        features:
+          - Hypotension (SBP < 90 mmHg or MAP < 65 mmHg) with tachycardia and tachypnea
+          - Elevated CRP / Procalcitonin and leukocytosis or leukopenia
+          - "Prerenal AKI: acute rise in Serum Creatinine & Urea (elevated Urea:Creatinine ratio) with oliguria"
+      - group: Atypical Elderly Presentation
+        features:
+          - "Elderly or diabetic patients may be afebrile or hypothermic (< 36°C) without obvious focal pain"
+          - "Acute delirium, confusion, sudden weakness, or unexplained fall may be the only initial clue"
+      - group: "Signs of Severity & Shock Scores (qSOFA / Lactate)"
+        features:
+          - "qSOFA >= 2: RR >= 22/min, Altered mentation (GCS < 15), SBP <= 100 mmHg"
+          - "Serum Lactate > 2 mmol/L (and > 4 mmol/L indicates severe tissue hypoperfusion)"
+          - "Cool mottled extremities, capillary refill > 3 seconds, anuria (< 0.5 ml/kg/hr)"
+    red_flags:
+      - "Persistent hypotension (MAP < 65 mmHg) despite cautious fluid challenge → start Norepinephrine immediately"
+      - Signs of pulmonary edema / basal crackles during fluid boluses (high risk in elderly/cardiac patients)
+      - Hypoglycemia or severe DKA/HHS on immediate bedside random blood sugar (RBS)
+      - Elevated Troponin / ischemic ECG changes (rule out concurrent cardiogenic shock / acute MI)
+      - "Anuria, hyperkalemia (K+ > 5.5 mEq/L), or severe metabolic acidosis on ABG"
+    differential_diagnosis:
+      - Cardiogenic Shock / Acute MI (rule out with ECG + Troponin)
+      - Hypovolemic Shock / Occult GI Bleed / Over-diuresis
+      - Medication-induced Hypotension (antihypertensives + diuretics)
+      - Adrenal Crisis / Anaphylactic Shock
+    investigations:
+      - test: "Random Blood Sugar (RBS) — Immediate Bedside"
+        when: "Immediate (0–5 min)"
+        interpretation: "استبعاد هبوط السكر القاتل أو ارتفاع السكر الكيتوني (DKA/HHS) فوراً عند الوصول."
+      - test: 12-Lead ECG + High-Sensitivity Troponin
+        when: "Immediate (0–10 min)"
+        interpretation: "استبعاد جلطة القلب (ACS/MI) كسبب لهبوط الضغط في المسنين ومرضى السكر."
+      - test: "CBC, CRP, Creatinine, Urea, Electrolytes (Na/K), ABG & Lactate"
+        when: First 15 min (Hour-1 Bundle)
+        interpretation: "تقييم شدة الالتهاب، درجة القصور الكلوي (AKI)، البوتاسيوم، ومستوى اللاكتات (>2 mmol/L)."
+      - test: "Source Hunt: Urine Analysis + CXR + Diabetic Foot Exam + 2 Sets Blood Cultures"
+        when: "Before first antibiotic dose (without delaying >45 min)"
+        interpretation: "تحديد بؤرة العدوى بدقة وسحب مزارع الدم قبل المضاد الحيوي دون تأخير الجرعة الأولى."
+    do_not_prescribe:
+      - drug_id: diclofenac
+        reason: "ممنوع تماماً — يدمّر التروية الكلوية ويفاقم القصور الكلوي الحاد (AKI)."
+      - drug_id: ketorolac
+        reason: "ممنوع تماماً — عالي السمية الكلوية والنزفية في مريض الصدمة والقصور الكلوي."
+      - drug_id: metamizole
+        reason: "ممنوع تماماً — يفاقم هبوط ضغط الدم الحاد وقد يسبب صدمة وعائية قاتلة."
+      - drug_id: amlodipine
+        reason: "أوقف جميع أدوية الضغط ومدرات البول فوراً حتى استقرار الدورة الدموية."
+    treatment_plan:
+      goals:
+        - "Restore organ perfusion rapidly (Target MAP >= 65 mmHg & Urine Output >= 0.5 ml/kg/hr)"
+        - Administer broad-spectrum IV antibiotics within the Golden First Hour
+        - Identify and control the infectious source while protecting kidneys and lungs from fluid overload
+      non_drug:
+        - "Hold all chronic antihypertensives, diuretics, SGLT2i, and Metformin immediately"
+        - "Establish 2 wide-bore IV cannulae, continuous ECG/SpO2/BP monitoring, and Foley catheter for hourly urine output"
+      supportive_measures:
+        - "Supplemental oxygen to maintain SpO2 >= 94% (88–92% in known COPD)"
+        - "Cautious crystalloid boluses (250–500 ml NS 0.9%) with lung auscultation after EVERY bolus in elderly/cardiac patients"
+        - "Blood glucose control targeting 140–180 mg/dL (avoid hypoglycemia)"
+      adverse_reactions_and_cautions:
+        - "NEVER mix Ceftriaxone with Ringer's Lactate or calcium-containing solutions (fatal precipitation)"
+        - Monitor peripheral IV site closely if Norepinephrine is started peripherally while arranging Central Line (extravasation necrosis risk)
+    surgical_treatment:
+      indications:
+        - Necrotizing soft-tissue infection / infected diabetic foot abscess
+        - Obstructive pyelonephritis (infected obstructing stone) or intra-abdominal abscess / cholangitis
+      procedures:
+        - "Urgent surgical debridement or drainage (within 6–12 hours of diagnosis)"
+        - Emergent urologic decompression (JJ stent or percutaneous nephrostomy) if obstructed infected kidney
+      referral_criteria:
+        - Immediate ICU admission + early surgical/urologic consultation whenever a drainable septic source is found
+    complications:
+      - Multi-organ dysfunction syndrome (MODS) and ARDS
+      - Progression of prerenal AKI to acute tubular necrosis (ATN) requiring dialysis
+      - "Refractory septic shock, DIC, and arrhythmias"
+    prevention:
+      - "Early clinic treatment of UTI, pneumonia, and diabetic foot wounds before systemic spread"
+      - "Sick-day medication rules for elderly/DM/HTN patients: pause NSAIDs, diuretics, and ACEi/ARB during severe dehydration/vomiting"
+    protocols:
+      er:
+        - step_order: 1
+          line: first_line
+          priority: stat
+          role: "Immediate Hold & Bedside Checks"
+          action: "إيقاف كل أدوية الضغط ومدرات البول فوراً + قياس سكر عشوائي (RBS) + رسم قلب (ECG) + تركيب كانيولتين واسعتين ومونيتور."
+        - step_order: 2
+          line: first_line
+          priority: stat
+          role: Cautious Fluid Resuscitation (Elderly-Safe)
+          action: "إعطاء محلول ملح 0.9% بحذر شديد (250–500 مللي) مع سماع الصدر (Chest auscultation) بعد كل دفعة لمراقبة أي بوادر ارتشاح رئوي."
+        - step_order: 3
+          line: first_line
+          priority: stat
+          role: Broad-Spectrum IV Antibiotic (Within 1 Hour)
+          drug_id: ceftriaxone
+          preferred_brand: Xoraxon / Rocephin
+          dosage_instruction:
+            sequence: 1
+            dose_value: 2000
+            dose_unit: mg
+            frequency: 1
+            period: 1
+            period_unit: d
+            duration_value: 7
+            duration_unit: d
+            route: IV_infusion
+            patient_instruction: "2 جم وريدي بالتنقيط في محلول ملح 0.9% (ممنوع الرنجر نهائياً) خلال الساعة الأولى ثم يومياً مع مراجعة المزارع"
+          clinical_note: "آمن بدون تعديل جرعة في AKI المنفرد؛ ممنوع مع الرنجر — أو صعّده إلى Pip-Tazo / Meropenem ± Vancomycin إذا اشتبهت في عدوى مستشفيات أو قدم سكري متقدمة."
+        - step_order: 4
+          line: first_line
+          priority: stat
+          role: First-Line Vasopressor (If MAP Remains < 65)
+          drug_id: norepinephrine
+          preferred_brand: Levophed
+          dosage_instruction:
+            sequence: 2
+            dose_value: 0.05
+            dose_unit: mcg/kg/min
+            as_needed: true
+            as_needed_for: MAP < 65 mmHg despite cautious fluids
+            route: IV_infusion
+            patient_instruction: "تنقيط وريدي مستمر بمضخة سرنجة (Syringe Pump) مع معايرة تدريجية للحفاظ على MAP >= 65 mmHg"
+          clinical_note: "يُخفف في D5W أو NS 0.9% (4 مجم في 50 مللي = 80 mcg/ml) ولا يُعطى أبداً كـ IV Bolus."
+        - step_order: 5
+          line: adjunct
+          priority: urgent
+          role: "Renal- & BP-Safe Antipyretic (Only if High Fever)"
+          drug_id: paracetamol
+          preferred_brand: Perfalgan 1g/100ml
+          dosage_instruction:
+            sequence: 3
+            dose_value: 1000
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "ارتفاع الحرارة الشديد"
+            route: IV_infusion
+            patient_instruction: "1 جم بالتنقيط الوريدي خلال 15 دقيقة عند اللزوم (البديل الوحيد الآمن للكلى والضغط)"
+          clinical_note: "لا تعطِ NSAIDs ولا Novalgin أبداً؛ استخدم Paracetamol فقط عند الحاجة للتحكم في الحرارة."
+      outpatient: []
+    sources:
+      - reference: "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock"
+        edition_or_year: "2021"
+        section_or_page: "Hour-1 Bundle, Fluid Resuscitation & Vasopressors"
+        verified_date: "2026-12-28"
+      - reference: KDIGO Clinical Practice Guideline for Acute Kidney Injury
+        edition_or_year: 2012 / 2024 Update
+        verified_date: "2026-12-28"
+    tags: [er, icu, sepsis, shock, aki, elderly]
+    body_md: "## أخطاء قاتلة يجب تجنبها في طوارئ الصدمة التسممية\n- **إغراق المريض المسن بالمحاليل دون سماع الصدر:** قاعدة `30 ml/kg` تُطبّق في المسنين ومرضى القلب على دفعات صغيرة (`250–500 ml`) مع فحص الصدر و`SpO2` بعد كل دفعة.\n- **تأخير المضاد الحيوي الوريدي:** كل ساعة تأخير في الصدمة التسممية ترفع معدل الوفيات؛ اسحب التحاليل والمزارع وابدأ المضاد خلال الساعة الذهبية الأولى.\n- **إعطاء NSAIDs أو Novalgin للحرارة:** ممنوع [[drug:diclofenac]] و[[drug:ketorolac]] (تدمير إضافي للكلى) وممنوع [[drug:metamizole]] (يفاقم هبوط الضغط). استخدم [[drug:paracetamol]] فقط عند الحاجة."
+  - id: hypertensive_urgency
+    type: disease
+    title_en: Hypertensive Urgency vs Hypertensive Emergency
+    title_ar: "ارتفاع ضغط الدم الطارئ (Urgency مقابل Emergency)"
+    icd11: BA00
+    definition: "Severe blood pressure elevation (>= 180/120 mmHg) classified by presence or absence of acute target-organ damage: Hypertensive Urgency has NO acute organ injury (managed orally over 24–48h), whereas Hypertensive Emergency involves acute organ damage requiring ICU IV titration."
+    specialty: [emergency, cardiology, internal_medicine]
+    setting: [er, outpatient]
+    search_aliases:
+      - "ضغط عالي"
+      - "ارتفاع الضغط"
+      - hypertension
+      - hypertensive crisis
+      - hypertensive emergency
+      - norvasc
+      - "طوارئ ضغط"
+    clinical_features:
+      - group: Typical (Hypertensive Urgency)
+        features:
+          - "BP >= 180/120 mmHg with NO acute target-organ damage"
+          - "Often asymptomatic or accompanied by mild tension headache, anxiety, epistaxis, or missed BP doses"
+          - "BP frequently drops by 10–20 mmHg after 15–30 minutes of quiet rest"
+      - group: "Signs of Severity (Hypertensive Emergency — ICU IV Required)"
+        features:
+          - "Chest pain, acute dyspnea, or bilateral crackles (ACS / Acute Pulmonary Edema)"
+          - "Focal neurological deficit, severe confusion, seizures, or papilledema (Stroke / Encephalopathy)"
+          - Tearing chest-to-back pain or asymmetric arm BP/pulses (Aortic Dissection)
+          - "Acute oliguria / creatinine spike or pregnancy >= 20 weeks with severe BP (Preeclampsia/Eclampsia)"
+    red_flags:
+      - "Chest pain / dyspnea / pulmonary edema (ACS or Acute Heart Failure) → Emergency (IV therapy)"
+      - "Focal neurological deficit, severe confusion, seizure, or papilledema (Stroke / Hypertensive Encephalopathy)"
+      - Tearing chest-to-back pain or asymmetric pulses (Aortic Dissection)
+      - "Pregnancy >= 20 weeks with severe BP (Severe Preeclampsia / Eclampsia)"
+    differential_diagnosis:
+      - Pain / Anxiety-induced Reactive Hypertension
+      - Chronic Antihypertensive Non-adherence
+      - Hypertensive Emergency (Acute Target-Organ Damage)
+      - NSAID / Decongestant-induced Blood Pressure Spike
+      - White-Coat Hypertension
+    investigations:
+      - test: "Repeat BP in BOTH arms after 15–30 min quiet rest + Focused Neuro/Cardiopulmonary/Fundus Exam"
+        when: Every patient at presentation
+        interpretation: "الفصل الحاسم بين Urgency و Emergency يعتمد أولاً على استبعاد تلف الأعضاء الحاد وتأكيد القراءة بعد الراحة."
+      - test: 12-Lead ECG
+        when: "Any chest discomfort, dyspnea, diabetes, or elderly patient"
+        interpretation: "استبعاد نقص تروية القلب (ACS) أو تضخم البطين الأيسر (LVH)."
+      - test: "Serum Creatinine, Electrolytes (Na/K), Urine Dipstick (± Troponin if chest pain)"
+        when: Suspected organ involvement or persistent severe elevation / baseline Intake workup
+        interpretation: "تقييم وظائف الكلى، البروتين في البول، والبوتاسيوم قبل ضبط العلاج المزمن."
+    do_not_prescribe:
+      - item: "Sublingual Nifedipine Capsules (كبسولات نيفيديبين تحت اللسان)"
+        reason: "ممنوعة عالمياً — تسبب هبوطاً مفاجئاً غير قابل للتحكم في الضغط وجلطات مخية وقلبية (Watershed Stroke / MI)."
+      - drug_id: diclofenac
+        reason: "المسكنات الجهازية (NSAIDs) ترفع الضغط وتُضعف فعالية أدوية الضغط؛ استخدم Paracetamol للصداع."
+      - drug_id: ketorolac
+        reason: "يفاقم ارتفاع الضغط واحتباس السوائل ويُعرض الكلى للخطر."
+      - item: Sympathomimetic Cold/Nasal Decongestants (Pseudoephedrine / Oxymetazoline excess)
+        reason: "تسبب انقباضاً وعائياً وارتفاعاً حاداً في ضغط الدم — راجع أدوية البرد التي يتناولها المريض."
+    treatment_plan:
+      goals:
+        - "Hypertensive Urgency: lower BP gradually by no more than 25% over the first 24 hours (target < 160/100 initially, then < 130/80 over weeks)"
+        - "Hypertensive Emergency: immediate transfer/ICU IV titratable infusion (Labetalol / Nicardipine / Nitroglycerin)"
+      non_drug:
+        - "15–30 minutes quiet rest in a calm room before administering any extra antihypertensive"
+        - "DASH diet: strict sodium restriction (< 2 g/day), weight reduction, regular aerobic exercise, and smoking cessation"
+      supportive_measures:
+        - "Treat underlying triggers (pain with Paracetamol, anxiety, urinary retention)"
+        - "Home BP log (morning & evening seated readings for 7 days) before follow-up visit"
+      adverse_reactions_and_cautions:
+        - Never drop BP to 120/80 within 1 hour in ER Urgency (high risk of cerebral/renal hypoperfusion)
+        - "If Amlodipine causes ankle edema later, reduce dose or add ACEi/ARB — do NOT add a loop diuretic for CCB edema"
+    complications:
+      - Ischemic or hemorrhagic stroke and hypertensive encephalopathy
+      - "Acute coronary syndrome, heart failure, and aortic dissection"
+      - Chronic kidney disease progression and hypertensive retinopathy
+    prevention:
+      - Daily adherence to chronic BP medications without abrupt discontinuation
+      - "Avoid OTC NSAIDs, excessive salty foods/pickles, licorice (عرقسوس), and decongestant cold tablets"
+    protocols:
+      er:
+        - step_order: 1
+          line: first_line
+          priority: urgent
+          role: "Rule Out Emergency & Quiet Rest (15–30 min)"
+          action: "استبعد علامات الخطر (ألم صدر، ضيق نفس، أعراض عصبية) وأعد قياس الضغط بعد 15–30 دقيقة من الهدوء — تجنّب الخفض الحاد السريع."
+        - step_order: 2
+          line: first_line
+          priority: urgent
+          role: Gradual Oral Control (Urgency ONLY)
+          drug_id: amlodipine
+          preferred_brand: Norvasc 5mg
+          dosage_instruction:
+            sequence: 1
+            dose_value: 5
+            dose_unit: mg
+            frequency: 1
+            period: 1
+            period_unit: d
+            chronic: true
+            route: PO
+            patient_instruction: "قرص واحد (5 مجم) بالفم لخفض الضغط تدريجياً خلال 24 ساعة مع استئناف أو ضبط العلاج المزمن والمتابعة خلال 48–72 ساعة"
+          clinical_note: "مناسب في Hypertensive Urgency فقط (بطيء ومستقر) — لا يصلح للـ Hypertensive Emergency التي تتطلب أدوية وريدية في الرعاية."
+        - step_order: 3
+          line: adjunct
+          priority: routine
+          role: BP-Safe Analgesic if Headache / Pain is Driving BP Spike
+          drug_id: paracetamol
+          preferred_brand: Panadol / Fevadol 500mg
+          dosage_instruction:
+            sequence: 2
+            dose_value: 1000
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "الصداع أو الألم"
+            route: PO
+            patient_instruction: "قرصان (1000 مجم) عند الصداع (بديل آمن للضغط بدلاً من المسكنات NSAIDs)"
+          clinical_note: "علاج الألم بباراسيتامول يخفض الضغط التفاعلي بأمان دون التأثير على الكلى أو الضغط."
+      outpatient:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: "Maintenance Oral CCB & Close Follow-up"
+          drug_id: amlodipine
+          preferred_brand: Norvasc 5mg
+          dosage_instruction:
+            sequence: 1
+            dose_value: 5
+            dose_unit: mg
+            frequency: 1
+            period: 1
+            period_unit: d
+            chronic: true
+            route: PO
+            patient_instruction: "قرص واحد (5 مجم) مرة يومياً في نفس الموعد (2.5 مجم للمسنين) مع تسجيل قياس الضغط صباحاً ومساءً"
+          clinical_note: "إعادة التقييم خلال 48–72 ساعة بعد الـ Urgency ثم كل 2–4 أسابيع للمعايرة حتى الهدف (<130/80)."
+      intake:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: Baseline Chronic HTN Workup (First Visit)
+          action: "توثيق قياس الضغط في الذراعين، BMI، فحص ECG، وظائف الكلى (Creatinine/eGFR)، Na/K، سكر صائم/HbA1c، Lipid Profile، وتحليل بول (ACR)."
+        - step_order: 2
+          line: first_line
+          priority: routine
+          role: Initiate First-Line Maintenance Therapy
+          drug_id: amlodipine
+          preferred_brand: Norvasc 5mg
+          dosage_instruction:
+            sequence: 1
+            dose_value: 5
+            dose_unit: mg
+            frequency: 1
+            period: 1
+            period_unit: d
+            chronic: true
+            route: PO
+            patient_instruction: "قرص 5 مجم مرة يومياً صباحاً بانتظام + تقليل الملح (أقل من 5 جم/اليوم) وتجنب المسكنات والعرقسوس"
+          clinical_note: "في ضغط المرحلة الثانية (>=160/100) يُفضّل غالباً ثنائي منخفض الجرعة (CCB + ARB/ACEi) حسب وظائف الكلى والبوتاسيوم."
+      progress:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: "Follow-Up Review (2–4 Weeks)"
+          action: "مراجعة دفتر قياسات الضغط المنزلية، تقييم الالتزام والأعراض الجانبية (مثل تورم الكاحلين أو الدوخة الانتصابية)، وفحص K+/Creatinine إذا أُضيف ACEi/ARB أو مدر بول."
+        - step_order: 2
+          line: second_line
+          priority: routine
+          role: Dose Titration or Combination Step-Up
+          drug_id: amlodipine
+          preferred_brand: Norvasc 10mg
+          dosage_instruction:
+            sequence: 1
+            dose_value: 10
+            dose_unit: mg
+            frequency: 1
+            period: 1
+            period_unit: d
+            chronic: true
+            route: PO
+            patient_instruction: "رفع الجرعة إلى 10 مجم مرة يومياً إذا ظل الضغط فوق الهدف دون تورم قدمين (أو إضافة ARB/ACEi إذا ظهر تورم كاحلين)"
+          clinical_note: "إذا حدث تورم في الكاحلين على 10 مجم، أعده إلى 5 مجم وأضف ARB/ACEi ولا تصف مدر بول للتورم."
+    sources:
+      - reference: ESC Guidelines for the Management of Elevated Blood Pressure and Hypertension
+        edition_or_year: "2024"
+        section_or_page: "Hypertension Emergencies & Chronic Management"
+        verified_date: "2026-12-28"
+      - reference: ACC/AHA High Blood Pressure Clinical Practice Guideline
+        edition_or_year: 2017 / 2025
+        verified_date: "2026-12-28"
+    tags: [cardio, hypertension, er, outpatient]
+    body_md: "## القاعدة الذهبية في طوارئ الضغط\n- **عالج المريض لا الرقم:** في **Hypertensive Urgency** ممنوع محاولة إنزال الضغط إلى `120/80` في الطوارئ خلال ساعة (مثل استخدام كبسول نيفيديبين تحت اللسان الممنوع عالمياً) لأن الهبوط المفاجئ يسبب نقص تروية للمخ والكلى والقلب (`Watershed Stroke / MI`).\n- الهدف في الـ Urgency هو خفض تدريجي لا يتجاوز **25% خلال أول 24 ساعة** باستخدام أدوية فموية مثل [[drug:amlodipine]] أو استئناف العلاج المزمن والمتابعة القريبة."
+  - id: uric_acid_nephrolithiasis
+    type: disease
+    title_en: Uric Acid Renal Stone (Radiolucent Nephrolithiasis)
+    title_ar: "حصوة اليوريك أسيد الكلوية (الحصوة الشفافة للأشعة العادية)"
+    icd11: GB70
+    definition: "Radiolucent renal or ureteric calculi formed primarily in persistently acidic urine (Urine pH <= 5.5), uniquely amenable to medical oral dissolution (chemolysis) via urinary alkalinization."
+    specialty: [urology, emergency, internal_medicine]
+    setting: [er, outpatient]
+    search_aliases:
+      - "حصوة يوريك اسيد"
+      - "املاح بول"
+      - "مغص كلوي"
+      - "الم الجنب"
+      - urinary tract calculi
+      - uric acid stone
+      - renal colic
+      - flank pain
+    clinical_features:
+      - group: Typical Presentation
+        features:
+          - Acute severe unilateral flank/loin pain radiating to the groin/scrotum/labia (renal colic) or dull loin ache
+          - "Nausea, vomiting, urgency/dysuria when stone approaches distal ureter (UVJ)"
+          - Microscopic or gross hematuria with strongly acidic urine (pH <= 5.5) and Uric Acid crystals (+)
+      - group: Diagnostic Pearl (Atypical Clue)
+        features:
+          - "Serum uric acid is frequently NORMAL — persistent acidic urine pH (e.g., in DM, obesity, metabolic syndrome) is the primary driver!"
+          - "Radiolucent stone: INVISIBLE on plain KUB X-ray!"
+      - group: Signs of Severity (Urologic Emergency)
+        features:
+          - "Fever, rigors, tachycardia, or hypotension with hydronephrosis (Obstructive Pyelonephritis / Urosepsis)"
+          - "Anuria, solitary/transplanted kidney obstruction, or acute rise in Serum Creatinine (Obstructive AKI)"
+    red_flags:
+      - "Fever, rigors, or septic signs with an obstructing stone (Obstructive Pyelonephritis = IMMEDIATE UROLOGIC EMERGENCY!)"
+      - "Anuria, solitary kidney obstruction, or acute rise in Serum Creatinine (Obstructive AKI)"
+      - Intractable pain or persistent vomiting refractory to ER analgesia
+      - "Elderly smoker/hypertensive > 60y with new acute flank pain (always exclude ruptured Abdominal Aortic Aneurysm!)"
+    differential_diagnosis:
+      - Calcium Oxalate / Phosphate Renal Stone
+      - Acute Pyelonephritis / Complicated UTI
+      - Abdominal Aortic Aneurysm (AAA) in elderly with acute flank pain
+      - Musculoskeletal Back Pain / Herpes Zoster
+    investigations:
+      - test: Non-Contrast CT KUB (Gold Standard) or Pelvi-abdominal Ultrasound
+        when: "To confirm stone size, location, and degree of hydronephrosis"
+        interpretation: "حصوات اليوريك أسيد شفافة لا تظهر في الأشعة العادية (Plain KUB X-ray) — الـ CT KUB بدون صبغة هو الأدق لتحديد الحجم والمكان ودرجة الانسداد (كثافة منخفضة عادة <500 HU)."
+      - test: "Complete Urine Analysis (Urine pH, Crystals, RBCs, Pus cells, Nitrite)"
+        when: Initial ER/OPD visit and follow-up pH monitoring
+        interpretation: "تأكيد حموضة البول (pH <= 5.5) واستبعاد وجود صديد/عدوى مصاحبة، ثم متابعة ارتفاع pH إلى 6.0–6.5 أثناء العلاج."
+      - test: "Serum Creatinine, Urea, Electrolytes (K+) & Serum Uric Acid"
+        when: Mandatory before prescribing NSAIDs or Potassium Citrate
+        interpretation: "تقييم سلامة وظائف الكلى والبوتاسيوم قبل وصف أي NSAID أو سترات البوتاسيوم."
+    do_not_prescribe:
+      - item: Plain KUB X-Ray alone to rule out uric acid stones
+        reason: "حصوة اليوريك أسيد شفافة (Radiolucent) وتخرج الأشعة العادية سليمة بشكل مضلّل — اطلب سونار أو CT KUB."
+      - drug_id: ketorolac
+        reason: "تجنّبه تماماً عند ارتفاع الكرياتينين أو الاشتباه في قصور كلوي انسدادي أو في المسنين ذوي الخطورة."
+      - drug_id: potassium_citrate
+        reason: "ممنوع عند وجود قصور كلوي حاد (AKI) أو انقطاع بول أو ارتفاع البوتاسيوم (Hyperkalemia) — ولا ترفع Urine pH فوق 7.0."
+    treatment_plan:
+      goals:
+        - Rapid safe renal colic analgesia after excluding AKI and obstructive sepsis
+        - "Achieve oral stone dissolution (chemolysis) by alkalinizing urine to target pH 6.0–6.5"
+        - Prevent recurrence via hydration and dietary purine reduction
+      non_drug:
+        - "High oral fluid intake: 2.5–3 L/day to maintain urine output >= 2–2.5 L/day (adjust carefully in HF/CKD)"
+        - "Reduce dietary animal protein, red meat, organ meats (كبدة/كلاوي), and high-fructose drinks"
+      supportive_measures:
+        - Warm compress over flank and strain urine to catch passed stones for composition analysis
+        - "Home urine pH dipstick monitoring aiming strictly for 6.0–6.5 (never > 7.0)"
+      adverse_reactions_and_cautions:
+        - "Do NOT push Urine pH > 7.0 (precipitates calcium phosphate stones)"
+        - Avoid sodium-rich effervescent alkalinizers in hypertensive or heart-failure patients; prefer pure Potassium Citrate if K+ and renal function are normal
+    surgical_treatment:
+      indications:
+        - "Obstructed infected kidney (stone + fever/sepsis) → EMERGENT decompression before definitive stone removal"
+        - "Intractable pain, persistent obstruction > 4 weeks, worsening hydronephrosis/AKI, or large stone failing 6–12 weeks of oral chemolysis"
+      procedures:
+        - "Emergency drainage: Ureteric JJ Stent or Percutaneous Nephrostomy (PCN) + IV antibiotics (e.g., Ceftriaxone)"
+        - "Definitive removal: Ureteroscopy (URS) with laser lithotripsy, ESWL, or PCNL for large renal stones (> 2 cm)"
+      referral_criteria:
+        - "Immediate ER urology call for fever + obstruction, solitary kidney, or anuria; routine urology referral for stones >= 6–7 mm or persistent hydronephrosis"
+    complications:
+      - Obstructive pyelonephritis and urosepsis (life-threatening)
+      - Obstructive uropathy and acute/chronic renal impairment
+      - Recurrent nephrolithiasis if underlying urine acidity/metabolic syndrome persists
+    prevention:
+      - "Maintain daily urine volume >= 2–2.5 L (pale straw-colored urine)"
+      - "Weight optimization, diabetes/metabolic syndrome control, and maintenance urinary alkalinization in recurrent formers"
+    protocols:
+      er:
+        - step_order: 1
+          line: first_line
+          priority: urgent
+          role: Antispasmodic Relief (Renal-Safe)
+          drug_id: tiemonium
+          preferred_brand: Spasmofree 5mg/2ml
+          dosage_instruction:
+            sequence: 1
+            dose_value: 5
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "المغص الكلوي الحاد"
+            route: IV_slow
+            patient_instruction: "أمبول 5 مجم عضل أو وريد ببطء (متوافق مع الملح والرنجر) بعد التأكد من عدم وجود جلوكوما أو تضخم بروستاتا حاد"
+          clinical_note: "آمن للربو وقرحة المعدة والقصور الكلوي (عكس الـ NSAIDs) — اسأل أولاً عن الجلوكوما واحتباس البول."
+        - step_order: 2
+          line: first_line
+          priority: urgent
+          role: "Potent Colic Analgesia (ONLY if Normal Renal Function & No Asthma/PUD)"
+          drug_id: diclofenac
+          preferred_brand: Voltaren 75mg/3ml
+          dosage_instruction:
+            sequence: 2
+            dose_value: 75
+            dose_unit: mg
+            frequency: 2
+            period: 1
+            period_unit: d
+            duration_value: 2
+            duration_unit: d
+            route: IM
+            patient_instruction: "أمبول 75 مجم عضل عميق (ممنوع الوريد المباشر نهائياً) بشرط سلامة وظائف الكلى وعدم وجود ربو أو قرحة"
+          clinical_note: "إذا كان المريض مسنّاً أو لديه AKI/ربو/قرحة/ضغط غير منضبط، استبدله فوراً بـ Paracetamol IV (Perfalgan 1g)."
+        - step_order: 3
+          line: alternative
+          priority: urgent
+          role: Safe Alternative Analgesia (When NSAIDs Contraindicated)
+          drug_id: paracetamol
+          preferred_brand: Perfalgan 1g/100ml
+          dosage_instruction:
+            sequence: 3
+            dose_value: 1000
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "المغص الكلوي في مرضى الكلى أو الربو أو المسنين"
+            route: IV_infusion
+            patient_instruction: "1 جم بالتنقيط الوريدي خلال 15 دقيقة كبديل آمن تماماً لمرضى الكلى والربو والضغط"
+          clinical_note: "الخط الأول الآمن لتسكين المغص الكلوي عند وجود أي مانع للـ NSAIDs."
+      outpatient:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: Urine Alkalinization (Stone Dissolution Therapy)
+          drug_id: potassium_citrate
+          preferred_brand: Urosolvine / K-Citrate
+          dosage_instruction:
+            sequence: 1
+            dose_value: 1
+            dose_unit: sachet
+            frequency: 3
+            period: 1
+            period_unit: d
+            duration_value: 30
+            duration_unit: d
+            route: PO
+            patient_instruction: "كيس فوار مذاب في كوب ماء كبير بعد الأكل 3 مرات يومياً لمدة شهر لرفع قلوية البول إلى 6.0–6.5 وإذابة الحصوة"
+          clinical_note: "تأكد من سلامة الكرياتينين والبوتاسيوم قبل البدء؛ أعد تحليل البول وسونار الكلى بعد 4–6 أسابيع."
+        - step_order: 2
+          line: adjunct
+          priority: routine
+          role: Oral Antispasmodic PRN
+          drug_id: tiemonium
+          preferred_brand: Spasmofree 50mg
+          dosage_instruction:
+            sequence: 2
+            dose_value: 50
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "المغص والتقلصات الكلوية"
+            route: PO
+            patient_instruction: "قرص واحد (50 مجم) قبل الأكل عند المغص حتى 3 مرات يومياً (مع استبعاد الجلوكوما وتضخم البروستاتا)"
+          clinical_note: "مع شرب 2.5–3 لتر ماء يومياً وتقليل البروتين الحيواني والأحشاء."
+    sources:
+      - reference: EAU Guidelines on Urolithiasis
+        edition_or_year: 2024 / 2025
+        section_or_page: "Oral Chemolysis of Uric Acid Stones & Renal Colic"
+        verified_date: "2026-12-28"
+      - reference: AUA Medical Management of Kidney Stones Guideline
+        edition_or_year: 2019 / Updated
+        verified_date: "2026-12-28"
+    tags: [urology, renal_stone, uric_acid, er, outpatient]
+    body_md: "## لماذا لا نطلب Plain KUB X-Ray هنا؟\n- **حصوة اليوريك أسيد شفافة للأشعة (`Radiolucent`)**؛ لذا فإن أشعة X-ray العادية قد تخرج «سليمة» بشكل مضلّل.\n- **الفحص الصحيح:** `CT KUB` بدون صبغة (أو سونار كبديل أولي سريع لمتابعة تضخم حوض الكلى `Hydronephrosis`).\n- **ميزة فريدة:** هي النوع الوحيد تقريباً من حصوات الكلى القابل للذوبان الدوائي عبر **قلونة البول** بـ [[drug:potassium_citrate]] مع السوائل الكافية."

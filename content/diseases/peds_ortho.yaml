@@ -1,0 +1,421 @@
+# Clinic OS v2.2 Specialty Disease Pack — Pediatrics, Respiratory & Outpatient Orthopedics Protocols
+pack_name: "Pediatrics, Respiratory & Outpatient Orthopedics Protocols"
+records:
+  - id: atypical_pneumonia_peds
+    type: disease
+    title_en: Pediatric Atypical Pneumonia (Mycoplasma) in Asthmatic Child
+    title_ar: "الالتهاب الرئوي اللانمطي للأطفال (مايكوبلازما) مع حساسية الصدر"
+    icd11: CA40.04
+    definition: "Subacute lower respiratory tract infection most commonly caused by Mycoplasma pneumoniae in school-age children (>= 5 years), presenting with prolonged dry cough, fever, and reactive wheezing/asthma exacerbation."
+    specialty: [pediatrics, pulmonology]
+    setting: [outpatient, er]
+    search_aliases:
+      - "مايكوبلازما"
+      - "التهاب رئوي لانمطي"
+      - "كحة جافة"
+      - "حساسية صدر"
+      - "ربو اطفال"
+      - pneumonia
+      - walking pneumonia
+      - mycoplasma
+    clinical_features:
+      - group: Typical Pediatric Features
+        features:
+          - "School-age child (typically 5–15 years) with gradual-onset persistent dry cough (> 7–10 days)"
+          - "Fever spike (38.5–39°C) superimposed on ongoing cough with relatively preserved general activity ('walking pneumonia')"
+          - Frequent trigger for wheezing or asthma exacerbation in children with bronchial asthma
+      - group: "Signs of Severity (WHO / IMCI Danger Signs — Refer to ER)"
+        features:
+          - "Hypoxemia: SpO2 < 92–94% on room air"
+          - "Fast breathing (tachypnea for age: >= 40/min in 1–5y; >= 30/min in > 5y) or lower chest wall indrawing / retractions"
+          - "Grunting, nasal flaring, inability to drink, persistent vomiting, or lethargy"
+    red_flags:
+      - "Hypoxemia: SpO2 < 92–94% on room air"
+      - "Respiratory distress: tachypnea, subcostal/intercostal retractions, nasal flaring, or grunting"
+      - "Inability to drink/tolerate oral fluids, persistent vomiting, or lethargy"
+      - "No clinical improvement or worsening fever after 48–72 hours of targeted macrolide therapy"
+    differential_diagnosis:
+      - Viral Bronchitis / Post-viral Reactive Cough
+      - Typical Bacterial Pneumonia (Streptococcus pneumoniae)
+      - Uncontrolled Acute Asthma Exacerbation
+      - Pertussis (Whooping Cough)
+    investigations:
+      - test: "Pulse Oximetry (SpO2) & Respiratory Rate"
+        when: Mandatory at every clinic/ER visit
+        interpretation: "أهم معيار لحظي في العيادة لتحديد صلاحية العلاج المنزلي (SpO2 >= 95%) مقابل التحويل للطوارئ."
+      - test: Chest X-Ray (CXR)
+        when: "Only if red flags, severe distress, asymmetric findings, or failure to respond after 48–72h"
+        interpretation: "ليست إجبارية في الحالة المستقرة بالعيادة؛ قد تُظهر Interstitial / patchy infiltrates أكثر مما توحي به السماعة."
+    do_not_prescribe:
+      - drug_id: diclofenac
+        reason: "ممنوع في أطفال حساسية الصدر (خطر تشنج شعبي حاد) — وتجنّب حقن العضل المسكنة للأطفال."
+      - drug_id: ketorolac
+        reason: "ممنوع تماماً تحت سن 15–16 سنة وفي حساسية الصدر."
+      - drug_id: ketoprofen
+        reason: "ممنوع تحت سن 15–16 سنة وفي حساسية الصدر."
+      - item: "Triple Cold Injection (الحقنة الثلاثية للبرد) or Dual Outpatient Antibiotics"
+        reason: "خطر الصدمة التحسسية والسمية دون فائدة — في العيادة الخارجية المستقرة يُعطى مضاد واحد مستهدف فقط (Azithromycin)."
+    treatment_plan:
+      goals:
+        - Eradicate atypical pathogen (Mycoplasma) with targeted 3-day macrolide monotherapy
+        - Control fever safely without triggering bronchospasm or Paracetamol brand duplication
+        - Maintain asthma controller therapy (Pulmicort) and relieve acute wheezing safely (Ventolin first)
+      non_drug:
+        - "Warm oral fluids, honey for cough (> 1 year old only), humidified air, and avoiding tobacco smoke/irritants"
+        - "Always use MDI inhalers with a Spacer in children; rinse mouth & wash face after Pulmicort sessions"
+      supportive_measures:
+        - "Clinical re-evaluation within 48 hours (or immediately if fast breathing, chest indrawing, or lethargy develops)"
+        - "Educate parents that Fevadol, Cetal, Panadol, Abimol, and Paramol are ALL Paracetamol (never combine two!)"
+      adverse_reactions_and_cautions:
+        - "Give Ventolin FIRST, wait 10–15 minutes, then give Pulmicort nebulization/inhalation"
+        - Give Azithromycin on an empty stomach (1h before or 2h after meals) for optimal absorption
+    surgical_treatment:
+      indications:
+        - Complicated pneumonia with large parapneumonic effusion or empyema (rare in isolated Mycoplasma)
+      procedures:
+        - Ultrasound-guided thoracocentesis / chest tube drainage in inpatient pediatric surgery setting
+      referral_criteria:
+        - "Immediate hospital admission if SpO2 < 92%, severe retractions, pleural effusion, or oral intolerance"
+    complications:
+      - Acute severe asthma exacerbation / status asthmaticus
+      - Prolonged post-infectious airway hyperresponsiveness / chronic cough
+      - "Rare extrapulmonary Mycoplasma manifestations (hemolytic anemia, erythema multiforme)"
+    prevention:
+      - Maintain regular asthma controller therapy (ICS) and do not stop it abruptly during viral/respiratory infections
+      - Annual influenza vaccination and routine childhood immunizations (PCV/Hib)
+    protocols:
+      er:
+        - step_order: 1
+          line: first_line
+          priority: stat
+          role: "Oxygen & Airway Stabilization"
+          action: "أعطِ أكسجين إذا كان SpO2 < 92–94%، وتقييم ضيق النفس ومعدل التنفس وسحب الضلوع."
+        - step_order: 2
+          line: first_line
+          priority: urgent
+          role: Rapid Bronchodilation (if wheezing)
+          drug_id: salbutamol
+          preferred_brand: Farcolin / Ventolin
+          dosage_instruction:
+            sequence: 1
+            dose_value: 2.5
+            dose_unit: mg
+            as_needed: true
+            as_needed_for: "التزييق أو ضيق التنفس الحاد (كل 20 دقيقة × 3)"
+            route: Nebulization
+            patient_instruction: "جلسة بخار سالبوتامول (0.5 مللي فاركولين في 3 مللي محلول ملح) كل 20 دقيقة حتى 3 جلسات في الطوارئ"
+          clinical_note: "جلسة بخار سالبوتامول (0.15 مجم/كجم في 3 مللي ملح) كل 20 دقيقة × 3 عند وجود تزييق أو ضيق نفس."
+        - step_order: 3
+          line: first_line
+          priority: routine
+          role: Safe Antipyretic (Avoid NSAIDs in Asthma)
+          drug_id: paracetamol
+          preferred_brand: Fevadol / Perfalgan
+          preferred_formulation: 160mg/5ml
+          calc_rule:
+            rule: mg/kg
+            mg_per_kg_dose: 15
+            frequency: q6-8h PRN
+            max_single_mg: 1000
+          dosage_instruction:
+            sequence: 2
+            dose_value: 15
+            dose_unit: mg/kg
+            dose_type: calculated
+            frequency: 4
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "الحرارة فوق 38.5°م"
+            route: PO
+            patient_instruction: "جرعة محسوبة حسب وزن الطفل كل 6–8 ساعات عند اللزوم (ممنوع المسكنات NSAIDs أو حقن العضل)"
+          clinical_note: "ممنوع حقن العضل المسكنة أو الـ NSAIDs أو «الحقنة الثلاثية» لمريض حساسية الصدر."
+      outpatient:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: Targeted Macrolide Antibiotic (3 Days)
+          drug_id: azithromycin
+          preferred_brand: Zithrokan
+          preferred_formulation: 200mg/5ml
+          calc_rule:
+            rule: mg/kg
+            mg_per_kg_dose: 10
+            frequency: OD (Empty stomach)
+            duration_days: 3
+            max_single_mg: 500
+          dosage_instruction:
+            sequence: 1
+            dose_value: 10
+            dose_unit: mg/kg
+            dose_type: calculated
+            frequency: 1
+            period: 1
+            period_unit: d
+            duration_value: 3
+            duration_unit: d
+            route: PO
+            patient_instruction: "جرعة واحدة يومياً على معدة فارغة (قبل الأكل بساعة أو بعده بساعتين) لمدة 3 أيام متتالية (مثال 30 كجم = 7.5 مللي)"
+          clinical_note: "يُختار بدلاً من المضادات واسعة المجال ولا يُدمج مع مضاد حيوي ثانٍ في العيادة الخارجية المستقرة."
+        - step_order: 2
+          line: first_line
+          priority: routine
+          role: Asthma-Safe Antipyretic
+          drug_id: paracetamol
+          preferred_brand: Fevadol
+          preferred_formulation: 160mg/5ml
+          calc_rule:
+            rule: mg/kg
+            mg_per_kg_dose: 15
+            frequency: q6-8h PRN
+            max_single_mg: 1000
+          dosage_instruction:
+            sequence: 2
+            dose_value: 15
+            dose_unit: mg/kg
+            dose_type: calculated
+            frequency: 4
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "ارتفاع الحرارة"
+            route: PO
+            patient_instruction: "عند ارتفاع الحرارة كل 6–8 ساعات (مثال 30 كجم = 14 مللي من فيفادول 160/5) — ممنوع تكراره مع بنادول/سيتال وممنوع NSAIDs"
+          clinical_note: "أدخل وزن الطفل في شريط الـ SAFETY بالأعلى لحساب الجرعة بالمللي تلقائياً."
+        - step_order: 3
+          line: first_line
+          priority: routine
+          role: Reliever Bronchodilator (FIRST)
+          drug_id: salbutamol
+          preferred_brand: Ventolin Inhaler
+          dosage_instruction:
+            sequence: 3
+            dose_value: 2
+            dose_unit: puff
+            frequency: 4
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "الكحة مع التزييق أو قبل جلسة بلميكورت"
+            route: Inhalation
+            patient_instruction: "بختان باستخدام قمع الاستنشاق (Spacer) كل 6–8 ساعات عند اللزوم — ويُعطى دائماً قبل البلميكورت بـ 10–15 دقيقة"
+          clinical_note: "يُفتح الشعب الهوائية أولاً قبل الكورتيزون الاستنشاقي."
+        - step_order: 4
+          line: first_line
+          priority: routine
+          role: "Controller ICS (10–15 min AFTER Salbutamol)"
+          drug_id: budesonide
+          preferred_brand: Pulmicort
+          dosage_instruction:
+            sequence: 4
+            dose_value: 0.5
+            dose_unit: mg
+            frequency: 2
+            period: 1
+            period_unit: d
+            chronic: true
+            route: Nebulization
+            patient_instruction: "الاستمرار على جلسات بلميكورت مرتين يومياً بعد الفنتولين بـ 10–15 دقيقة + مضمضة الفم وغسل الوجه بالماء فوراً بعد الجلسة"
+          clinical_note: "عدم إيقاف البلميكورت الوقائي أثناء نزلة البرد أو العدوى التنفسية."
+    sources:
+      - reference: "IDSA / PIDS Pediatric Community-Acquired Pneumonia Guidelines & WHO Hospital Care for Children"
+        edition_or_year: 2nd Ed / Updated
+        section_or_page: "Atypical Pneumonia — Macrolide Monotherapy"
+        verified_date: "2026-12-28"
+      - reference: "GINA Global Strategy for Asthma Management (Children 6–11y)"
+        edition_or_year: 2025 / 2026
+        verified_date: "2026-12-28"
+    tags: [pediatrics, pulmonology, asthma, pneumonia, outpatient]
+    related_pearls: [triple_shot_ban, mg_to_ml_rule]
+    body_md: "## مبادئ ذهبية في العيادة الخارجية\n- **لماذا Azithromycin وليس Broad-Spectrum؟** بكتيريا *Mycoplasma pneumoniae* لا تمتلك جداراً خلوياً، لذلك لا تستجيب للـ Beta-lactams (مثل Amoxicillin/Augmentin).\n- **قاعدة عدم دمج مضادين حيويين:** في طفل مستقر بالعيادة (`SpO2 98%`) نكتفي بمضاد واحد مستهدف (`Monotherapy`) مع متابعة بعد 48 ساعة.\n- **حماية الصدر:** أدخل وزن الطفل في شريط الـ **Safety** بالأعلى (مثلاً `30 kg`) لحساب جرعة `Zithrokan` (`7.5 ml`) و`Fevadol` (`14 ml`) تلقائياً."
+  - id: osteoarthritis
+    type: disease
+    title_en: "Osteoarthritis (Knee & Peripheral Joint OA)"
+    title_ar: "خشونة المفاصل والركبة (التهاب المفاصل التنكسي)"
+    icd11: FA01
+    definition: "Chronic degenerative joint disorder characterized by progressive articular cartilage breakdown, subchondral bone remodeling, osteophyte formation, and variable synovial inflammation — most commonly affecting weight-bearing knees, hips, and hands."
+    specialty: [orthopedics, internal_medicine, rheumatology]
+    setting: [outpatient]
+    search_aliases:
+      - "خشونة الركبة"
+      - "خشونة المفاصل"
+      - "الم الركبة"
+      - "احتكاك الركبة"
+      - knee oa
+      - osteoarthritis
+      - degenerative joint disease
+      - knee pain
+    clinical_features:
+      - group: Typical Presentation
+        features:
+          - "Age >= 45 years with activity-related joint pain (worse climbing stairs, squatting, or walking; relieved by rest)"
+          - Brief morning stiffness (< 30 minutes) and gelling after prolonged sitting
+          - "Bony enlargement, crepitus on active/passive flexion, and gradual reduction in range of motion"
+      - group: "Signs of Severity & Functional Impairment"
+        features:
+          - Rest pain or nocturnal pain waking the patient from sleep
+          - "Varus/valgus joint malalignment (bow-leg deformity), fixed flexion contracture, or joint instability/giving way"
+          - Marked limitation in walking distance or activities of daily living despite optimal conservative therapy
+    red_flags:
+      - "Acute hot, red, swollen joint with fever → RULE OUT SEPTIC ARTHRITIS immediately (ER joint aspiration!)"
+      - "Unexplained night pain, weight loss, or history of malignancy (rule out bone tumor / metastasis)"
+      - Acute mechanical locking or severe acute hemarthrosis after trauma (meniscal tear / fracture)
+      - "Unilateral calf swelling, erythema, and tenderness (rule out DVT vs ruptured Baker's cyst)"
+    differential_diagnosis:
+      - Septic Arthritis (urgent exclusion in hot swollen joint)
+      - "Crystal Arthropathy (Gout / Pseudogout — CPPD)"
+      - "Rheumatoid Arthritis (symmetric small joints, morning stiffness > 60 min)"
+      - Meniscal Tear / Patellofemoral Pain Syndrome / Pes Anserine Bursitis
+      - Referred Pain from Hip OA or Lumbar Radiculopathy
+    investigations:
+      - test: Clinical Diagnosis (NICE NG226 Criteria)
+        when: "Age >= 45y + activity-related joint pain + morning stiffness <= 30 min (no atypical features)"
+        interpretation: "التشخيص سريري في الأساس ولا يشترط الأشعة لبدء العلاج التحفظي إذا غابت علامات الخطر."
+      - test: "Weight-Bearing (Standing) AP & Lateral Knee X-Ray"
+        when: "Atypical features, severe/refractory pain, or pre-surgical orthopedic evaluation"
+        interpretation: "تُظهر علامات الخشونة الكلاسيكية (LOSS): ضيق مسافة المفصل (Joint space narrowing)، نتوءات عظمية (Osteophytes)، تصلب تحت الغضروف (Subchondral sclerosis)، وتكيسات عظمية (Cysts) — وتُقيّم بدرجة Kellgren-Lawrence (1–4)."
+      - test: "Baseline Serum Creatinine, BP & HbA1c (or CRP/ESR/Uric Acid if inflammatory suspicion)"
+        when: "Before considering ANY short-course oral NSAID, or to rule out gout/RA/infection"
+        interpretation: "الالتهاب العظمي التنكسي تكون فيه دلالات الالتهاب (CRP/ESR) طبيعية؛ وفحص الكلى والضغط ضروري لتجنب سمية المسكنات الجهازية."
+    do_not_prescribe:
+      - drug_id: diclofenac
+        reason: "تجنّب الأقراص/الحقن الجهازية (Oral/IM NSAIDs) لمرضى الضغط (HTN) والسكر (DM) والكلى (CKD) وقرحة المعدة وكبار السن — استخدم الجل الموضعي Emulgel 1% فقط!"
+      - drug_id: ketorolac
+        reason: "ممنوع لعلاج ألم الخشونة المزمن (أقصى مدة 5 أيام وخطر شديد للنزيف المعوي والقصور الكلوي)."
+      - item: Routine Arthroscopic Lavage / Debridement for Uncomplicated Knee OA
+        reason: "لا يُنصح بمنظار غسيل الركبة للخشونة البسيطة (NICE NG226) لعدم إثبات فائدة تتفوق على العلاج الطبيعي إلا عند وجود تعليق ميكانيكي حقيقي (True Locking)."
+      - item: Long-Term Oral Opioids or Routine Glucosamine Monotherapy
+        reason: "المسكنات الأفيونية غير مناسبة للخشونة المزمنة (خطر السقوط والاعتماد)، والجلوكوزامين وحده لا يُوصى به كبديل للتمارين وتخفيض الوزن."
+    treatment_plan:
+      goals:
+        - Relieve joint pain safely with minimal systemic toxicity (especially in HTN / DM / Elderly / CKD patients)
+        - "Strengthen quadriceps muscles, preserve joint range of motion, and delay need for joint replacement"
+      non_drug:
+        - "CORNERSTONE THERAPY: Structured quadriceps & hip-abductor strengthening + low-impact aerobic exercise (walking/swimming/cycling)"
+        - "Weight reduction: losing even 5–10% of body weight cuts knee joint load by 20–40% and markedly reduces pain"
+        - "Joint protection: avoid deep squatting (القرفصاء), sitting on the floor, and repetitive stair climbing; use an elevated toilet seat"
+      supportive_measures:
+        - "Shock-absorbing footwear, unloader knee brace for instability, or walking cane held in the CONTRALATERAL hand"
+        - Local heat for stiffness / cold packs for acute flare-up swelling
+      adverse_reactions_and_cautions:
+        - "Always start with Topical NSAID (Voltaren Emulgel 1%) and/or Paracetamol BEFORE ever considering oral NSAIDs"
+        - "If short-course oral NSAID is unavoidable in a low-risk patient (normal BP/renal/no PUD/no asthma), use the lowest dose for the shortest duration (<= 5–7 days) with PPI gastroprotection"
+    surgical_treatment:
+      indications:
+        - "Refractory disabling joint pain and severe quality-of-life impairment despite >= 3–6 months of optimal non-surgical therapy"
+        - "Radiographic advanced OA (Kellgren-Lawrence Grade 3–4 / bone-on-bone narrowing) with deformity or night pain"
+      procedures:
+        - "Total Knee Arthroplasty (TKA — تغيير مفصل الركبة الكلي) for tricompartmental advanced OA"
+        - Unicompartmental Knee Arthroplasty (UKA) or High Tibial Osteotomy (HTO) in selected younger patients with isolated single-compartment disease
+      referral_criteria:
+        - "Refer to Orthopedic Surgery when conservative therapy fails, night pain persists, or progressive varus/valgus instability impairs walking (do NOT delay referral solely due to age or BMI; optimize HbA1c & BMI pre-op)"
+    complications:
+      - "Progressive loss of mobility, deconditioning, and sarcopenia"
+      - "Joint deformity (varus/valgus), Baker's cyst, and recurrent falls in elderly"
+      - "Iatrogenic GI bleeding, AKI, and uncontrolled hypertension from chronic systemic NSAID self-medication"
+    prevention:
+      - "Maintain healthy BMI (use Clinic OS BMI Calculator in Rx/Tools!)"
+      - Daily low-impact quadriceps strengthening and avoiding high-impact kneeling/deep squatting
+    protocols:
+      outpatient:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: "First-Line Topical NSAID (Minimal Systemic Absorption — Safe in HTN/DM/Elderly)"
+          drug_id: diclofenac
+          preferred_brand: "Voltaren Emulgel 1%"
+          preferred_formulation: "Topical Emulgel 1%"
+          dosage_instruction:
+            sequence: 1
+            dose_value: 1
+            dose_unit: app
+            frequency: 3
+            period: 1
+            period_unit: d
+            duration_value: 14
+            duration_unit: d
+            route: Topical
+            patient_instruction: "دهان موضعي بطبقة رقيقة مع تدليك لطيف على الركبة 3 مرات يومياً لمدة أسبوعين (امتصاصه للدم ضئيل جداً وآمن لمرضى الضغط والسكر) — يُغسل اليدان بعد الدهان ولا يُوضع على جروح مفتوحة"
+          clinical_note: "الخط الدوائي الأول الموصى به عالمياً (NICE NG226) لخشونة الركبة قبل أي مسكنات فموية."
+        - step_order: 2
+          line: first_line
+          priority: routine
+          role: First-Line Safe Oral Analgesic (For Breakthrough Pain / HTN / DM / CKD)
+          drug_id: paracetamol
+          preferred_brand: Panadol / Fevadol 500mg
+          dosage_instruction:
+            sequence: 2
+            dose_value: 1000
+            dose_unit: mg
+            frequency: 3
+            period: 1
+            period_unit: d
+            as_needed: true
+            as_needed_for: "نوبات ألم الركبة الحادة"
+            route: PO
+            patient_instruction: "قرصان (1000 مجم) عند اشتداد الألم حتى 3 مرات يومياً (بحد أقصى 3 جم/اليوم لكبار السن) — آمن تماماً للضغط والسكر والمعدة والكلى"
+          clinical_note: "يُستخدم عند اللزوم بجانب التمارين والجل الموضعي — راجع دائماً عدم تكراره مع أي مسكنات أخرى تحتوي باراسيتامول."
+        - step_order: 3
+          line: second_line
+          priority: routine
+          role: "Short-Course Oral NSAID Flare ONLY (Low-Risk Patients — NO HTN/DM/CKD/PUD/Asthma)"
+          drug_id: diclofenac
+          preferred_brand: Voltaren / Cataflam 50mg
+          dosage_instruction:
+            sequence: 3
+            dose_value: 50
+            dose_unit: mg
+            frequency: 2
+            period: 1
+            period_unit: d
+            duration_value: 5
+            duration_unit: d
+            route: PO
+            patient_instruction: "قرص واحد (50 مجم) بعد الأكل مرتين يومياً لمدة 5 أيام فقط أثناء النوبة الحادة (مع غطاء معدة PPI) — ويُمنع تماماً في مرضى الضغط غير المنضبط أو الكلى أو الربو أو قرحة المعدة"
+          clinical_note: "خط ثانٍ مؤقت فقط عند فشل الجل الموضعي وبعد تفعيل فلاتر الأمان الـ 9 للتأكد من خلو المريض من الموانع."
+      intake:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: "First-Visit Assessment, BMI & Red-Flag Exclusion"
+          action: "حساب BMI (في Rx/Tools)، فحص الركبة لاستبعاد الارتشاح الساخن/الالتهاب الصديدي، مراجعة الضغط والسكر والكلى، وتدريب المريض على تمارين تقوية العضلة الرباعية وتقليل الوزن."
+        - step_order: 2
+          line: first_line
+          priority: routine
+          role: Start Topical First-Line Therapy
+          drug_id: diclofenac
+          preferred_brand: "Voltaren Emulgel 1%"
+          preferred_formulation: "Topical Emulgel 1%"
+          dosage_instruction:
+            sequence: 1
+            dose_value: 1
+            dose_unit: app
+            frequency: 3
+            period: 1
+            period_unit: d
+            duration_value: 14
+            duration_unit: d
+            route: Topical
+            patient_instruction: "فولتارين إيمولجل 1% دهان موضعي على الركبة 3 مرات يومياً لمدة أسبوعين مع تمارين تقوية العضلة الرباعية يومياً"
+          clinical_note: "مع باراسيتامول 1 جم عند اللزوم لنوبات الألم الشديد وتجنّب القرفصاء والجلوس على الأرض."
+      progress:
+        - step_order: 1
+          line: first_line
+          priority: routine
+          role: "Follow-Up Review (4–6 Weeks)"
+          action: "تقييم تحسن الألم والقدرة على المشي وصعود السلم، مراجعة الالتزام بالتمارين ونزول الوزن، ومراجعة عدم إفراط المريض في شراء مسكنات NSAIDs من الصيدلية."
+        - step_order: 2
+          line: alternative
+          priority: routine
+          role: Refractory Flare / Orthopedic Escalation
+          action: "إذا استمر الألم المعيق رغم الالتزام بالتمارين والجل الموضعي: اطلب أشعة ركبة واقفاً (Standing AP/Lat)، فكّر في حقن كورتيزون موضعي داخل المفصل للإغاثة المؤقتة، أو حوّل لجراحة العظام لتقييم تغيير المفصل (TKA)."
+    sources:
+      - reference: "NICE Guideline NG226 — Osteoarthritis in Over 16s: Diagnosis and Management"
+        edition_or_year: "2022"
+        section_or_page: "Non-pharmacological core treatments, Topical NSAIDs & Arthroplasty Referral"
+        verified_date: "2026-12-28"
+      - reference: "ACR / Arthritis Foundation Guideline for Management of Osteoarthritis of the Hand, Hip, and Knee"
+        edition_or_year: 2019 / 2024
+        verified_date: "2026-12-28"
+    tags: [orthopedics, osteoarthritis, knee_pain, outpatient, elderly]
+    body_md: "## رسالة العيادة لمريض خشونة الركبة (خاصة مريض الضغط والسكر)\n- **المسكنات الفموية ليست علاج الخشونة:** كثير من مرضى الضغط والسكر وكبار السن يتناولون `Voltaren` أو `Cataflam` أو `Ketofan` يومياً من الصيدلية مما يؤدي إلى **قصور كلوي حاد (`AKI`) وارتفاع الضغط ونزيف المعدة**.\n- **القاعدة الذهبية:** التمارين + نزول الوزن (5–10%) + **الجل الموضعي (`Voltaren Emulgel 1%`)** + [[drug:paracetamol]] عند اللزوم هي خط الأمان الأول، ومع تفعيل فلتري **`🩸 DM`** و**`❤️ HTN`** فوق في التطبيق هتلاقي التحذيرات شغالة تلقائياً."
