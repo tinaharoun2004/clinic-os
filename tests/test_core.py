@@ -1,7 +1,8 @@
-"""Offline unit and integrity test suite for Clinic OS."""
+"""Offline unit and integrity test suite for Clinic OS v2.0."""
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
@@ -9,14 +10,33 @@ import pytest
 
 from clinic_core.build_bundle import compile_bundle
 from clinic_core.graph_builder import build_clinical_graph
+from clinic_core.market_enricher import canonicalize_active, detect_dosage_form
 from clinic_core.normalizer import build_search_blob, normalize_text
-from clinic_core.schema import SAFETY_FLAG_KEYS, validate_record
+from clinic_core.schema import (
+    CORE_SAFETY_FLAG_KEYS,
+    SAFETY_FLAG_KEYS,
+    V2_SAFETY_FLAG_KEYS,
+    collect_v2_warnings,
+    validate_record,
+)
 
 
-def _sample_safety_flags(**overrides):
-    flags = {key: {"status": "safe"} for key in SAFETY_FLAG_KEYS}
+def _sample_safety_flags(include_v2: bool = True, **overrides):
+    keys = SAFETY_FLAG_KEYS if include_v2 else CORE_SAFETY_FLAG_KEYS
+    flags = {key: {"status": "safe"} for key in keys}
     flags.update(overrides)
     return flags
+
+
+def _sample_sources():
+    return [
+        {
+            "reference": "WHO Hospital Care for Children / EDA Leaflet",
+            "edition_or_year": "2nd Ed / 2026",
+            "section_or_page": "Appendix 2",
+            "verified_date": "2026-12-27",
+        }
+    ]
 
 
 def _write_md(path: Path, frontmatter: str, body: str = "") -> None:
@@ -36,9 +56,15 @@ class TestNormalizer:
         parts = blob.split(" | ")
         assert parts == ["fevadol", "فيفادول", "باراسيتامول"]
 
+    def test_market_active_canonicalizer_and_dosage_forms(self):
+        assert canonicalize_active("Tiemonium Methylsulphate") == "tiemonium methylsulfate"
+        assert detect_dosage_form("Pulmicort 0.5mg Respules Nebulizer") == "Nebulizer / Inhaler / Spray"
+        assert detect_dosage_form("Normal Saline 0.9% IV Infusion 500ml") == "IV Solution / Infusion"
+        assert detect_dosage_form("Voltaren 75mg/3ml 3 Amp") == "Injection"
+
 
 class TestSchemaValidation:
-    def test_valid_drug_passes(self):
+    def test_valid_v1_drug_remains_backward_compatible(self):
         rec = {
             "id": "paracetamol",
             "type": "drug",
@@ -60,10 +86,81 @@ class TestSchemaValidation:
                 "adult": {"standard": "500-1000 mg q6h (max 4g/day)"},
                 "pediatric": {"allowed": True, "mg_per_kg_dose": 15},
             },
-            "safety_flags": _sample_safety_flags(),
+            "safety_flags": _sample_safety_flags(include_v2=False),
             "common_side_effects": [{"effect": "Hepatotoxicity in overdose"}],
         }
-        assert validate_record(rec, "drugs/paracetamol.md") == []
+        assert validate_record(rec, "drugs/paracetamol.md", strict_v2=False) == []
+        # Warnings flag missing v2 metadata without failing legacy files
+        warnings = collect_v2_warnings(rec, "drugs/paracetamol.md")
+        assert any("sources" in w for w in warnings)
+        assert any("diabetes" in w for w in warnings)
+        assert any("hypertension" in w for w in warnings)
+
+        # In strict v2 mode, missing sources / diabetes / hypertension fail hard
+        strict_errors = validate_record(rec, "drugs/paracetamol.md", strict_v2=True)
+        assert any("sources" in e for e in strict_errors)
+        assert any("diabetes" in e for e in strict_errors)
+        assert any("hypertension" in e for e in strict_errors)
+
+    def test_valid_v2_drug_passes_strict_mode(self):
+        rec = {
+            "id": "diclofenac",
+            "type": "drug",
+            "generic_name": "Diclofenac Sodium",
+            "arabic_name": "ديكلوفيناك صوديوم",
+            "drug_class": "NSAID",
+            "mechanism_of_action": "Non-selective COX-1 and COX-2 inhibitor reducing prostaglandin synthesis.",
+            "indications": ["Acute renal colic", "Osteoarthritis flare", "Post-operative pain"],
+            "storage_guidelines": [{"note": "Store below 30C protected from light."}],
+            "egyptian_brands": [{"name": "Voltaren", "arabic": "فولتارين", "is_primary": True}],
+            "formulations": [
+                {
+                    "form": "ampoule",
+                    "label": "Ampoule 75mg / 3ml",
+                    "strength_mg": 75,
+                    "volume_ml": 3,
+                    "mg_per_ml": 25,
+                    "allowed_routes": ["IM"],
+                }
+            ],
+            "iv_compatibility": {"ns_09": False, "ringer": False, "notes": "Deep IM only."},
+            "dosing": {
+                "adult": {"standard": "75 mg IM q12h max 2 days", "max_daily_mg": 150, "max_duration_days": 2},
+                "pediatric": {
+                    "allowed": True,
+                    "weight_age_bands": [
+                        {
+                            "min_weight_kg": 10,
+                            "max_weight_kg": 40,
+                            "min_age_months": 12,
+                            "max_age_months": 144,
+                            "dose_value": 1,
+                            "dose_unit": "mg",
+                            "rule": "mg/kg",
+                        }
+                    ],
+                },
+            },
+            "default_prescription": {
+                "dose_value": 50,
+                "dose_unit": "mg",
+                "frequency": 2,
+                "period": 1,
+                "period_unit": "d",
+                "duration_value": 5,
+                "duration_unit": "d",
+                "route": "PO",
+                "patient_instruction": "قرص بعد الأكل مرتين يومياً لمدة 5 أيام",
+            },
+            "safety_flags": _sample_safety_flags(
+                include_v2=True,
+                hypertension={"status": "caution", "reason": "NSAIDs raise BP and blunt antihypertensives."},
+                diabetes={"status": "caution", "reason": "Higher baseline nephropathy risk with NSAIDs."},
+            ),
+            "common_side_effects": [{"effect": "GI irritation"}],
+            "sources": _sample_sources(),
+        }
+        assert validate_record(rec, "drugs/diclofenac.md", strict_v2=True) == []
 
     def test_injectable_drug_requires_iv_compatibility(self):
         rec = {
@@ -73,17 +170,8 @@ class TestSchemaValidation:
             "arabic_name": "ديكلوفيناك",
             "drug_class": "NSAID",
             "egyptian_brands": [{"name": "Voltaren"}],
-            "formulations": [
-                {
-                    "form": "ampoule",
-                    "label": "75mg / 3ml",
-                    "allowed_routes": ["IM"],
-                }
-            ],
-            "dosing": {
-                "adult": {"standard": "75 mg IM"},
-                "pediatric": {"allowed": True},
-            },
+            "formulations": [{"form": "ampoule", "label": "75mg / 3ml", "allowed_routes": ["IM"]}],
+            "dosing": {"adult": {"standard": "75 mg IM"}, "pediatric": {"allowed": True}},
             "safety_flags": _sample_safety_flags(
                 asthma={"status": "contraindicated", "reason": "Triggers bronchospasm"}
             ),
@@ -92,7 +180,7 @@ class TestSchemaValidation:
         errors = validate_record(rec, "drugs/diclofenac.md")
         assert any("iv_compatibility" in e for e in errors)
 
-    def test_contraindicated_flag_requires_reason(self):
+    def test_contraindicated_v2_flag_requires_reason(self):
         rec = {
             "id": "ketorolac",
             "type": "drug",
@@ -102,28 +190,75 @@ class TestSchemaValidation:
             "egyptian_brands": [{"name": "Ketolac"}],
             "formulations": [{"form": "tablet", "label": "10mg", "allowed_routes": ["PO"]}],
             "dosing": {"adult": {"standard": "10mg q6h"}, "pediatric": {"allowed": False}},
-            "safety_flags": _sample_safety_flags(asthma={"status": "contraindicated"}),
+            "safety_flags": _sample_safety_flags(hypertension={"status": "contraindicated"}),
             "common_side_effects": [{"effect": "GI bleeding"}],
         }
         errors = validate_record(rec, "drugs/ketorolac.md")
-        assert any("requires a 'reason'" in e for e in errors)
+        assert any("hypertension" in e and "requires a 'reason'" in e for e in errors)
+
+    def test_dosage_instruction_requires_duration_unless_prn_or_chronic(self):
+        rec = {
+            "id": "osteoarthritis",
+            "type": "disease",
+            "title_en": "Knee Osteoarthritis",
+            "title_ar": "خشونة الركبة",
+            "definition": "Degenerative joint disease of articular cartilage.",
+            "specialty": ["orthopedics", "internal_medicine"],
+            "setting": ["outpatient"],
+            "clinical_features": [
+                {"group": "Typical", "features": ["Activity-related knee pain", "Morning stiffness < 30 min"]}
+            ],
+            "red_flags": ["Hot swollen joint with fever (rule out septic arthritis)"],
+            "protocols": {
+                "outpatient": [
+                    {
+                        "step_order": 1,
+                        "line": "first_line",
+                        "priority": "routine",
+                        "drug_id": "paracetamol",
+                        "dosage_instruction": {
+                            "dose_value": 1000,
+                            "dose_unit": "mg",
+                            "frequency": 3,
+                            "period": 1,
+                            "period_unit": "d",
+                        },
+                    }
+                ]
+            },
+            "sources": _sample_sources(),
+        }
+        errors = validate_record(rec, "diseases/osteoarthritis.md", strict_v2=True)
+        assert any("without duration" in e for e in errors)
+
+        # Adding as_needed: True makes it pass
+        rec["protocols"]["outpatient"][0]["dosage_instruction"]["as_needed"] = True
+        rec["protocols"]["outpatient"][0]["dosage_instruction"]["as_needed_for"] = "Knee pain"
+        assert validate_record(rec, "diseases/osteoarthritis.md", strict_v2=True) == []
 
     def test_invalid_slug_rejected(self):
         rec = {"id": "Bad-ID!", "type": "pearl", "title_en": "X", "title_ar": "س", "summary": "S", "severity": "info"}
         errors = validate_record(rec)
         assert any("snake_case" in e for e in errors)
 
+    def test_v2_safety_keys_include_diabetes_and_hypertension(self):
+        assert "diabetes" in V2_SAFETY_FLAG_KEYS
+        assert "hypertension" in V2_SAFETY_FLAG_KEYS
+        assert len(SAFETY_FLAG_KEYS) == 9
 
-class TestGraphAndBundleCompiler:
+
+class TestGraphMarketAndBundleCompiler:
     def _seed_mini_content(self, content_dir: Path) -> None:
         _write_md(
             content_dir / "drugs" / "paracetamol.md",
             """
 id: paracetamol
 type: drug
-generic_name: Paracetamol
+generic_name: Paracetamol (Acetaminophen)
 arabic_name: باراسيتامول
 drug_class: Analgesic / Antipyretic
+mechanism_of_action: "Central COX inhibition lowering prostaglandin synthesis in CNS."
+indications: ["Fever", "Mild-to-moderate pain", "Osteoarthritis analgesia"]
 egyptian_brands:
   - name: Fevadol
     arabic: فيفادول
@@ -148,8 +283,15 @@ safety_flags:
   elderly: { status: safe }
   glaucoma_bph: { status: safe }
   pediatric: { status: safe }
+  diabetes: { status: safe }
+  hypertension: { status: safe }
 common_side_effects:
   - effect: "Hepatotoxicity in overdose"
+sources:
+  - reference: "WHO Hospital Care for Children"
+    edition_or_year: "2nd Ed"
+    section_or_page: "Appendix 2"
+    verified_date: "2026-12-27"
 """,
             "Safe first-line antipyretic.",
         )
@@ -183,6 +325,7 @@ iv_compatibility:
 dosing:
   adult:
     standard: "75mg IM q12h"
+    max_duration_days: 2
   pediatric:
     allowed: true
 safety_flags:
@@ -208,9 +351,15 @@ safety_flags:
     safe_alternatives: [paracetamol]
   glaucoma_bph: { status: safe }
   pediatric: { status: caution, reason: "Use weight-based dosing carefully" }
+  diabetes: { status: caution, reason: "Nephropathy risk in diabetic patients." }
+  hypertension: { status: caution, reason: "Elevates BP and reduces antihypertensive efficacy." }
 common_side_effects:
   - effect: "Gastric irritation"
 related_pearls: [triple_shot_ban]
+sources:
+  - reference: "MSF Essential Drugs"
+    edition_or_year: "2026"
+    verified_date: "2026-12-27"
 """,
             "Avoid in asthma and AKI.",
         )
@@ -230,68 +379,168 @@ linked_drugs: [diclofenac]
         )
 
         _write_md(
-            content_dir / "diseases" / "febrile_asthma.md",
+            content_dir / "diseases" / "osteoarthritis.md",
             """
-id: febrile_asthma
+id: osteoarthritis
 type: disease
-title_en: Fever in Asthmatic Child
-title_ar: الحرارة في طفل حساسية الصدر
-specialty: [pediatrics]
+title_en: Osteoarthritis
+title_ar: خشونة المفاصل والركبة
+icd11: "FA01"
+definition: "Chronic degenerative joint disorder characterized by articular cartilage breakdown."
+specialty: [orthopedics, internal_medicine]
 setting: [outpatient]
-clinical_picture: ["Fever with wheezing or asthma history"]
-red_flags: ["SpO2 < 92%"]
+clinical_features:
+  - group: Typical
+    features: ["Use-related knee pain", "Brief morning stiffness < 30 min"]
+red_flags: ["Acute hot swollen joint with fever (rule out septic arthritis)"]
+treatment_plan:
+  goals: ["Relieve pain", "Preserve mobility"]
+  non_drug: ["Weight reduction", "Quadriceps strengthening exercises"]
+  supportive_measures: ["Knee brace if unstable"]
+surgical_treatment:
+  indications: ["Refractory disabling pain with radiographic bone-on-bone narrowing"]
+  procedures: ["Total knee arthroplasty (TKA)"]
+do_not_prescribe:
+  - drug_id: diclofenac
+    reason: "Avoid systemic NSAIDs in elderly/HTN/CKD/PUD patients."
+complications: ["Chronic mobility loss", "Joint deformity"]
+prevention: ["Maintain healthy BMI", "Avoid deep squatting"]
 protocols:
-  er: []
   outpatient:
     - step_order: 1
+      line: first_line
+      priority: routine
       drug_id: paracetamol
-      clinical_note: "15 mg/kg/dose q6-8h PRN"
+      dosage_instruction:
+        dose_value: 1000
+        dose_unit: mg
+        frequency: 3
+        period: 1
+        period_unit: d
+        as_needed: true
+        as_needed_for: "Knee pain"
+        patient_instruction: "قرصان (1000 مجم) عند اللزوم حتى 3 مرات يومياً"
+      clinical_note: "First-line systemic analgesic when NSAIDs are contraindicated."
+sources:
+  - reference: "NICE Osteoarthritis Guideline"
+    edition_or_year: "NG226"
+    verified_date: "2026-12-27"
 """,
         )
 
         _write_md(
-            content_dir / "cases" / "peds_case_1.md",
+            content_dir / "cases" / "oa_case_1.md",
             """
-id: peds_case_1
+id: oa_case_1
 type: case
 subtype: clinical_case
-title_en: 10y Asthmatic Child with Fever
-title_ar: طفل 10 سنوات حساسية صدر وحرارة
-presentation: "Dry cough + fever 39C"
-assessment: "Likely atypical pneumonia"
-linked_diseases: [febrile_asthma]
+title_en: 62yo Hypertensive Diabetic Female with Knee OA
+title_ar: مريضة 62 سنة ضغط وسكر بخشونة ركبة
+patient:
+  age: "62 years"
+  safety_flags: [hypertension, diabetes]
+presentation: "Chronic bilateral knee pain worse on stairs"
+assessment: "Symptomatic knee osteoarthritis with HTN and DM"
+linked_diseases: [osteoarthritis]
 prescription:
   - drug_id: paracetamol
-    dose_note: "450mg (14ml) q6-8h PRN"
+    dose_note: "1000 mg PRN up to TID"
 """,
         )
 
-    def test_bidirectional_backlinks_and_bundle_compile(self, tmp_path: Path):
+    def _seed_mini_catalog(self, catalog_dir: Path) -> None:
+        catalog_dir.mkdir(parents=True, exist_ok=True)
+        (catalog_dir / "disease_catalog.json").write_text(
+            json.dumps(
+                {
+                    "meta": {"unique_condition_count": 2},
+                    "conditions": [
+                        {"name": "Osteoarthritis", "slug": "osteoarthritis", "status": "planned"},
+                        {"name": "Acute Otitis Media", "slug": "acute_otitis_media", "status": "planned"},
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (catalog_dir / "active_ingredients_top100.json").write_text(
+            json.dumps(
+                {
+                    "active_ingredients": [
+                        {
+                            "active_ingredient": "diclofenac sodium",
+                            "egyptian_products_count": 110,
+                            "available_forms": ["Injection", "Tablet / Capsule"],
+                        },
+                        {
+                            "active_ingredient": "amoxicillin + clavulanic acid",
+                            "egyptian_products_count": 122,
+                            "available_forms": ["Tablet / Capsule"],
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        market_payload = {
+            "meta": {"snapshot_date": "2026-12-27"},
+            "records": [
+                [1, "voltaren 50mg 20 tab", "فولتارين 50 مجم", "diclofenac sodium", "Tablet / Capsule", "novartis", "48", "nsaid"],
+                [2, "declophen 75mg 3 amp", "ديكلوفين 75 مجم", "diclofenac sodium", "Injection", "pharco", "24", "nsaid"],
+                [3, "abimol 500mg 20 tab", "ابيمول 500 مجم", "paracetamol(acetaminophen)", "Tablet / Capsule", "gsk", "24", "analgesic"],
+                [4, "panadol extra 24 tab", "بنادول اكسترا", "caffeine+paracetamol", "Tablet / Capsule", "gsk", "45", "analgesic"],
+            ],
+        }
+        with gzip.open(catalog_dir / "eg_drugs_compact.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump(market_payload, fh, ensure_ascii=False)
+
+    def test_v2_graph_market_enrichment_roadmap_and_bundle(self, tmp_path: Path):
         cdir = tmp_path / "content"
+        catdir = tmp_path / "catalog"
         odir = tmp_path / "out"
         self._seed_mini_content(cdir)
+        self._seed_mini_catalog(catdir)
 
-        bundle, meta = compile_bundle(cdir, odir)
+        bundle, meta = compile_bundle(cdir, odir, catalog_dir=catdir, strict_v2=True)
+        assert meta["schema_version"] == "2.0.0"
         assert meta["counts"]["drugs"] == 2
         assert meta["counts"]["diseases"] == 1
-        assert meta["counts"]["cases"] == 1
-        assert meta["counts"]["pearls"] == 1
+        assert meta["counts"]["market_drugs"] == 4
+        assert meta["counts"]["roadmap_diseases_total"] == 2
+        assert meta["counts"]["roadmap_diseases_ready"] == 1
+        assert meta["v2_warnings_count"] == 0
 
-        para_links = bundle["drugs"]["paracetamol"]["backlinks"]
-        assert any(d["id"] == "febrile_asthma" for d in para_links["diseases"])
-        assert any(c["id"] == "peds_case_1" for c in para_links["cases"])
-        assert any(a["id"] == "diclofenac" for a in para_links["alternative_for"])
+        # Check do_not_prescribe backlink on diclofenac
+        diclo_bl = bundle["drugs"]["diclofenac"]["backlinks"]
+        assert any(d["id"] == "osteoarthritis" for d in diclo_bl["avoid_in_diseases"])
 
-        diclo_links = bundle["drugs"]["diclofenac"]["backlinks"]
-        assert any(p["id"] == "triple_shot_ban" for p in diclo_links["pearls"])
+        # Check Egyptian market enrichment (single-ingredient matches only; excludes caffeine+paracetamol combo)
+        diclo_mkt = bundle["drugs"]["diclofenac"]["market_alternatives"]
+        assert diclo_mkt["total_count"] == 2
+        assert diclo_mkt["items"][0]["name"] == "declophen 75mg 3 amp"  # sorted cheapest first
 
-        bundle_file = odir / "clinic_bundle.json"
-        meta_file = odir / "meta.json"
-        assert bundle_file.exists() and meta_file.exists()
-        loaded = json.loads(bundle_file.read_text(encoding="utf-8"))
-        assert loaded["meta"]["bundle_hash"] == meta["bundle_hash"]
+        para_mkt = bundle["drugs"]["paracetamol"]["market_alternatives"]
+        assert para_mkt["total_count"] == 1
+        assert para_mkt["items"][0]["name"] == "abimol 500mg 20 tab"
 
-    def test_broken_drug_reference_fails_build(self, tmp_path: Path):
+        # Check eg_market.json exported for IndexedDB
+        market_file = odir / "eg_market.json"
+        assert market_file.exists()
+        market_json = json.loads(market_file.read_text(encoding="utf-8"))
+        assert len(market_json["records"]) == 4
+        assert market_json["active_to_drug_id"]["diclofenac sodium"] == "diclofenac"
+        assert market_json["active_to_drug_id"]["paracetamol"] == "paracetamol"
+
+        # Check roadmap auto-matching
+        rm_diseases = {x["slug"]: x for x in bundle["roadmap"]["diseases"]}
+        assert rm_diseases["osteoarthritis"]["status"] == "ready"
+        assert rm_diseases["acute_otitis_media"]["status"] == "planned"
+
+        rm_actives = {x["active_ingredient"]: x for x in bundle["roadmap"]["top_actives"]}
+        assert rm_actives["diclofenac sodium"]["status"] == "ready"
+        assert rm_actives["diclofenac sodium"]["linked_drug_id"] == "diclofenac"
+        assert rm_actives["amoxicillin + clavulanic acid"]["status"] == "planned"
+
+    def test_broken_do_not_prescribe_drug_fails_build(self, tmp_path: Path):
         cdir = tmp_path / "content"
         self._seed_mini_content(cdir)
         _write_md(
@@ -305,10 +554,12 @@ specialty: [er]
 setting: [er]
 clinical_picture: ["Test"]
 red_flags: ["Test"]
+do_not_prescribe:
+  - drug_id: nonexistent_drug
+    reason: "Should fail reference check"
 protocols:
   er:
-    - drug_id: nonexistent_drug
-  outpatient: []
+    - action: "Supportive care"
 """,
         )
         _, errors = build_clinical_graph(cdir)
@@ -318,11 +569,16 @@ protocols:
 def test_live_repository_content_integrity():
     """Validate the real content/ tree once medical files are added."""
     content_dir = Path("content")
+    catalog_dir = Path("catalog")
     md_files = list(content_dir.glob("*/*.md")) if content_dir.exists() else []
     if not md_files:
-        pytest.skip("No content/*.md files added yet — will activate automatically in Phase 4.")
+        pytest.skip("No content/*.md files added yet.")
 
-    graph, errors = build_clinical_graph(content_dir)
+    graph, errors = build_clinical_graph(
+        content_dir,
+        catalog_dir=catalog_dir if catalog_dir.exists() else None,
+        strict_v2=False,
+    )
     assert errors == [], "Content validation errors:\n" + "\n".join(errors)
     assert len(graph["drugs"]) > 0
     assert len(graph["search_index"]) > 0
