@@ -1,4 +1,4 @@
-/* Clinic OS State Store, Offline Cache & LocalStorage Persistence */
+/* Clinic OS v2.0 State Store, Offline Cache & LocalStorage Persistence */
 (function (global) {
   "use strict";
 
@@ -10,23 +10,76 @@
     WEIGHT: "clinic_os_weight_v1",
     NOTES: "clinic_os_notes_v1",
     SCRATCHPAD: "clinic_os_rx_scratchpad_v1",
+    RX_HEADER: "clinic_os_rx_header_v2",
+    CLINIC_PROFILE: "clinic_os_clinic_profile_v2",
     BUNDLE_CACHE: "clinic_os_bundle_cache_v1",
     RECENT: "clinic_os_recent_v1"
+  };
+
+  const DRUG_FORM_DEFAULTS = {
+    syrup: { dose_unit: "ml", route: "PO", duration_unit: "d" },
+    suspension: { dose_unit: "ml", route: "PO", duration_unit: "d" },
+    drops: { dose_unit: "drops", route: "PO", duration_unit: "d" },
+    tablet: { dose_unit: "tab", route: "PO", duration_unit: "d" },
+    capsule: { dose_unit: "cap", route: "PO", duration_unit: "d" },
+    sachet: { dose_unit: "sachet", route: "PO", duration_unit: "d" },
+    inhaler: { dose_unit: "puff", route: "Inhalation", duration_unit: "d" },
+    nebulizer: { dose_unit: "ml", route: "Nebulization", duration_unit: "d" },
+    nebule: { dose_unit: "nebule", route: "Nebulization", duration_unit: "d" },
+    ampoule: { dose_unit: "ml", route: "IM", duration_unit: "d" },
+    vial_iv: { dose_unit: "mg", route: "IV_slow", duration_unit: "d" },
+    vial_im: { dose_unit: "mg", route: "IM", duration_unit: "d" },
+    infusion: { dose_unit: "ml", route: "IV_infusion", duration_unit: "d" },
+    suppository: { dose_unit: "supp", route: "PR", duration_unit: "d" },
+    cream: { dose_unit: "app", route: "Topical", duration_unit: "d" },
+    gel: { dose_unit: "app", route: "Topical", duration_unit: "d" },
+    ointment: { dose_unit: "app", route: "Topical", duration_unit: "d" }
   };
 
   const EMPTY_BUNDLE = {
     meta: {
       app: "Clinic OS",
-      schema_version: "1.0.0",
+      schema_version: "2.0.0",
       bundle_hash: "pending",
       built_at: null,
-      counts: { drugs: 0, diseases: 0, cases: 0, pearls: 0, total_searchable: 0 }
+      counts: {
+        drugs: 0,
+        diseases: 0,
+        cases: 0,
+        pearls: 0,
+        total_searchable: 0,
+        roadmap_diseases_total: 0,
+        roadmap_diseases_ready: 0,
+        market_drugs: 0
+      }
     },
     drugs: {},
     diseases: {},
     cases: {},
     pearls: {},
+    roadmap: {
+      diseases: [],
+      top_actives: [],
+      stats: { diseases_ready: 0, diseases_total: 0, actives_ready: 0, actives_total: 0 }
+    },
     search_index: []
+  };
+
+  const DEFAULT_RX_HEADER = {
+    patientName: "",
+    patientAge: "",
+    patientGender: "",
+    allergies: "",
+    diagnosis: "",
+    requestedLabs: "",
+    followUpNote: ""
+  };
+
+  const DEFAULT_CLINIC_PROFILE = {
+    clinicName: "Clinic OS — Personal Practice",
+    doctorName: "",
+    specialtyLine: "Outpatient Clinic & Emergency Reference",
+    phone: ""
   };
 
   function safeReadJSON(key, fallback) {
@@ -47,6 +100,53 @@
     }
   }
 
+  function getFormDefaults(drug) {
+    if (!drug || !Array.isArray(drug.formulations) || !drug.formulations.length) {
+      return { form: "tablet", dose_unit: "mg", route: "PO", duration_unit: "d" };
+    }
+    const firstForm = drug.formulations[0];
+    const fkey = String(firstForm.form || "tablet").toLowerCase();
+    const mapped = DRUG_FORM_DEFAULTS[fkey] || { dose_unit: "mg", route: "PO", duration_unit: "d" };
+    const route = Array.isArray(firstForm.allowed_routes) && firstForm.allowed_routes[0]
+      ? firstForm.allowed_routes[0]
+      : mapped.route;
+    return {
+      form: fkey,
+      dose_unit: mapped.dose_unit,
+      route: route,
+      duration_unit: mapped.duration_unit
+    };
+  }
+
+  function normalizeScratchpadItem(rawItem, idx) {
+    const item = rawItem && typeof rawItem === "object" ? rawItem : {};
+    return {
+      uid: item.uid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      sequence: Number.isFinite(Number(item.sequence)) ? Number(item.sequence) : idx + 1,
+      drug_id: item.drug_id || "",
+      brand: item.brand || "",
+      form: item.form || "",
+      dose_value: item.dose_value !== undefined && item.dose_value !== null ? item.dose_value : "",
+      dose_unit: item.dose_unit || "mg",
+      dose_type: item.dose_type || "ordered",
+      route: item.route || "PO",
+      frequency: item.frequency !== undefined && item.frequency !== null ? item.frequency : "",
+      period: item.period !== undefined && item.period !== null ? item.period : 1,
+      period_unit: item.period_unit || "d",
+      duration_value: item.duration_value !== undefined && item.duration_value !== null ? item.duration_value : "",
+      duration_unit: item.duration_unit || "d",
+      as_needed: Boolean(item.as_needed),
+      as_needed_for: item.as_needed_for || "",
+      chronic: Boolean(item.chronic),
+      priority: item.priority || "routine",
+      patient_instruction: item.patient_instruction || "",
+      doctor_note: item.doctor_note || "",
+      added_at: item.added_at || new Date().toISOString()
+    };
+  }
+
+  const loadedScratchpad = safeReadJSON(LS_KEYS.SCRATCHPAD, []).map(normalizeScratchpadItem);
+
   const state = {
     bundle: EMPTY_BUNDLE,
     bundleLoaded: false,
@@ -60,14 +160,27 @@
     })(),
     searchQuery: "",
     activeDrawerDrugId: null,
-    rxScratchpad: safeReadJSON(LS_KEYS.SCRATCHPAD, []),
+    activeMarketItem: null,
+    rxScratchpad: loadedScratchpad,
+    rxHeader: Object.assign({}, DEFAULT_RX_HEADER, safeReadJSON(LS_KEYS.RX_HEADER, {})),
+    clinicProfile: Object.assign({}, DEFAULT_CLINIC_PROFILE, safeReadJSON(LS_KEYS.CLINIC_PROFILE, {})),
     notes: safeReadJSON(LS_KEYS.NOTES, []),
     recentItems: safeReadJSON(LS_KEYS.RECENT, []),
+    marketStatus: {
+      ready: false,
+      loading: false,
+      count: 0,
+      snapshotDate: null,
+      error: null
+    },
     uiFilters: {
       drugClass: "all",
+      drugForm: "all",
       diseaseSetting: "all",
       caseSubtype: "all",
       searchType: "all",
+      roadmapTab: "diseases",
+      roadmapQuery: "",
       protocolTab: {}
     }
   };
@@ -163,15 +276,67 @@
     }
   }
 
-  function addToScratchpad(drugId, brandLabel) {
+  function renumberScratchpad() {
+    state.rxScratchpad.forEach((item, idx) => {
+      item.sequence = idx + 1;
+    });
+  }
+
+  function addToScratchpad(drugId, brandLabel, extraFields) {
     const drug = state.bundle.drugs[drugId];
     if (!drug) return false;
-    state.rxScratchpad.push({
-      uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      drug_id: drugId,
-      brand: brandLabel || (drug.egyptian_brands && drug.egyptian_brands[0] ? drug.egyptian_brands[0].name : drug.generic_name),
-      added_at: new Date().toISOString()
-    });
+    const defaults = getFormDefaults(drug);
+    const defaultRx = drug.default_prescription || {};
+    const extra = extraFields && typeof extraFields === "object" ? extraFields : {};
+    const defaultBrand = drug.egyptian_brands && drug.egyptian_brands[0]
+      ? drug.egyptian_brands[0].name
+      : drug.generic_name;
+
+    const entry = normalizeScratchpadItem(
+      Object.assign(
+        {
+          drug_id: drugId,
+          brand: brandLabel || defaultBrand,
+          form: defaults.form,
+          dose_unit: defaults.dose_unit,
+          route: defaults.route,
+          duration_unit: defaults.duration_unit
+        },
+        defaultRx,
+        extra,
+        { sequence: state.rxScratchpad.length + 1 }
+      ),
+      state.rxScratchpad.length
+    );
+
+    state.rxScratchpad.push(entry);
+    renumberScratchpad();
+    safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
+    notify("scratchpad");
+    return true;
+  }
+
+  function updateScratchpadItem(uid, patch) {
+    const idx = state.rxScratchpad.findIndex((x) => x.uid === uid);
+    if (idx === -1 || !patch || typeof patch !== "object") return false;
+    state.rxScratchpad[idx] = normalizeScratchpadItem(
+      Object.assign({}, state.rxScratchpad[idx], patch),
+      idx
+    );
+    safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
+    notify("scratchpad_edit");
+    return true;
+  }
+
+  function moveScratchpadItem(uid, direction) {
+    const idx = state.rxScratchpad.findIndex((x) => x.uid === uid);
+    if (idx === -1) return false;
+    const target = direction === "up" ? idx - 1 : idx + 1;
+    if (target < 0 || target >= state.rxScratchpad.length) return false;
+    const tmp = state.rxScratchpad[idx];
+    state.rxScratchpad[idx] = state.rxScratchpad[target];
+    state.rxScratchpad[target] = tmp;
+    renumberScratchpad();
     safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
     notify("scratchpad");
     return true;
@@ -179,6 +344,7 @@
 
   function removeFromScratchpad(uid) {
     state.rxScratchpad = state.rxScratchpad.filter((item) => item.uid !== uid);
+    renumberScratchpad();
     safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
     notify("scratchpad");
   }
@@ -187,6 +353,25 @@
     state.rxScratchpad = [];
     safeWriteJSON(LS_KEYS.SCRATCHPAD, []);
     notify("scratchpad");
+  }
+
+  function setRxHeader(patch) {
+    if (!patch || typeof patch !== "object") return;
+    state.rxHeader = Object.assign({}, state.rxHeader, patch);
+    safeWriteJSON(LS_KEYS.RX_HEADER, state.rxHeader);
+    notify("rx_header");
+  }
+
+  function setClinicProfile(patch) {
+    if (!patch || typeof patch !== "object") return;
+    state.clinicProfile = Object.assign({}, state.clinicProfile, patch);
+    safeWriteJSON(LS_KEYS.CLINIC_PROFILE, state.clinicProfile);
+    notify("clinic_profile");
+  }
+
+  function setMarketStatus(patch) {
+    state.marketStatus = Object.assign({}, state.marketStatus, patch || {});
+    notify("market_status");
   }
 
   function addNote(noteObj) {
@@ -252,7 +437,7 @@
     if (!forceNetwork) {
       const cached = safeReadJSON(LS_KEYS.BUNDLE_CACHE, null);
       if (cached && cached.drugs && cached.meta) {
-        state.bundle = cached;
+        state.bundle = Object.assign({}, EMPTY_BUNDLE, cached);
         state.bundleLoaded = true;
         state.bundleMissing = false;
         notify("bundle_cached");
@@ -267,7 +452,7 @@
       }
       const data = await res.json();
       if (data && data.drugs && data.meta) {
-        state.bundle = data;
+        state.bundle = Object.assign({}, EMPTY_BUNDLE, data);
         state.bundleLoaded = true;
         state.bundleMissing = false;
         state.pendingUpdateMeta = null;
@@ -306,6 +491,7 @@
   }
 
   ClinicOS.Store = {
+    DRUG_FORM_DEFAULTS: DRUG_FORM_DEFAULTS,
     state: state,
     subscribe: subscribe,
     notify: notify,
@@ -315,9 +501,15 @@
     setSafetyProfile: setSafetyProfile,
     clearSafety: clearSafety,
     setChildWeight: setChildWeight,
+    getFormDefaults: getFormDefaults,
     addToScratchpad: addToScratchpad,
+    updateScratchpadItem: updateScratchpadItem,
+    moveScratchpadItem: moveScratchpadItem,
     removeFromScratchpad: removeFromScratchpad,
     clearScratchpad: clearScratchpad,
+    setRxHeader: setRxHeader,
+    setClinicProfile: setClinicProfile,
+    setMarketStatus: setMarketStatus,
     addNote: addNote,
     deleteNote: deleteNote,
     importNotes: importNotes,
