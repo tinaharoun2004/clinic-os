@@ -241,6 +241,31 @@ class TestSchemaValidation:
         errors = validate_record(rec)
         assert any("snake_case" in e for e in errors)
 
+    def test_drug_guided_selector_taxonomy_validation(self):
+        rec = {
+            "id": "paracetamol",
+            "type": "drug",
+            "generic_name": "Paracetamol",
+            "arabic_name": "باراسيتامول",
+            "drug_class": "Analgesic",
+            "category": "invalid_cat",
+            "potency": "mega_strong",
+            "egyptian_brands": [{"name": "Panadol"}],
+            "formulations": [{"form": "tablet", "label": "500mg", "allowed_routes": ["PO"]}],
+            "dosing": {"adult": {"standard": "1g q6h"}, "pediatric": {"allowed": True}},
+            "safety_flags": _sample_safety_flags(include_v2=True),
+            "common_side_effects": [{"effect": "Hepatotoxicity"}],
+            "sources": _sample_sources(),
+        }
+        errs = validate_record(rec, "drugs/analgesics.yaml[0]", strict_v2=True)
+        assert any("category" in e for e in errs)
+        assert any("potency" in e for e in errs)
+
+        rec["category"] = "analgesics"
+        rec["subclass"] = "Non-NSAID"
+        rec["potency"] = "weak"
+        assert validate_record(rec, "drugs/analgesics.yaml[0]", strict_v2=True) == []
+
     def test_v2_safety_keys_include_diabetes_and_hypertension(self):
         assert "diabetes" in V2_SAFETY_FLAG_KEYS
         assert "hypertension" in V2_SAFETY_FLAG_KEYS
@@ -540,6 +565,106 @@ prescription:
         assert rm_actives["diclofenac sodium"]["linked_drug_id"] == "diclofenac"
         assert rm_actives["amoxicillin + clavulanic acid"]["status"] == "planned"
 
+    def test_yaml_specialty_pack_supersedes_legacy_md_and_catches_pack_dups(self, tmp_path: Path):
+        cdir = tmp_path / "content"
+        catdir = tmp_path / "catalog"
+        odir = tmp_path / "out"
+        self._seed_mini_content(cdir)
+        self._seed_mini_catalog(catdir)
+
+        (cdir / "drugs" / "analgesics.yaml").write_text(
+            """
+pack_name: Analgesics Pack
+pack_category: analgesics
+records:
+  - id: paracetamol
+    type: drug
+    generic_name: Paracetamol (Upgraded via Pack)
+    arabic_name: باراسيتامول
+    drug_class: Analgesic / Antipyretic
+    subclass: Non-NSAID
+    potency: weak
+    egyptian_brands:
+      - name: Panadol
+        arabic: بنادول
+    formulations:
+      - form: tablet
+        label: Tablet 500mg
+        strength_mg: 500
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "1000 mg PO q6h PRN"
+      pediatric:
+        allowed: true
+        mg_per_kg_dose: 15
+    safety_flags:
+      asthma: { status: safe }
+      renal_impairment: { status: safe }
+      peptic_ulcer: { status: safe }
+      pregnancy: { status: safe }
+      elderly: { status: safe }
+      glaucoma_bph: { status: safe }
+      pediatric: { status: safe }
+      diabetes: { status: safe }
+      hypertension: { status: safe }
+    common_side_effects:
+      - effect: "Hepatotoxicity in overdose"
+    sources:
+      - reference: "WHO"
+        edition_or_year: "2026"
+        verified_date: "2026-12-27"
+""",
+            encoding="utf-8",
+        )
+
+        market_10 = {
+            "meta": {"snapshot_date": "2026-12-27"},
+            "records": [
+                [1, "voltaren 50mg 20 tab", "فولتارين", "diclofenac sodium", "Tablet / Capsule", "novartis", "48", "nsaid", "analgesics", "acetic acid"],
+                [2, "klavox 1gm 14 tab", "كلافوكس", "amoxicillin+clavulanic acid", "Tablet / Capsule", "spimaco", "75", "antibiotic", "antibiotics", "penicillin"],
+            ],
+        }
+        with gzip.open(catdir / "eg_drugs_compact.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump(market_10, fh, ensure_ascii=False)
+
+        bundle, meta = compile_bundle(cdir, odir, catalog_dir=catdir, strict_v2=True)
+        assert meta["counts"]["drugs"] == 2
+        assert bundle["drugs"]["paracetamol"]["generic_name"] == "Paracetamol (Upgraded via Pack)"
+        assert bundle["drugs"]["paracetamol"]["category"] == "analgesics"
+        assert bundle["drugs"]["paracetamol"]["potency"] == "weak"
+
+        mkt_json = json.loads((odir / "eg_market.json").read_text(encoding="utf-8"))
+        assert mkt_json["meta"]["family_counts"]["analgesics"] == 1
+        assert mkt_json["meta"]["family_counts"]["antibiotics"] == 1
+        assert mkt_json["records"][0][8] == "analgesics"
+
+        (cdir / "drugs" / "dup_pack.yaml").write_text(
+            """
+records:
+  - id: paracetamol
+    type: drug
+    generic_name: Dup
+    arabic_name: مكرر
+    drug_class: Analgesic
+    egyptian_brands: [{ name: X }]
+    formulations: [{ form: tablet, label: 500mg, allowed_routes: [PO] }]
+    dosing: { adult: { standard: "500mg" }, pediatric: { allowed: true } }
+    safety_flags:
+      asthma: { status: safe }
+      renal_impairment: { status: safe }
+      peptic_ulcer: { status: safe }
+      pregnancy: { status: safe }
+      elderly: { status: safe }
+      glaucoma_bph: { status: safe }
+      pediatric: { status: safe }
+    common_side_effects: [{ effect: "None" }]
+""",
+            encoding="utf-8",
+        )
+        _, dup_errors = build_clinical_graph(cdir)
+        assert any("duplicate drug id 'paracetamol'" in e for e in dup_errors)
+
     def test_broken_do_not_prescribe_drug_fails_build(self, tmp_path: Path):
         cdir = tmp_path / "content"
         self._seed_mini_content(cdir)
@@ -570,8 +695,8 @@ def test_live_repository_content_integrity():
     """Validate the real content/ tree once medical files are added."""
     content_dir = Path("content")
     catalog_dir = Path("catalog")
-    md_files = list(content_dir.glob("*/*.md")) if content_dir.exists() else []
-    if not md_files:
+    content_files = (list(content_dir.glob("*/*.md")) + list(content_dir.glob("*/*.yaml")) + list(content_dir.glob("*/*.yml"))) if content_dir.exists() else []
+    if not content_files:
         pytest.skip("No content/*.md files added yet.")
 
     graph, errors = build_clinical_graph(
