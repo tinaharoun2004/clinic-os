@@ -1,4 +1,4 @@
-/* Clinic OS Main Controller, Offline Hash Router & Event Orchestrator */
+/* Clinic OS v2.0 Main Controller, Offline Hash Router, IndexedDB Sync & Event Orchestrator */
 (function (global) {
   "use strict";
 
@@ -7,9 +7,12 @@
   const Renderers = ClinicOS.Renderers;
   const Calculators = ClinicOS.Calculators;
   const Safety = ClinicOS.Safety;
+  const MarketDB = ClinicOS.MarketDB;
+  const RxBuilder = ClinicOS.RxBuilder;
 
   let toastTimer = null;
   let searchDebounce = null;
+  let rxEditRefreshTimer = null;
 
   function $(id) {
     return global.document.getElementById(id);
@@ -23,7 +26,7 @@
     if (toastTimer) global.clearTimeout(toastTimer);
     toastTimer = global.setTimeout(() => {
       el.classList.add("hidden");
-    }, 2600);
+    }, 2800);
   }
 
   function parseRoute() {
@@ -51,18 +54,20 @@
 
   function syncChrome(state) {
     const counts = (state.bundle && state.bundle.meta && state.bundle.meta.counts) || {};
+    const rmStats = (state.bundle && state.bundle.roadmap && state.bundle.roadmap.stats) || {};
     const setTxt = (id, val) => { const el = $(id); if (el) el.textContent = String(val); };
 
     setTxt("cntDiseases", counts.diseases || 0);
     setTxt("cntDrugs", counts.drugs || 0);
     setTxt("cntCases", counts.cases || 0);
     setTxt("cntPearls", counts.pearls || 0);
+    setTxt("cntRoadmap", rmStats.diseases_total || counts.roadmap_diseases_total || 0);
     setTxt("cntScratchpad", state.rxScratchpad.length);
     setTxt("cntNotes", state.notes.length);
 
     const ver = state.bundle && state.bundle.meta && state.bundle.meta.bundle_hash
-      ? "#" + String(state.bundle.meta.bundle_hash).slice(0, 6)
-      : "v1.0";
+      ? "v" + (state.bundle.meta.schema_version || "2.0") + " #" + String(state.bundle.meta.bundle_hash).slice(0, 5)
+      : "v2.0";
     setTxt("sbBundleVersion", ver);
 
     const route = parseRoute();
@@ -131,25 +136,55 @@
   function openDrugDrawer(drugId) {
     const drug = Store.state.bundle.drugs[drugId];
     if (!drug) {
-      showToast("Drug card not found in library.");
+      showToast("Clinical drug card not found.");
       return;
     }
     Store.state.activeDrawerDrugId = drugId;
+    Store.state.activeMarketItem = null;
     Store.trackRecent("drug", drugId, drug.generic_name);
 
+    const eyebrow = $("drawerEyebrow");
     const titleEl = $("drawerTitle");
     const bodyEl = $("drawerBody");
+    const addBtn = $("btnAddDrawerToRx");
     const drawer = $("drugDrawer");
     const backdrop = $("drawerBackdrop");
 
+    if (eyebrow) eyebrow.textContent = "✅ VERIFIED CLINICAL DRUG CARD";
     if (titleEl) titleEl.textContent = drug.generic_name;
+    if (addBtn) addBtn.classList.remove("hidden");
     if (bodyEl) bodyEl.innerHTML = Renderers.renderDrugDrawerContent(drugId, Store.state);
+    if (drawer) drawer.classList.remove("hidden");
+    if (backdrop) backdrop.classList.remove("hidden");
+  }
+
+  function openMarketDrugDrawer(recordId) {
+    const item = MarketDB ? MarketDB.getById(recordId) : null;
+    if (!item) {
+      showToast("Market product not found.");
+      return;
+    }
+    Store.state.activeDrawerDrugId = null;
+    Store.state.activeMarketItem = item;
+
+    const eyebrow = $("drawerEyebrow");
+    const titleEl = $("drawerTitle");
+    const bodyEl = $("drawerBody");
+    const addBtn = $("btnAddDrawerToRx");
+    const drawer = $("drugDrawer");
+    const backdrop = $("drawerBackdrop");
+
+    if (eyebrow) eyebrow.textContent = "🇪🇬 EGYPTIAN MARKET DIRECTORY (NO DOSES)";
+    if (titleEl) titleEl.textContent = item.name;
+    if (addBtn) addBtn.classList.add("hidden");
+    if (bodyEl) bodyEl.innerHTML = Renderers.renderMarketDrugDrawerContent(item, Store.state);
     if (drawer) drawer.classList.remove("hidden");
     if (backdrop) backdrop.classList.remove("hidden");
   }
 
   function closeDrugDrawer() {
     Store.state.activeDrawerDrugId = null;
+    Store.state.activeMarketItem = null;
     const drawer = $("drugDrawer");
     const backdrop = $("drawerBackdrop");
     if (drawer) drawer.classList.add("hidden");
@@ -157,7 +192,9 @@
   }
 
   function bindToolsInteractions() {
+    // 1. Pediatric Bahmni Calculator
     const pedsDrugSel = $("pedsCalcDrug");
+    const pedsRule = $("pedsCalcRule");
     const pedsWeight = $("pedsCalcWeight");
     const pedsMgKg = $("pedsCalcMgKg");
     const pedsStrength = $("pedsCalcStrength");
@@ -166,16 +203,18 @@
 
     function updatePedsCalc() {
       if (!pedsOut) return;
+      const rule = pedsRule ? pedsRule.value : "mg/kg";
       const w = parseFloat(pedsWeight && pedsWeight.value);
-      const mgkg = parseFloat(pedsMgKg && pedsMgKg.value);
+      const rate = parseFloat(pedsMgKg && pedsMgKg.value);
       const str = parseFloat(pedsStrength && pedsStrength.value);
       const vol = parseFloat(pedsVol && pedsVol.value);
       const drug = pedsDrugSel && pedsDrugSel.value ? Store.state.bundle.drugs[pedsDrugSel.value] : null;
       const pedsInfo = drug && drug.dosing && drug.dosing.pediatric ? drug.dosing.pediatric : {};
 
       const res = Calculators.calcPediatricDose({
+        rule: rule,
         weightKg: w,
-        mgPerKg: mgkg,
+        doseRate: rate,
         isPerDay: false,
         dividedDoses: 1,
         mgPerMl: str > 0 && vol > 0 ? str / vol : null,
@@ -184,15 +223,19 @@
       });
 
       if (!res) {
-        pedsOut.innerHTML = '<span class="muted">Enter weight (kg) and dose (mg/kg/dose) to calculate.</span>';
+        pedsOut.innerHTML = '<span class="muted">Enter weight and dose rate (or select a verified drug) to calculate.</span>';
         return;
       }
 
+      const mainStr = res.doseUnit === "ml"
+        ? Renderers.esc(res.singleDoseMl) + " ml"
+        : Renderers.esc(res.singleDoseValue) + " " + Renderers.esc(res.doseUnit) +
+          (res.singleDoseMl !== null ? " = " + Renderers.esc(res.singleDoseMl) + " ml" : "");
+
       pedsOut.innerHTML =
-        '<div class="calc-big-value">' + Renderers.esc(res.singleDoseMg) + " mg" +
-        (res.singleDoseMl !== null ? " = " + Renderers.esc(res.singleDoseMl) + " ml" : "") + "</div>" +
-        '<div class="muted" style="font-size:0.82rem;margin-top:4px;">Weight: ' + Renderers.esc(res.weightKg) +
-        " kg × " + Renderers.esc(res.mgPerKg) + " mg/kg" +
+        '<div class="calc-big-value">' + mainStr + "</div>" +
+        '<div class="muted" style="font-size:0.82rem;margin-top:4px;">Rule: <strong>' + Renderers.esc(res.rule) + "</strong>" +
+        (res.weightKg ? " • Weight: " + Renderers.esc(res.weightKg) + " kg" : "") +
         (res.mgPerMl ? " • Conc: " + Renderers.esc(res.mgPerMl) + " mg/ml" : "") + "</div>" +
         (pedsInfo.notes ? '<div dir="auto" style="font-size:0.84rem;margin-top:6px;">ℹ️ ' + Renderers.esc(pedsInfo.notes) + "</div>" : "") +
         (res.warnings.length ? '<div style="color:var(--warn);font-size:0.84rem;margin-top:6px;">⚠️ ' + Renderers.esc(res.warnings.join(" ")) + "</div>" : "");
@@ -203,6 +246,7 @@
         const drug = Store.state.bundle.drugs[pedsDrugSel.value];
         if (!drug) return;
         const peds = (drug.dosing && drug.dosing.pediatric) || {};
+        if (pedsRule) pedsRule.value = "mg/kg";
         if (pedsMgKg) {
           pedsMgKg.value = peds.mg_per_kg_dose || peds.mg_per_kg_day_min || "";
         }
@@ -214,10 +258,12 @@
         updatePedsCalc();
       });
     }
-    [pedsWeight, pedsMgKg, pedsStrength, pedsVol].forEach((el) => {
+    [pedsRule, pedsWeight, pedsMgKg, pedsStrength, pedsVol].forEach((el) => {
       if (el) el.addEventListener("input", updatePedsCalc);
+      if (el && el.tagName === "SELECT") el.addEventListener("change", updatePedsCalc);
     });
 
+    // 2. Emergency Injection Calculator
     const injDrugSel = $("injCalcDrug");
     const injMode = $("injCalcMode");
     const injStr = $("injCalcStrength");
@@ -277,6 +323,31 @@
       if (el) el.addEventListener("input", updateInjCalc);
     });
 
+    // 3. Safe BMI Calculator
+    const bmiW = $("bmiCalcWeight");
+    const bmiH = $("bmiCalcHeight");
+    const bmiOut = $("bmiCalcOutput");
+
+    function updateBmiCalc() {
+      if (!bmiOut) return;
+      const res = Calculators.calcBMI(bmiW && bmiW.value, bmiH && bmiH.value);
+      if (!res) {
+        bmiOut.innerHTML = '<span class="muted">Enter weight (kg) and height (cm) to compute BMI.</span>';
+        return;
+      }
+      if (!res.valid) {
+        bmiOut.innerHTML = '<div style="color:var(--danger);font-weight:700;font-size:0.86rem;">⚠️ ' + Renderers.esc(res.warnings.join(" ")) + "</div>";
+        return;
+      }
+      bmiOut.innerHTML =
+        '<div class="calc-big-value">BMI ' + Renderers.esc(res.bmi) + ' kg/m² <span class="badge ' + Renderers.esc(res.severity) + '">' + Renderers.esc(res.category) + "</span></div>" +
+        '<div dir="rtl" class="muted" style="font-size:0.86rem;margin-top:4px;">التصنيف: <strong>' + Renderers.esc(res.categoryAr) + "</strong></div>";
+    }
+    [bmiW, bmiH].forEach((el) => {
+      if (el) el.addEventListener("input", updateBmiCalc);
+    });
+
+    // 4. Rx Builder Actions
     const btnAddSel = $("btnAddSelectedToRx");
     if (btnAddSel) {
       btnAddSel.addEventListener("click", () => {
@@ -286,14 +357,87 @@
           return;
         }
         Store.addToScratchpad(sel.value);
-        showToast("Added to Rx Checker.");
+        showToast("Added to Rx Builder.");
       });
     }
     const btnClearRx = $("btnClearScratchpad");
     if (btnClearRx) {
       btnClearRx.addEventListener("click", () => {
         Store.clearScratchpad();
-        showToast("Rx Checker cleared.");
+        showToast("Rx Builder cleared.");
+      });
+    }
+    const btnPrintRx = $("btnPrintRx");
+    if (btnPrintRx && RxBuilder) {
+      btnPrintRx.addEventListener("click", () => {
+        RxBuilder.printPrescription(Store.state);
+      });
+    }
+
+    // Bind Rx Builder inline field edits without losing focus
+    const main = $("mainView");
+    if (main) {
+      main.querySelectorAll("[data-rx-header]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const patch = {};
+          patch[inp.getAttribute("data-rx-header")] = inp.value;
+          Store.setRxHeader(patch);
+        });
+      });
+      main.querySelectorAll("[data-clinic-field]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const patch = {};
+          patch[inp.getAttribute("data-clinic-field")] = inp.value;
+          Store.setClinicProfile(patch);
+        });
+      });
+      main.querySelectorAll("[data-rx-uid][data-rx-field]").forEach((inp) => {
+        const eventName = inp.tagName === "SELECT" ? "change" : "input";
+        inp.addEventListener(eventName, () => {
+          const uid = inp.getAttribute("data-rx-uid");
+          const field = inp.getAttribute("data-rx-field");
+          const patch = {};
+          patch[field] = inp.value;
+          Store.updateScratchpadItem(uid, patch);
+          // Re-run audit cleanly when duration/dose/route/frequency changes after short pause
+          if (field === "duration_value" || field === "dose_value" || field === "route" || field === "frequency") {
+            if (rxEditRefreshTimer) global.clearTimeout(rxEditRefreshTimer);
+            rxEditRefreshTimer = global.setTimeout(() => {
+              if (!global.document.activeElement || !global.document.activeElement.hasAttribute("data-rx-uid")) {
+                renderApp();
+              }
+            }, 900);
+          }
+        });
+        inp.addEventListener("blur", () => {
+          const field = inp.getAttribute("data-rx-field");
+          if (field === "duration_value" || field === "dose_value" || field === "route" || field === "frequency") {
+            renderApp();
+          }
+        });
+      });
+      main.querySelectorAll("[data-rx-uid][data-rx-check]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const uid = chk.getAttribute("data-rx-uid");
+          const field = chk.getAttribute("data-rx-check");
+          const patch = {};
+          patch[field] = chk.checked;
+          Store.updateScratchpadItem(uid, patch);
+          renderApp();
+        });
+      });
+    }
+  }
+
+  function bindRoadmapInteractions() {
+    const inp = $("roadmapFilterInput");
+    if (inp) {
+      inp.addEventListener("input", () => {
+        Store.state.uiFilters.roadmapQuery = inp.value;
+        const container = $("roadmapListContainer");
+        if (container) {
+          container.innerHTML = Renderers.renderRoadmapListBody(Store.state);
+        }
       });
     }
   }
@@ -347,7 +491,13 @@
     }
   }
 
-  function renderApp() {
+  function renderApp(stateObj, reason) {
+    // Avoid disrupting active text typing inside Rx Builder inputs or header fields
+    if (reason === "scratchpad_edit" || reason === "rx_header" || reason === "clinic_profile") {
+      syncChrome(Store.state);
+      return;
+    }
+
     const state = Store.state;
     syncChrome(state);
 
@@ -364,6 +514,9 @@
         main.innerHTML = Renderers.renderDiseaseDetail(route.id, state);
       } else if (route.page === "drugs") {
         main.innerHTML = Renderers.renderDrugsList(state);
+      } else if (route.page === "roadmap") {
+        main.innerHTML = Renderers.renderRoadmap(state);
+        bindRoadmapInteractions();
       } else if (route.page === "cases") {
         main.innerHTML = Renderers.renderCasesList(state);
       } else if (route.page === "case" && route.id) {
@@ -394,19 +547,73 @@
   function registerServiceWorker() {
     if (!("serviceWorker" in global.navigator)) return;
     global.navigator.serviceWorker.register("./sw.js").catch(() => {
-      /* Ignore registration error on file:// or restricted previews */
+      /* Ignore registration error in local file:// previews */
     });
   }
 
   function setupEventDelegation() {
     global.document.addEventListener("click", (e) => {
-      const target = e.target.closest("button, [data-route], [data-open-drug], [data-open-record], [data-flag]");
+      const target = e.target.closest(
+        "button, [data-route], [data-open-drug], [data-open-market-drug], [data-open-record], [data-flag], [data-jump-to], [data-apply-protocol], [data-swap-rx], [data-move-rx]"
+      );
       if (!target) return;
 
       const drugId = target.getAttribute("data-open-drug");
       if (drugId) {
         e.stopPropagation();
         openDrugDrawer(drugId);
+        return;
+      }
+
+      const marketId = target.getAttribute("data-open-market-drug");
+      if (marketId) {
+        e.stopPropagation();
+        openMarketDrugDrawer(marketId);
+        return;
+      }
+
+      const jumpId = target.getAttribute("data-jump-to");
+      if (jumpId) {
+        const dest = $(jumpId);
+        if (dest) {
+          dest.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
+
+      const applyDisId = target.getAttribute("data-apply-protocol");
+      if (applyDisId && RxBuilder) {
+        const bucket = target.getAttribute("data-protocol-bucket") || "outpatient";
+        const res = RxBuilder.applyDiseaseProtocol(applyDisId, bucket, Store.state);
+        showToast("📋 Added " + res.added + " drug(s) to Rx Builder!");
+        navigate("tools");
+        return;
+      }
+
+      const swapUid = target.getAttribute("data-swap-rx");
+      const swapToId = target.getAttribute("data-swap-to");
+      if (swapUid && swapToId) {
+        const altDrug = Store.state.bundle.drugs[swapToId];
+        if (altDrug) {
+          const def = Store.getFormDefaults(altDrug);
+          const brand = altDrug.egyptian_brands && altDrug.egyptian_brands[0] ? altDrug.egyptian_brands[0].name : altDrug.generic_name;
+          Store.updateScratchpadItem(swapUid, {
+            drug_id: swapToId,
+            brand: brand,
+            form: def.form,
+            dose_unit: def.dose_unit,
+            route: def.route
+          });
+          renderApp();
+          showToast("🔄 Swapped to " + altDrug.generic_name + "!");
+        }
+        return;
+      }
+
+      const moveUid = target.getAttribute("data-move-rx");
+      const moveDir = target.getAttribute("data-move-dir");
+      if (moveUid && moveDir) {
+        Store.moveScratchpadItem(moveUid, moveDir);
         return;
       }
 
@@ -425,7 +632,7 @@
       if (addRxId) {
         e.stopPropagation();
         Store.addToScratchpad(addRxId, target.getAttribute("data-rx-brand") || "");
-        showToast("Added to Rx Safety Checker.");
+        showToast("Added to Rx Builder.");
         return;
       }
 
@@ -459,9 +666,22 @@
         return;
       }
 
+      const rmTab = target.getAttribute("data-roadmap-tab");
+      if (rmTab) {
+        Store.state.uiFilters.roadmapTab = rmTab;
+        renderApp();
+        return;
+      }
+
       const dClass = target.getAttribute("data-drug-class");
       if (dClass) {
         Store.state.uiFilters.drugClass = dClass;
+        renderApp();
+        return;
+      }
+      const dForm = target.getAttribute("data-drug-form");
+      if (dForm) {
+        Store.state.uiFilters.drugForm = dForm;
         renderApp();
         return;
       }
@@ -563,7 +783,7 @@
       $("btnAddDrawerToRx").addEventListener("click", () => {
         if (Store.state.activeDrawerDrugId) {
           Store.addToScratchpad(Store.state.activeDrawerDrugId);
-          showToast("Added to Rx Safety Checker.");
+          showToast("Added to Rx Builder.");
         }
       });
     }
@@ -591,16 +811,20 @@
         showToast("Downloading updated library...");
         const ok = await Store.loadBundle(true);
         if (ok) {
+          const mHash = Store.state.bundle && Store.state.bundle.meta && Store.state.bundle.meta.market
+            ? Store.state.bundle.meta.market.market_hash
+            : null;
+          if (MarketDB) MarketDB.init(mHash, true);
           if (global.navigator.serviceWorker && global.navigator.serviceWorker.controller) {
-            global.navigator.serviceWorker.controller.postMessage({ type: "REFRESH_DATA" });
+            global.navigator.serviceWorker.controller.postMessage({ type: "REFRESH_ALL" });
           }
-          showToast("Clinic OS library updated!");
+          showToast("Clinic OS v2.0 library updated!");
         }
       });
     }
 
     global.document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && Store.state.activeDrawerDrugId) {
+      if (e.key === "Escape" && (Store.state.activeDrawerDrugId || Store.state.activeMarketItem)) {
         closeDrugDrawer();
       } else if (e.key === "/" && global.document.activeElement.tagName !== "INPUT" && global.document.activeElement.tagName !== "TEXTAREA") {
         e.preventDefault();
@@ -608,7 +832,7 @@
       }
     });
 
-    global.addEventListener("hashchange", renderApp);
+    global.addEventListener("hashchange", () => renderApp());
     global.addEventListener("online", () => {
       syncNetworkStatus();
       Store.checkForUpdates();
@@ -625,6 +849,14 @@
 
     await Store.loadBundle(false);
     renderApp();
+
+    // Hydrate 27,617 Egyptian Drug Market into offline IndexedDB in background
+    const mHash = Store.state.bundle && Store.state.bundle.meta && Store.state.bundle.meta.market
+      ? Store.state.bundle.meta.market.market_hash
+      : null;
+    if (MarketDB) {
+      MarketDB.init(mHash, false);
+    }
 
     if (global.navigator.onLine) {
       Store.checkForUpdates();
