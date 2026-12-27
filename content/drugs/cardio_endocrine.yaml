@@ -1,0 +1,586 @@
+# Clinic OS v2.2 Pack — Cardiology & Endocrine GDMT Drug Pack (oldob.txt Seed)
+pack_name: "Cardiology & Endocrine GDMT Drug Pack (oldob.txt Seed)"
+records:
+  - id: bisoprolol
+    type: drug
+    generic_name: Bisoprolol Fumarate
+    arabic_name: "بيسوبرولول فيومارات"
+    drug_class: Cardioselective Beta-1 Blocker
+    category: cardio
+    subclass: Beta-Blocker (B1-Selective)
+    potency: maintenance
+    mechanism_of_action: "Highly selective beta-1 adrenergic receptor antagonist that reduces heart rate, myocardial contractility, renin release, and cardiac oxygen demand without significant beta-2 blockade at low-to-moderate doses."
+    indications:
+      - "Heart failure with reduced ejection fraction (HFrEF — GDMT pillar)"
+      - "Chronic hypertension & rate control in atrial fibrillation"
+      - "Stable angina pectoris & post-MI secondary prevention"
+    storage_guidelines:
+      - note: "Store below 30°C in dry packaging protected from moisture."
+    egyptian_brands:
+      - name: Cardicor
+        arabic: "كارديكور"
+        is_primary: true
+      - name: Concor
+        arabic: "كونكور"
+        is_primary: true
+      - name: Bisocard
+        arabic: "بيزوكارد"
+      - name: Bisobeta
+        arabic: "بيسوبيتا"
+    search_aliases:
+      - "كونكور"
+      - "كارديكور"
+      - "بيسوبرولول"
+      - "بيزوكارد"
+      - concor
+      - cardicor
+      - beta blocker
+    formulations:
+      - form: tablet
+        label: Tablet 2.5mg
+        strength_mg: 2.5
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 5mg
+        strength_mg: 5
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 10mg
+        strength_mg: 10
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "HTN/Angina: 2.5–10 mg PO OD; HFrEF: start low 1.25 mg PO OD and titrate slowly every 2 weeks up to target 10 mg OD as HR/BP tolerate."
+        max_daily_mg: 10
+        renal_adjustment: "If CrCl < 40 ml/min, start at 2.5 mg OD (max 10 mg/day) and monitor HR closely."
+      pediatric:
+        allowed: false
+        notes: Not routinely recommended for pediatric outpatient use; specialist pediatric cardiology only.
+    default_prescription:
+      dose_value: 5
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد (5 مجم) صباحاً يومياً بانتظام (لا يُوقف فجأة أبداً — راجع الطبيب إذا قل النبض عن 55/دقيقة)"
+    safety_flags:
+      asthma:
+        status: caution
+        reason: "Cardioselective at low doses, but higher doses (> 5–10 mg) lose B1-selectivity and may trigger bronchospasm; avoid in severe/uncontrolled asthma."
+        safe_alternatives: [amlodipine]
+      renal_impairment:
+        status: caution
+        reason: "50% renal clearance — initiate at lower dose (1.25–2.5 mg OD) in moderate-to-severe CKD and monitor HR."
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Risk of fetal growth restriction and neonatal bradycardia/hypoglycemia; Labetalol or Methyldopa preferred in pregnancy.
+      elderly:
+        status: caution
+        reason: "Start low (1.25–2.5 mg OD) to avoid symptomatic bradycardia, AV block, and orthostatic dizziness."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Specialist pediatric cardiology use only.
+      diabetes:
+        status: caution
+        reason: "May mask adrenergic warning signs of hypoglycemia (tachycardia/tremor), though sweating remains preserved — educate diabetic patients!"
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Bradycardia, fatigue, cold extremities"
+        management: "Check pulse (< 55 bpm → reduce dose); never stop abruptly (rebound angina/tachycardia)."
+      - effect: Dizziness or mild hypotension
+        management: Titrate slowly; separate dosing time from other vasodilators if needed.
+    sources:
+      - reference: "ESC Guidelines for Acute and Chronic Heart Failure & Hypertension"
+        edition_or_year: 2023 / 2024
+        verified_date: "2026-12-28"
+      - reference: BNF / Egyptian Drug Authority (EDA) Leaflet
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [cardio, hf, gdmt, hypertension, beta_blocker]
+    body_md: "## قاعدة إكلينيكية\n- **ممنوع الإيقاف المفاجئ:** إيقاف الـ Beta-Blocker فجأة قد يسبب تسارع قلب ارتدادي أو ذبحة صدرية — دائماً يُسحب تدريجياً.\n- في مريض السكر: نبّه المريض أن الـ Bisoprolol قد يُخفي خفقان القلب المصاحب لهبوط السكر، بينما يبقى **التعرق** علامة إنذار واضحة."
+  - id: amlodipine_valsartan
+    type: drug
+    generic_name: Amlodipine + Valsartan
+    arabic_name: "أملوديبين + فالسارتان"
+    drug_class: CCB + ARB Antihypertensive Combination
+    category: cardio
+    subclass: CCB + ARB Combination
+    potency: moderate
+    mechanism_of_action: "Synergistic dual antihypertensive combining dihydropyridine CCB (arterial vasodilation) with angiotensin II receptor blocker (RAAS blockade), enhancing BP reduction while Valsartan significantly blunts Amlodipine-induced ankle edema."
+    indications:
+      - Stage 2 or uncontrolled hypertension requiring combination therapy
+      - Hypertension in diabetic patients (renoprotective ARB component)
+      - Patients developing peripheral edema on Amlodipine monotherapy
+    storage_guidelines:
+      - note: "Store below 30°C in original blister pack to protect from moisture."
+    egyptian_brands:
+      - name: Exforge
+        arabic: "إكسفورج"
+        is_primary: true
+      - name: Alkapress Plus
+        arabic: "الكابريس بلس"
+      - name: Blokatens
+        arabic: "بلوكاتنس"
+    search_aliases:
+      - "اكسفورج"
+      - "اكسفورچ"
+      - "فالسارتان"
+      - "املوديبين فالسارتان"
+      - exforge
+      - valsartan
+      - arb ccb
+    formulations:
+      - form: tablet
+        label: Tablet 5/160mg
+        strength_mg: 165
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 10/160mg
+        strength_mg: 170
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "5/160 mg PO once daily (may titrate to 10/160 mg OD after 2–4 weeks if BP remains above target)."
+        renal_adjustment: "Check Serum Creatinine and K+ 1–2 weeks after starting; avoid in bilateral renal artery stenosis or severe AKI."
+      pediatric:
+        allowed: false
+        notes: Not established for routine pediatric use.
+    default_prescription:
+      dose_value: 1
+      dose_unit: tab
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد يومياً في نفس الموعد مع متابعة الضغط وتحليل الكرياتينين والبوتاسيوم بعد أسبوعين (يُوقف فوراً في حالة الحمل)"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: caution
+        reason: "ARB component can raise Creatinine & K+ (especially with MRA like Eplerenone or NSAIDs); hold during acute dehydration/prerenal AKI."
+        safe_alternatives: [amlodipine]
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: contraindicated
+        reason: "FATAL FETAL TOXICITY — ARBs cause oligohydramnios, fetal renal failure, and skull hypoplasia; strictly contraindicated throughout pregnancy."
+      elderly:
+        status: caution
+        reason: "Monitor for orthostatic hypotension, hyperkalemia, and dehydration-triggered AKI."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Not indicated in children.
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Hyperkalemia & transient Creatinine rise (up to 20–30%)"
+        management: "Recheck BMP (Cr/K+) at 1–2 weeks; especially critical if co-prescribed with Eplerenone/Spironolactone."
+      - effect: Dizziness or mild ankle edema (less than Amlodipine alone)
+        management: Take at consistent time; monitor standing BP.
+    sources:
+      - reference: "ESC 2024 Hypertension Guidelines & Exforge (Novartis) SmPC"
+        edition_or_year: 2024 / 2026
+        verified_date: "2026-12-28"
+    tags: [cardio, hypertension, combination, arb, ccb, gdmt]
+    body_md: "## ميزة الجمع بين Amlodipine + Valsartan\n- إضافة الـ **ARB (`Valsartan`)** تقلل بوضوح من تورّم الكاحلين الناتج عن `Amlodipine` وتحمي الكلى في مرضى السكر.\n- **تحذير مهم عند وجود `Eplerenone` (Eplerez) في نفس الروشتة:** يجب فحص **`Serum K+` و`Creatinine`** خلال 1–2 أسبوع لمنع ارتفاع البوتاسيوم الخطر."
+  - id: torsemide
+    type: drug
+    generic_name: Torsemide
+    arabic_name: "تورسيميد"
+    drug_class: Loop Diuretic
+    category: cardio
+    subclass: Loop Diuretic
+    potency: strong
+    mechanism_of_action: "Inhibits the Na+/K+/2Cl- cotransporter in the thick ascending limb of the loop of Henle, producing potent, predictable natriuresis and diuresis with higher oral bioavailability (> 80%) and longer duration than furosemide."
+    indications:
+      - Volume overload / congestion in Heart Failure (HFrEF / HFpEF)
+      - Edema associated with chronic kidney disease or hepatic cirrhosis
+      - Resistant hypertension with fluid retention
+    storage_guidelines:
+      - note: "Store below 30°C protected from light and moisture."
+    egyptian_brands:
+      - name: Torseretic
+        arabic: "تورسيريتك"
+        is_primary: true
+      - name: Examide
+        arabic: "إكسامايد"
+        is_primary: true
+      - name: Cardiotimide
+        arabic: "كارديوتيمايد"
+    search_aliases:
+      - "تورسيريتك"
+      - "تورسيرتيك"
+      - "اكسامايد"
+      - "تورسيميد"
+      - "مدر بول"
+      - torseretic
+      - examide
+      - loop diuretic
+    formulations:
+      - form: tablet
+        label: Tablet 10mg
+        strength_mg: 10
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 20mg
+        strength_mg: 20
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 60mg
+        strength_mg: 60
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 100mg
+        strength_mg: 100
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "Heart Failure congestion: 10–20 mg PO OD in the morning (titrate to lowest dose maintaining euvolemia; 20 mg Torsemide ≈ 40 mg Furosemide)."
+        max_daily_mg: 200
+        renal_adjustment: "Remains effective in CKD (higher doses 20–100 mg may be needed), but HOLD immediately in volume depletion or prerenal AKI."
+      pediatric:
+        allowed: false
+        notes: Furosemide is preferred in pediatric settings; Torsemide not routinely used in children.
+    default_prescription:
+      dose_value: 10
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد صباحاً يومياً (تجنب تناوله ليلاً لمنع تكرار التبول أثناء النوم) مع متابعة الوزن والبوتاسيوم ووظائف الكلى"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: caution
+        reason: "Excess diuresis causes prerenal AKI and electrolyte depletion (hypokalemia/hyponatremia) — hold during vomiting, diarrhea, or hypotension."
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Avoid routine use in pregnancy (may reduce uteroplacental perfusion); reserve for acute maternal heart failure/pulmonary edema.
+      elderly:
+        status: caution
+        reason: "High risk of orthostatic hypotension, falls, dehydration, and hypokalemia — start low (5–10 mg) and check electrolytes."
+      glaucoma_bph:
+        status: caution
+        reason: Brisk diuresis may precipitate acute urinary retention in men with severe BPH.
+      pediatric:
+        status: caution
+        reason: Not routinely indicated in pediatrics.
+      diabetes:
+        status: caution
+        reason: "May mildly increase blood glucose and serum uric acid (gout flare risk) — monitor glucose and electrolytes."
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Hypokalemia, hyponatremia, hypomagnesemia"
+        management: Monitor electrolytes; often balanced when co-prescribed with MRA (Eplerenone) and ARB.
+      - effect: "Hyperuricemia / gout flare & orthostatic dizziness"
+        management: Use lowest effective euvolemic dose; dose in morning.
+    sources:
+      - reference: "ACC/AHA/HFSA Heart Failure Guideline & ESC HF Guideline"
+        edition_or_year: 2022 / 2023
+        verified_date: "2026-12-28"
+      - reference: EDA Egyptian Market SmPC (Torseretic)
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [cardio, hf, diuretic, gdmt, edema]
+    body_md: "## لماذا يفضّل أطباء القلب `Torseretic` على `Lasix` في العيادة؟\n- امتصاصه الفموي ثابت (>80%) حتى مع احتقان الأمعاء في هبوط القلب، ومفعوله أطول وأكثر هدوءاً من Furosemide (`20 mg Torsemide ≈ 40 mg Furosemide`).\n- **قاعدة أيام المرض (Sick-Day Rule):** أوقفه مؤقتاً عند القيء/الإسهال الشديد أو هبوط الضغط لمنع القصور الكلوي الحاد."
+  - id: eplerenone
+    type: drug
+    generic_name: Eplerenone
+    arabic_name: "إيبليرينون"
+    drug_class: Selective Mineralocorticoid Receptor Antagonist (MRA)
+    category: cardio
+    subclass: MRA / K+-Sparing Diuretic
+    potency: maintenance
+    mechanism_of_action: "Selectively blocks aldosterone (mineralocorticoid) receptors in the distal nephron and myocardium, reducing myocardial fibrosis, sodium retention, and mortality in HFrEF with markedly less gynecomastia/anti-androgenic side effects than spironolactone."
+    indications:
+      - "Heart failure with reduced ejection fraction (HFrEF — core GDMT mortality-reducing pillar)"
+      - "Post-myocardial infarction left ventricular systolic dysfunction (EF <= 40%)"
+      - Resistant hypertension (alternative when spironolactone causes gynecomastia)
+    storage_guidelines:
+      - note: "Store below 30°C in original dry packaging."
+    egyptian_brands:
+      - name: Eplerez
+        arabic: "إيبليريز"
+        is_primary: true
+      - name: Carfalone
+        arabic: "كارفالون"
+        is_primary: true
+      - name: Aldospira
+        arabic: "ألدوسبيرا"
+    search_aliases:
+      - "ايبليريز"
+      - "كارفالون"
+      - "الدوسبيرا"
+      - "ايبليرينون"
+      - eplerez
+      - carfalone
+      - mra
+      - aldosterone
+    formulations:
+      - form: tablet
+        label: Tablet 25mg
+        strength_mg: 25
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 50mg
+        strength_mg: 50
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "Start 25 mg PO OD; check K+ & Creatinine at 1 week and 4 weeks, then titrate to target 50 mg PO OD if K+ < 5.0 mEq/L."
+        max_daily_mg: 50
+        renal_adjustment: "eGFR 30–49 ml/min: start 25 mg every other day; eGFR < 30 ml/min or baseline K+ > 5.0 mEq/L: CONTRAINDICATED."
+      pediatric:
+        allowed: false
+        notes: Not indicated for routine pediatric use.
+    default_prescription:
+      dose_value: 25
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد (25 مجم) يومياً مع ضرورة تحليل البوتاسيوم والكرياتينين بعد أسبوع ثم بعد شهر وتجنّب بدائل الملح الغنية بالبوتاسيوم"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: contraindicated
+        reason: "HIGH RISK OF FATAL HYPERKALEMIA — contraindicated when eGFR < 30 ml/min or K+ > 5.0–5.5 mEq/L (especially when combined with ARB/ACEi like Exforge!)."
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Limited human pregnancy data; avoid unless clear maternal benefit.
+      elderly:
+        status: caution
+        reason: "Age-related decline in eGFR increases hyperkalemia risk — monitor BMP closely."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Not established in children.
+      diabetes:
+        status: caution
+        reason: "Diabetic patients (especially with proteinuria or on ARB/ACEi) have higher risk of hyperkalemia — monitor K+ strictly at 1 wk, 4 wk, and q3 months."
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: Hyperkalemia (potentially life-threatening arrhythmia)
+        management: "Mandatory K+ check at 1 wk & 4 wk; hold if K+ >= 5.5 mEq/L; avoid NSAIDs and K+ supplements."
+      - effect: Mild Creatinine elevation / dizziness
+        management: Hold during acute dehydration/AKI.
+    sources:
+      - reference: ESC 2023 Heart Failure Guidelines (EMPHASIS-HF / EPHESUS)
+        edition_or_year: "2023"
+        verified_date: "2026-12-28"
+      - reference: BNF / EDA Eplerenone SmPC
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [cardio, hf, gdmt, mra, hyperkalemia_watch]
+    body_md: "## أهم تحذير في العيادة\n- **فحص البوتاسيوم إلزامي:** عند الجمع بين **`Eplerez` (MRA)** و**`Exforge` (ARB)**، لازم تحليل **`Serum K+` و`Creatinine`** بعد أسبوع ثم شهر ثم كل 3 شهور — وممنوع المسكنات `NSAIDs` نهائياً مع هذا الثنائي!"
+  - id: atorvastatin_ezetimibe
+    type: drug
+    generic_name: Atorvastatin + Ezetimibe
+    arabic_name: "أتورفاستاتين + إيزيتيميب"
+    drug_class: High-Intensity Statin + Cholesterol Absorption Inhibitor
+    category: cardio
+    subclass: Statin + Ezetimibe Combination
+    potency: strong
+    mechanism_of_action: "Dual lipid-lowering synergy: Atorvastatin inhibits hepatic HMG-CoA reductase (cholesterol synthesis) while Ezetimibe blocks intestinal NPC1L1 cholesterol absorption, achieving ~55–65% LDL-C reduction."
+    indications:
+      - Very-high-risk ASCVD / post-ACS / CAD secondary prevention (target LDL-C < 55 mg/dL)
+      - Diabetic dyslipidemia with multiple cardiovascular risk factors
+      - Primary hypercholesterolemia inadequately controlled on statin monotherapy
+    storage_guidelines:
+      - note: "Store below 30°C in dry packaging."
+    egyptian_brands:
+      - name: Atoreza
+        arabic: "أتوريزا"
+        is_primary: true
+      - name: Ator (Atorvastatin alone)
+        arabic: "أتور"
+    search_aliases:
+      - "اتوريزا"
+      - "اتور"
+      - "كوليسترول"
+      - "دهون"
+      - atoreza
+      - atorvastatin
+      - ezetimibe
+      - statin
+    formulations:
+      - form: tablet
+        label: Tablet 10/10mg
+        strength_mg: 20
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 20/10mg
+        strength_mg: 30
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 40/10mg
+        strength_mg: 50
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 80/10mg
+        strength_mg: 90
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "1 tablet (10/10 to 40/10 mg, up to 80/10 mg) PO once daily at any time of day (commonly evening) with or without food."
+        renal_adjustment: No renal dose adjustment required (Atorvastatin and Ezetimibe have minimal renal excretion).
+      pediatric:
+        allowed: false
+        notes: Reserved for specialist pediatric lipid clinics (familial hypercholesterolemia).
+    default_prescription:
+      dose_value: 1
+      dose_unit: tab
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد مساءً يومياً بانتظام مع متابعة تحليل الدهون وإنزيمات الكبد بعد 6–8 أسابيع (أخبر الطبيب عند أي ألم عضلي شديد غير معتاد)"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: contraindicated
+        reason: Statins are contraindicated in pregnancy and breastfeeding (cholesterol is essential for fetal development).
+      elderly:
+        status: caution
+        reason: "Monitor for statin-associated myalgia and CYP3A4 interactions (e.g., Clarithromycin — prefer Azithromycin when macrolide needed!)."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Specialist familial hypercholesterolemia clinics only.
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: Myalgia (muscle aches) / rare rhabdomyolysis
+        management: Check CK if severe diffuse muscle pain/weakness or dark urine; avoid combining with Clarithromycin/Gemfibrozil.
+      - effect: Mild asymptomatic transaminase (ALT/AST) rise
+        management: "Check baseline LFTs; discontinue only if persistent ALT > 3× ULN."
+    sources:
+      - reference: ESC/EAS Guidelines for the Management of Dyslipidaemias
+        edition_or_year: 2019 / 2025 Update
+        verified_date: "2026-12-28"
+      - reference: EDA Egyptian Market SmPC (Atoreza)
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [cardio, lipids, statin, combination, gdmt]
+    body_md: "## ملاحظة التداخلات المهمة\n- **ميزة Atorvastatin:** آمن لمرضى الكلى بدون تعديل جرعة.\n- **تداخل مهم مع المضادات:** تجنّب **Clarithromycin** مع `Atoreza` (يرفع مستوى الستاتين ويسبب تحلل عضلي) — استخدم [[drug:azithromycin]] كبديل آمن عند الحاجة لماكرولايد."
+  - id: linagliptin
+    type: drug
+    generic_name: Linagliptin
+    arabic_name: "ليناجليبتين"
+    drug_class: DPP-4 Inhibitor (Renal-Safe Gliptin)
+    category: endocrine
+    subclass: DPP-4 Inhibitor (Gliptin)
+    potency: maintenance
+    mechanism_of_action: "Selective dipeptidyl peptidase-4 (DPP-4) inhibitor that prolongs endogenous GLP-1 and GIP incretin activity, enhancing glucose-dependent insulin secretion and suppressing glucagon with minimal hypoglycemia risk and predominantly biliary excretion."
+    indications:
+      - Type 2 Diabetes Mellitus (especially in CKD / renal impairment or elderly patients)
+      - Add-on oral glycemic therapy with low hypoglycemia and neutral weight/heart-failure profile
+    storage_guidelines:
+      - note: "Store below 30°C in original packaging."
+    egyptian_brands:
+      - name: Trajenta
+        arabic: "تراجينتا"
+        is_primary: true
+      - name: Linagliflozin (Combo w/ Empagliflozin)
+        arabic: "ليناجليفوزين"
+    search_aliases:
+      - "تراجينتا"
+      - "تراجنتا"
+      - "ليناجليبتين"
+      - "سكر"
+      - "جليبتين"
+      - trajenta
+      - dpp4
+      - gliptin
+    formulations:
+      - form: tablet
+        label: Tablet 5mg
+        strength_mg: 5
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "5 mg PO once daily at any time of day, with or without food."
+        max_daily_mg: 5
+        renal_adjustment: "NO dose adjustment required at ANY stage of CKD (even dialysis!) — predominantly biliary/fecal elimination."
+      pediatric:
+        allowed: false
+        notes: Not approved for pediatric T2DM.
+    default_prescription:
+      dose_value: 5
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد (5 مجم) مرة واحدة يومياً مع الأكل أو بدونه (آمن لمرضى الكلى ولا يسبب هبوط سكر وحده)"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Insulin is the standard of care in pregnancy; insufficient human data for Linagliptin.
+      elderly:
+        status: safe
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Not approved for children.
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Nasopharyngitis, mild headache, or arthralgia"
+        management: Usually mild and self-limiting.
+      - effect: Rare acute pancreatitis (class warning)
+        management: Stop immediately if severe persistent epigastric pain radiating to the back occurs.
+    sources:
+      - reference: ADA Standards of Care in Diabetes (CARMELINA CV/Renal Trial)
+        edition_or_year: 2025 / 2026
+        verified_date: "2026-12-28"
+      - reference: Trajenta (Boehringer Ingelheim) EDA SmPC
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [endocrine, diabetes, dpp4, renal_safe, gdmt]
+    body_md: "## ميزة `Trajenta` الذهبية في العيادة\n- الـ Gliptin الوحيد تقريباً الذي يُطرح عبر العصارة الصفراوية (**بدون تعديل جرعة في أي درجة قصور كلوي**)، وبملف أمان محايد لهبوط القلب (عكس Saxagliptin).\n- **ملاحظة GDMT:** في مريض السكر مع هبوط قلب أو قصور كلوي، فكّر دائماً في إضافة **SGLT2i** (مثل `Empagliflozin / Jardiance`) لحماية القلب والكلى."

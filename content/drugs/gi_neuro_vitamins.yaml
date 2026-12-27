@@ -1,0 +1,577 @@
+# Clinic OS v2.2 Pack — GI, Anti-Protozoal, Migraine & Neurotropic B-Vitamin Pack (oldob.txt Seed)
+pack_name: "GI, Anti-Protozoal, Migraine & Neurotropic B-Vitamin Pack (oldob.txt Seed)"
+records:
+  - id: vonoprazan
+    type: drug
+    generic_name: Vonoprazan Fumarate
+    arabic_name: "فونوبرازان"
+    drug_class: Potassium-Competitive Acid Blocker (P-CAB)
+    category: gi
+    subclass: P-CAB (Acid Suppressant)
+    potency: strong
+    mechanism_of_action: "Reversibly inhibits gastric H+/K+-ATPase in a potassium-competitive manner without requiring acid activation, achieving rapid (day-1), sustained 24-hour acid suppression independent of meals or CYP2C19 genetics."
+    indications:
+      - Erosive esophagitis / severe GERD (especially PPI-refractory)
+      - Helicobacter pylori eradication regimens (dual or triple therapy)
+      - "Peptic ulcer healing & NSAID-ulcer gastroprotection"
+    storage_guidelines:
+      - note: "Store below 30°C protected from moisture."
+    egyptian_brands:
+      - name: Vonaspire
+        arabic: "فوناسباير"
+        is_primary: true
+      - name: Vonseca
+        arabic: "فونسيكا"
+      - name: Vonacidan
+        arabic: "فوناسيدان"
+      - name: Vonopep
+        arabic: "فونوبيب"
+    search_aliases:
+      - "فوناسباير"
+      - "فوناسبير"
+      - "فونوبرازان"
+      - "فونسيكا"
+      - "حموضة"
+      - "ارتجاع"
+      - vonaspire
+      - pcab
+      - gerd
+    formulations:
+      - form: tablet
+        label: Tablet 10mg
+        strength_mg: 10
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 20mg
+        strength_mg: 20
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "Erosive GERD / Peptic Ulcer: 20 mg PO OD for 4–8 weeks (maintenance: 10 mg OD); H. pylori eradication: 20 mg PO BID × 14 days with antibiotics."
+        max_daily_mg: 40
+        renal_adjustment: "eGFR < 30 ml/min: max 10 mg OD for maintenance (20 mg OD max for healing)."
+      pediatric:
+        allowed: false
+        notes: Safety and dosing not established in children.
+    default_prescription:
+      dose_value: 20
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      duration_value: 28
+      duration_unit: d
+      route: PO
+      patient_instruction: "قرص واحد (20 مجم) مرة يومياً (مع الأكل أو بدونه — لا يشترط قبل الأكل بنصف ساعة مثل الـ PPI) لمدة 4 أسابيع"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: caution
+        reason: Reduce max maintenance dose to 10 mg OD if eGFR < 30 ml/min.
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Limited human pregnancy safety data; prefer established options (Alginate/Omeprazole) in pregnancy.
+      elderly:
+        status: caution
+        reason: "Prolonged potent acid suppression (> 8–12 weeks) may increase C. difficile, hypomagnesemia, B12 deficiency, and fracture risk — review step-down."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Not approved for pediatric use.
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Mild constipation/diarrhea, nausea, or abdominal bloating"
+        management: Usually transient and mild.
+      - effect: "Long-term acid suppression risks (hypomagnesemia, B12 malabsorption, C. difficile)"
+        management: Step down to 10 mg or discontinue once healing duration is complete.
+    sources:
+      - reference: "ACG Clinical Guideline for GERD & H. pylori Management"
+        edition_or_year: "2024"
+        verified_date: "2026-12-28"
+      - reference: FDA / EDA Vonoprazan (Vonaspire) Prescribing Information
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [gi, gerd, pcab, peptic_ulcer, h_pylori]
+    body_md: "## الفرق العملي بين `Vonaspire (P-CAB)` والـ `PPIs`\n- **أسرع وأقوى من أول يوم**، والأهم للمريض المصري: **لا يشترط تناوله قبل الإفطار بنصف ساعة** — يعمل بكفاءة كاملة مع الأكل أو بدونه."
+  - id: trimebutine
+    type: drug
+    generic_name: Trimebutine Maleate
+    arabic_name: "ترايميبوتين ماليات"
+    drug_class: GI Motility Regulator / Enkephalinergic Antispasmodic
+    category: gi
+    subclass: GI Motility Regulator / Antispasmodic
+    potency: moderate
+    mechanism_of_action: "Acts on peripheral mu, kappa, and delta opioid (enkephalin) receptors in the enteric nervous system to normalize GI motility — inhibiting hypermotility/spasms while stimulating hypomotility."
+    indications:
+      - "Irritable Bowel Syndrome (IBS — both diarrhea- and constipation-predominant)"
+      - "Functional abdominal cramps, bloating, and dyspepsia"
+      - Post-operative paralytic ileus (IV/IM ampoule)
+    storage_guidelines:
+      - note: "Store tablets/ampoules below 30°C; reconstituted oral suspension is stable up to 2–4 weeks per manufacturer leaflet."
+    egyptian_brands:
+      - name: Tritone
+        arabic: "ترايتون"
+        is_primary: true
+      - name: Gast-Reg
+        arabic: "جاست ريج"
+        is_primary: true
+      - name: Prontomutim
+        arabic: "برونتوميوتيم"
+    search_aliases:
+      - "ترايتون"
+      - "جاست ريج"
+      - "قولون عصبي"
+      - "تقلصات"
+      - tritone
+      - gast reg
+      - trimebutine
+      - ibs
+    formulations:
+      - form: tablet
+        label: Tablet 100mg
+        strength_mg: 100
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 200mg
+        strength_mg: 200
+        allowed_routes: [PO]
+      - form: syrup
+        label: Oral Suspension 24mg / 5ml (4.8mg/ml)
+        strength_mg: 24
+        volume_ml: 5
+        mg_per_ml: 4.8
+        allowed_routes: [PO]
+      - form: ampoule
+        label: Ampoule 50mg / 5ml
+        strength_mg: 50
+        volume_ml: 5
+        mg_per_ml: 10
+        allowed_routes: [IM, IV_slow]
+    iv_compatibility:
+      ns_09: true
+      ringer: true
+      notes: "Ampoule 50mg/5ml may be given IM or slow IV injection over 3–5 minutes (compatible with NS 0.9% / Ringer); do NOT inject rapid IV bolus (risk of transient hypotension/syncope)."
+    dosing:
+      adult:
+        standard: "100–200 mg PO TID before meals (max 600 mg/day) for 2–4 weeks; Injection: 50 mg IM or slow IV (max 200 mg/day)."
+        max_daily_mg: 600
+      pediatric:
+        allowed: true
+        mg_per_kg_dose: 1.5
+        max_daily_mg: 300
+        notes: "Oral suspension 24mg/5ml: ~1.5 mg/kg/dose TID before meals (~4.5 mg/kg/day divided TID)."
+    default_prescription:
+      dose_value: 200
+      dose_unit: mg
+      frequency: 3
+      period: 1
+      period_unit: d
+      duration_value: 14
+      duration_unit: d
+      route: PO
+      patient_instruction: "قرص واحد (200 مجم) قبل الأكل بربع ساعة 3 مرات يومياً لمدة أسبوعين لتنظيم حركة القولون وتخفيف المغص والانتفاخ"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: Avoid during 1st trimester due to limited human data.
+      elderly:
+        status: safe
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: safe
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Mild drowsiness, dry mouth, dizziness, or mild diarrhea/constipation"
+        management: Usually mild; avoid rapid IV injection if using ampoules.
+    sources:
+      - reference: "EDA Egyptian Market SmPC (Tritone / Gast-Reg) & WGO IBS Practice Guideline"
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [gi, ibs, antispasmodic, motility, outpatient]
+    body_md: "## ميزة إكلينيكية مهمة\n- **ميزة `Tritone / Gast-Reg` على `Buscopan / Spasmofree`:** ليس له تأثير مضاد كوليني قوي، لذلك يُعد **آمناً جداً في مرضى الجلوكوما وتضخم البروستاتا وكبار السن**، ويعمل كمنظم ثنائي لحركة القولون (سواء مع إسهال أو إمساك)."
+  - id: ornidazole
+    type: drug
+    generic_name: Ornidazole
+    arabic_name: "أورنيدازول"
+    drug_class: "5-Nitroimidazole Antiprotozoal & Anti-Anaerobic"
+    category: antibiotics
+    subclass: Nitroimidazole (Protozoal / Anaerobic)
+    potency: moderate
+    mechanism_of_action: Enters anaerobic bacteria and protozoa where its nitro group is reduced into reactive cytotoxic radicals that disrupt microbial DNA strands and inhibit nucleic acid synthesis; longer half-life (~13h) and better GI tolerability than metronidazole.
+    indications:
+      - "Intestinal amebiasis (Entamoeba histolytica) & giardiasis (Giardia lamblia)"
+      - "Trichomoniasis & bacterial vaginosis"
+      - "Anaerobic bacterial infections (dental, intra-abdominal, pelvic)"
+    storage_guidelines:
+      - note: "Store below 30°C protected from light and moisture."
+    egyptian_brands:
+      - name: Ornivoda
+        arabic: "أورنيفودا"
+        is_primary: true
+      - name: Tibezole
+        arabic: "تيبيزول"
+        is_primary: true
+      - name: Astranida
+        arabic: "أسترانيدا"
+    search_aliases:
+      - "اورنيدازول"
+      - "اورنيفودا"
+      - "تيبيزول"
+      - "اميبا"
+      - "جيارديا"
+      - "مطهر معوي"
+      - ornidazole
+      - ornivoda
+      - tibezole
+    formulations:
+      - form: tablet
+        label: Tablet 500mg
+        strength_mg: 500
+        allowed_routes: [PO]
+      - form: suppository
+        label: Vaginal Suppository 500mg
+        strength_mg: 500
+        allowed_routes: [Vaginal]
+    dosing:
+      adult:
+        standard: "Amebiasis / Anaerobic infection: 500 mg PO q12h after meals for 5–7 days (Giardiasis: 1.5 g single evening dose × 1–2 days or 500 mg BID × 5 days)."
+        max_daily_mg: 1500
+        max_duration_days: 10
+        renal_adjustment: No routine adjustment needed in mild-to-moderate CKD; extend interval in severe hepatic impairment.
+      pediatric:
+        allowed: true
+        mg_per_kg_dose: 25
+        max_daily_mg: 1000
+        notes: "25–40 mg/kg/day PO (often OD or divided BID) for 3–5 days depending on protozoal indication."
+    default_prescription:
+      dose_value: 500
+      dose_unit: mg
+      frequency: 2
+      period: 1
+      period_unit: d
+      duration_value: 5
+      duration_unit: d
+      route: PO
+      patient_instruction: "قرص واحد (500 مجم) بعد الأكل كل 12 ساعة لمدة 5 أيام (تجنّب إطالة المدة بدون داعي)"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: caution
+        reason: May cause nausea or metallic taste; always take after meals.
+      pregnancy:
+        status: contraindicated
+        reason: Avoid in 1st trimester (teratogenic concern with nitroimidazoles); use only if strictly essential later in pregnancy.
+      elderly:
+        status: caution
+        reason: "Monitor for dizziness, ataxia, or peripheral neuropathy if courses exceed 7–10 days or in hepatic disease."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: safe
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Metallic taste, mild nausea, headache, or dizziness"
+        management: Take after food; milder than metronidazole.
+      - effect: Rare peripheral neuropathy or CNS ataxia with prolonged courses
+        management: "Limit course strictly to 5–7 days; stop immediately if numbness/ataxia develops."
+    sources:
+      - reference: "WHO Model Formulary & EDA Ornidazole (Ornivoda/Tibezole) SmPC"
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [antibiotics, antiprotozoal, anaerobic, gi, amebiasis]
+    body_md: "## ميزة `Ornidazole` مقارنة بـ `Flagyl (Metronidazole)`\n- عمر نصف أطول ← يُعطى **مرتين يومياً فقط (`500 mg q12h`)** بدل 3 مرات، وأقل بكثير في الطعم المعدني والغثيان.\n- **ترشيد المضادات:** لا يُوصف روتينياً لكل ألم قولون عصبي بدون دليل على أميبا/جيارديا (تحليل براز) أو عدوى لاهوائية."
+  - id: mecobalamin
+    type: drug
+    generic_name: "Mecobalamin (Methylcobalamin — Active Vitamin B12)"
+    arabic_name: "ميكوبالامين (فيتامين ب12 النشط)"
+    drug_class: Active Coenzyme Vitamin B12 / Neurotropic Support
+    category: vitamins
+    subclass: Vitamin B12 / Neuropathy
+    potency: maintenance
+    mechanism_of_action: "Biologically active methylated form of Vitamin B12 that acts directly as a cofactor for methionine synthase, supporting myelin sheath synthesis, axonal regeneration, and red blood cell maturation."
+    indications:
+      - "Diabetic peripheral neuropathy & paresthesia (especially in patients on long-term Metformin or PPI/P-CAB)"
+      - Vitamin B12 deficiency and megaloblastic anemia
+      - Adjunct in peripheral nerve compression / radiculopathy
+    storage_guidelines:
+      - note: "Protect from light (methylcobalamin is light-sensitive); store below 30°C."
+    egyptian_brands:
+      - name: Methycobal
+        arabic: "ميثيكوبال"
+        is_primary: true
+      - name: Novocobal
+        arabic: "نوفوكوبال"
+        is_primary: true
+      - name: Bswift 1000mcg
+        arabic: "بيسويفت"
+    search_aliases:
+      - "ميثيكوبال"
+      - "نوفوكوبال"
+      - "بيسويفت"
+      - "فيتامين ب12"
+      - "اعصاب"
+      - "تنميل"
+      - methycobal
+      - methylcobalamin
+      - b12
+    formulations:
+      - form: tablet
+        label: Tablet 500mcg
+        strength_mg: 0.5
+        allowed_routes: [PO]
+      - form: tablet
+        label: Sublingual Tablet 1000mcg (1mg)
+        strength_mg: 1
+        allowed_routes: [Sublingual, PO]
+    dosing:
+      adult:
+        standard: "500 mcg PO TID (or 1000 mcg sublingual OD) for 1–3 months, then reassess symptom response and B12 level."
+      pediatric:
+        allowed: true
+        notes: Safe when B12 deficiency is confirmed; dose per pediatric deficiency guidelines.
+    default_prescription:
+      dose_value: 1000
+      dose_unit: mcg
+      frequency: 1
+      period: 1
+      period_unit: d
+      duration_value: 30
+      duration_unit: d
+      route: Sublingual
+      patient_instruction: "قرص واحد (1000 مكجم) تحت اللسان مرة يومياً لمدة شهر لدعم الأعصاب الطرفية"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: safe
+      elderly:
+        status: safe
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: safe
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: Generally well tolerated; rare mild GI upset or acneiform rash
+        management: Reduce frequency or pause if skin eruption develops.
+    sources:
+      - reference: "ADA Diabetic Neuropathy Care & EDA Mecobalamin SmPC"
+        edition_or_year: 2025 / 2026
+        verified_date: "2026-12-28"
+    tags: [vitamins, b12, neuropathy, diabetes, gdmt]
+    body_md: "## ليه مهم جداً في مرضى السكر والـ PPIs؟\n- الاستخدام المزمن لـ **Metformin** أو مثبطات الحموضة (**PPI / P-CAB**) يقلل امتصاص فيتامين B12؛ لذلك الـ **Sublingual Mecobalamin 1000mcg** يضمن امتصاصاً ممتازاً وآمناً تماماً لمرضى الضغط والسكر والكلى."
+  - id: amigraine
+    type: drug
+    generic_name: Ergotamine + Caffeine + Metamizole (Amigraine)
+    arabic_name: "إرجوتامين + كافيين + ميتاميزول (أميجران)"
+    drug_class: Ergot Alkaloid Acute Migraine Combination
+    category: cns
+    subclass: Ergotamine Migraine Combination
+    potency: strong
+    mechanism_of_action: "Ergotamine causes potent cranial vasoconstriction via 5-HT1B/1D and alpha-adrenergic receptors; caffeine enhances ergotamine absorption; metamizole (dipyrone) adds central analgesia — carries major vascular, pregnancy, and CYP3A4 toxicity risks."
+    indications:
+      - "Acute abortive therapy for severe migraine attack ONLY in young, normotensive, non-pregnant adults when safer options (Paracetamol / Triptans) are unavailable"
+    storage_guidelines:
+      - note: "Store below 30°C protected from light and moisture."
+    egyptian_brands:
+      - name: Amigraine ADCO
+        arabic: "أميجران أدكو"
+        is_primary: true
+    search_aliases:
+      - "اميجران"
+      - "اميجرين"
+      - "صداع نصفي"
+      - "ارجوتامين"
+      - amigraine
+      - ergotamine
+      - migraine
+    formulations:
+      - form: tablet
+        label: Tablet (Ergotamine 1mg + Caffeine 100mg + Metamizole 300mg)
+        strength_mg: 1
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "1–2 tablets PO at migraine onset, then 1 tablet after 30 min if needed; STRICT LIMIT: max 4 tablets/attack and max 6 tablets/week (never daily prophylaxis!)."
+        max_duration_days: 2
+        renal_adjustment: Contraindicated in renal or hepatic impairment (ergotism accumulation risk).
+      pediatric:
+        allowed: false
+        notes: Strictly contraindicated in children and adolescents (ergot vasoconstriction + metamizole agranulocytosis).
+    default_prescription:
+      dose_value: 1
+      dose_unit: tab
+      as_needed: true
+      as_needed_for: "بداية نوبة الصداع النصفي الحادة فقط (حد أقصى 4 أقراص للنوبة و6 أسبوعياً — ممنوع في الحمل والضغط)"
+      route: PO
+      patient_instruction: "قرص واحد عند بداية نوبة الصداع النصفي فقط (يمكن تكراره بعد نصف ساعة؛ بحد أقصى 4 أقراص في اليوم و6 أقراص أسبوعياً) — ممنوع نهائياً في الحمل أو الضغط أو مع المضادات الماكرولايد"
+    safety_flags:
+      asthma:
+        status: caution
+        reason: "Contains Metamizole (Dipyrone), which can trigger severe bronchospasm in aspirin/NSAID-sensitive asthmatics."
+        safe_alternatives: [paracetamol]
+      renal_impairment:
+        status: contraindicated
+        reason: Impaired clearance increases risk of severe ergotism (peripheral ischemia/gangrene) and metamizole toxicity.
+        safe_alternatives: [paracetamol]
+      peptic_ulcer:
+        status: caution
+        reason: Caffeine and ergotamine worsen nausea/gastric irritation.
+      pregnancy:
+        status: contraindicated
+        reason: "CATEGORY X / STRICTLY CONTRAINDICATED — Ergotamine causes uterine contractions (oxytocic) and placental vasoconstriction leading to miscarriage/fetal death!"
+        safe_alternatives: [paracetamol]
+      elderly:
+        status: contraindicated
+        reason: High risk of coronary/cerebral/peripheral vasospasm and silent CAD in older adults.
+        safe_alternatives: [paracetamol]
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: contraindicated
+        reason: Contraindicated in children (ergotism + metamizole risks).
+        safe_alternatives: [paracetamol]
+      diabetes:
+        status: caution
+        reason: "Higher baseline vascular/coronary disease risk — avoid ergot vasoconstrictors whenever CAD or PVD is possible."
+        safe_alternatives: [paracetamol]
+      hypertension:
+        status: contraindicated
+        reason: "Potent vasoconstrictor (Ergotamine) + Caffeine can precipitate hypertensive crisis, coronary vasospasm, or stroke."
+        safe_alternatives: [paracetamol]
+    common_side_effects:
+      - effect: "Medication-overuse (rebound) headache & nausea/vomiting"
+        management: Enforce strict <= 6 tabs/week cap; NEVER use daily.
+      - effect: "Ergotism (cold painful numb extremities, chest pain) & rare Metamizole agranulocytosis"
+        management: "NEVER co-prescribe with strong CYP3A4 inhibitors (Clarithromycin, Erythromycin, Azoles) or Triptans within 24h!"
+    sources:
+      - reference: "American Headache Society Consensus Statement & BNF Ergotamine Monograph"
+        edition_or_year: 2024 / 2026
+        verified_date: "2026-12-28"
+      - reference: EDA Egyptian Market Leaflet (Amigraine ADCO)
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [cns, migraine, ergotamine, high_alert, combination]
+    body_md: "## 🚨 تحذيرات أمان حرجة لـ `Amigraine`\n1. **ممنوع نهائياً في الحمل والضغط وأمراض الشرايين والمسنين** (يحتوي `Ergotamine` القابض للأوعية والرحم + `Metamizole`).\n2. **تداخل قاتل (`Ergotism / Gangrene`):** ممنوع جمعه مع مثبطات `CYP3A4` القوية (مثل `Clarithromycin` و`Erythromycin` ومضادات الفطريات Azoles) أو مع أدوية **Triptans** خلال 24 ساعة.\n3. **صداع الإفراط الدوائي:** لا يتجاوز **6 أقراص أسبوعياً** أبداً، ولا يُستخدم كوقاية يومية."
+  - id: vitamin_b_complex_im
+    type: drug
+    generic_name: Vitamin B-Complex + Folic Acid + Orotic Acid IM (Cyanoheptan)
+    arabic_name: "فيتامين ب المركب + حمض الفوليك حقن عضل (سيانوهيبتان)"
+    drug_class: Neurotropic Vitamin B-Complex Injection
+    category: vitamins
+    subclass: Vitamin B-Complex IM
+    potency: maintenance
+    mechanism_of_action: "Parenteral neurotropic B-vitamin complex (B1, B6, B12, Nicotinamide, Panthenol, Folic Acid, Orotic Acid) supporting peripheral nerve metabolism, myelin repair, and hematopoiesis."
+    indications:
+      - "Peripheral neuropathy, sciatica, and diabetic/nutritional neuropathic support"
+      - Documented B-vitamin deficiency when oral absorption is impaired
+    storage_guidelines:
+      - note: "Store below 25–30°C protected from light."
+    egyptian_brands:
+      - name: Cyanoheptan
+        arabic: "سيانوهيبتان"
+        is_primary: true
+      - name: Neuroton (B1+B6+B12)
+        arabic: "نيوروتون"
+      - name: Becozyme / Livabion
+        arabic: "بيكوزيم / ليفابيون"
+    search_aliases:
+      - "سيانوهيبتان"
+      - "فيتامين ب حقن"
+      - "نيوروتون"
+      - "اعصاب حقن"
+      - cyanoheptan
+      - vitamin b complex
+      - neuroton
+    formulations:
+      - form: ampoule
+        label: IM Ampoule 2ml (B1 + B6 + B12 + Folic + Nicotinamide + Panthenol + Orotic Acid)
+        volume_ml: 2
+        allowed_routes: [IM]
+        forbidden_routes:
+          - route: IV_bolus
+            severity: fatal
+            reason: "Cyanoheptan is formulated for DEEP IM ONLY — rapid IV bolus of parenteral thiamine/B-complex carries risk of severe anaphylactoid shock and local venous irritation."
+    iv_compatibility:
+      ns_09: false
+      ringer: false
+      notes: "DEEP INTRAMUSCULAR (IM) INJECTION ONLY — do NOT inject IV bolus and do not mix in the same syringe with other drugs."
+    dosing:
+      adult:
+        standard: "1 ampoule (2 ml) deep IM once daily or every other day for 6 ampoules, then switch to oral maintenance (e.g., Mecobalamin) if needed."
+        max_duration_days: 14
+      pediatric:
+        allowed: false
+        notes: Avoid routine IM B-complex injections in children unless specifically indicated.
+    default_prescription:
+      dose_value: 2
+      dose_unit: ml
+      frequency: 1
+      period: 2
+      period_unit: d
+      duration_value: 12
+      duration_unit: d
+      route: IM
+      patient_instruction: "أمبول واحد حقن عضل عميق يوماً بعد يوم (إجمالي 6 أمبولات) — عضل فقط وممنوع الوريد"
+    safety_flags:
+      asthma:
+        status: caution
+        reason: Rare hypersensitivity/anaphylactoid reactions reported with parenteral B1/B12 injections in atopic patients.
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: safe
+      elderly:
+        status: safe
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: Avoid routine IM injections in children.
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Local IM injection-site soreness & bright yellow/reddish urine (harmless)"
+        management: Inject slowly deep IM; reassure patient regarding harmless urine color.
+      - effect: Rare allergic/anaphylactoid reaction or B6 sensory neuropathy if overdosed chronically
+        management: Do not repeat prolonged high-dose courses unnecessarily.
+    sources:
+      - reference: "EDA Egyptian Market Leaflet (Cyanoheptan — Omega Pharma) & BNF Vitamin B-Complex"
+        edition_or_year: "2026"
+        verified_date: "2026-12-28"
+    tags: [vitamins, b_complex, im_only, neuropathy]
+    body_md: "## تنبيه تشابه أسماء (`Look-Alike / Sound-Alike`)\n- **لا تخلط بين `Cyanoheptan` و`Cyproheptadine`:**\n  - **`Cyanoheptan`:** أمبولات **فيتامين ب المركب + فوليك أسيد** حقن **عضل عميق فقط** للأعصاب.\n  - **`Cyproheptadine` (مثل `Triactin`):** مضاد هيستامين جيل أول فموي يُستخدم كفاتح شهية وللحساسية!"
