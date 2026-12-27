@@ -1,15 +1,21 @@
-"""Markdown+YAML loader, referential integrity checker, and bidirectional graph builder."""
+"""Markdown+YAML loader, referential integrity checker, roadmap builder, and graph builder."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from .normalizer import build_search_blob
-from .schema import validate_record
+from .market_enricher import (
+    canonicalize_active,
+    enrich_drugs_with_market,
+    load_eg_market_records,
+)
+from .normalizer import build_search_blob, normalize_text
+from .schema import VALID_PROTOCOL_BUCKETS, collect_v2_warnings, validate_record
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n(.*))?$", re.DOTALL)
 WIKILINK_RE = re.compile(r"\[\[(drug|disease|case|pearl):([a-z0-9_]+)(?:\|[^\]]+)?\]\]")
@@ -35,8 +41,11 @@ def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
     return data, body
 
 
-def load_content_tree(content_dir: Path) -> tuple[dict[str, dict[str, dict[str, Any]]], list[str]]:
-    """Load and validate all content records grouped by bucket ('drugs', 'diseases', 'cases', 'pearls')."""
+def load_content_tree(
+    content_dir: Path,
+    strict_v2: bool = False,
+) -> tuple[dict[str, dict[str, dict[str, Any]]], list[str], list[str]]:
+    """Load and validate all content records grouped by bucket."""
     buckets: dict[str, dict[str, dict[str, Any]]] = {
         "drugs": {},
         "diseases": {},
@@ -44,9 +53,10 @@ def load_content_tree(content_dir: Path) -> tuple[dict[str, dict[str, dict[str, 
         "pearls": {},
     }
     errors: list[str] = []
+    warnings: list[str] = []
 
     if not content_dir.exists():
-        return buckets, [f"Content directory not found: {content_dir}"]
+        return buckets, [f"Content directory not found: {content_dir}"], warnings
 
     for folder, expected_type in FOLDER_TO_TYPE.items():
         sub = content_dir / folder
@@ -68,8 +78,9 @@ def load_content_tree(content_dir: Path) -> tuple[dict[str, dict[str, dict[str, 
                     f"(got {record.get('type')!r})."
                 )
 
-            schema_errors = validate_record(record, source=rel)
+            schema_errors = validate_record(record, source=rel, strict_v2=strict_v2)
             errors.extend(schema_errors)
+            warnings.extend(collect_v2_warnings(record, source=rel))
 
             rec_id = record.get("id")
             if isinstance(rec_id, str) and rec_id:
@@ -81,7 +92,7 @@ def load_content_tree(content_dir: Path) -> tuple[dict[str, dict[str, dict[str, 
                     record["source_file"] = rel
                     buckets[folder][rec_id] = record
 
-    return buckets, errors
+    return buckets, errors, warnings
 
 
 def _add_unique(target_list: list[dict[str, Any]], item: dict[str, Any]) -> None:
@@ -92,9 +103,128 @@ def _add_unique(target_list: list[dict[str, Any]], item: dict[str, Any]) -> None
     target_list.append(item)
 
 
-def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
-    """Load records, verify all cross-links, attach backlinks, and build search index."""
-    buckets, errors = load_content_tree(content_dir)
+def _build_roadmap(
+    catalog_dir: Path | None,
+    diseases: dict[str, dict[str, Any]],
+    drugs: dict[str, dict[str, Any]],
+    active_to_drug_id: dict[str, str],
+) -> dict[str, Any]:
+    """Build coverage roadmap from catalog/disease_catalog.json and active_ingredients_top100.json."""
+    roadmap: dict[str, Any] = {
+        "diseases": [],
+        "top_actives": [],
+        "stats": {
+            "diseases_ready": 0,
+            "diseases_total": 0,
+            "actives_ready": 0,
+            "actives_total": 0,
+        },
+    }
+    if catalog_dir is None or not catalog_dir.exists():
+        return roadmap
+
+    # 1. Disease catalog (249 conditions)
+    dis_cat_path = catalog_dir / "disease_catalog.json"
+    if dis_cat_path.exists():
+        raw_dis = json.loads(dis_cat_path.read_text(encoding="utf-8"))
+        conditions = raw_dis.get("conditions") if isinstance(raw_dis, dict) else []
+
+        # Build matcher for currently authored diseases
+        authored_matchers: list[tuple[str, str]] = []
+        for did, dis in diseases.items():
+            blob = normalize_text(
+                " ".join(
+                    [
+                        did.replace("_", " "),
+                        str(dis.get("title_en") or ""),
+                        " ".join(str(a) for a in (dis.get("search_aliases") or [])),
+                    ]
+                )
+            )
+            authored_matchers.append((did, blob))
+
+        ready_cnt = 0
+        for item in conditions or []:
+            if not isinstance(item, dict):
+                continue
+            cname = str(item.get("name") or "").strip()
+            cslug = str(item.get("slug") or "").strip()
+            if not cname:
+                continue
+            norm_cname = normalize_text(cname)
+            linked_id: str | None = None
+            if cslug in diseases:
+                linked_id = cslug
+            else:
+                for did, blob in authored_matchers:
+                    if norm_cname and (norm_cname in blob or did.replace("_", " ") == norm_cname):
+                        linked_id = did
+                        break
+
+            status = "ready" if linked_id else "planned"
+            if status == "ready":
+                ready_cnt += 1
+            roadmap["diseases"].append(
+                {
+                    "name": cname,
+                    "slug": cslug,
+                    "status": status,
+                    "linked_disease_id": linked_id,
+                }
+            )
+        roadmap["stats"]["diseases_ready"] = ready_cnt
+        roadmap["stats"]["diseases_total"] = len(roadmap["diseases"])
+
+    # 2. Top 100 active ingredients catalog
+    top_act_path = catalog_dir / "active_ingredients_top100.json"
+    if top_act_path.exists():
+        raw_act = json.loads(top_act_path.read_text(encoding="utf-8"))
+        actives = raw_act.get("active_ingredients") if isinstance(raw_act, dict) else []
+
+        drug_key_map = dict(active_to_drug_id)
+        for drug_id, d in drugs.items():
+            drug_key_map.setdefault(canonicalize_active(drug_id.replace("_", " ")), drug_id)
+            drug_key_map.setdefault(canonicalize_active(str(d.get("generic_name") or "")), drug_id)
+
+        act_ready = 0
+        for item in actives or []:
+            if not isinstance(item, dict):
+                continue
+            act_name = str(item.get("active_ingredient") or "").strip()
+            if not act_name:
+                continue
+            canon = canonicalize_active(act_name)
+            linked_drug = drug_key_map.get(canon)
+            if not linked_drug:
+                # Fallback token match for salt variants like "diclofenac sodium" -> "diclofenac"
+                first_tok = canon.split()[0] if canon else ""
+                if first_tok and first_tok in drug_key_map and "+" not in act_name:
+                    linked_drug = drug_key_map[first_tok]
+            status = "ready" if linked_drug else "planned"
+            if status == "ready":
+                act_ready += 1
+            roadmap["top_actives"].append(
+                {
+                    "active_ingredient": act_name,
+                    "egyptian_products_count": item.get("egyptian_products_count", 0),
+                    "available_forms": item.get("available_forms") or [],
+                    "status": status,
+                    "linked_drug_id": linked_drug,
+                }
+            )
+        roadmap["stats"]["actives_ready"] = act_ready
+        roadmap["stats"]["actives_total"] = len(roadmap["top_actives"])
+
+    return roadmap
+
+
+def build_clinical_graph(
+    content_dir: Path,
+    catalog_dir: Path | None = None,
+    strict_v2: bool = False,
+) -> tuple[dict[str, Any], list[str]]:
+    """Load records, verify all cross-links, enrich with market data, attach backlinks & roadmap."""
+    buckets, errors, warnings = load_content_tree(content_dir, strict_v2=strict_v2)
 
     drugs = buckets["drugs"]
     diseases = buckets["diseases"]
@@ -112,6 +242,7 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
     for d in drugs.values():
         d["backlinks"] = {
             "diseases": [],
+            "avoid_in_diseases": [],
             "cases": [],
             "pearls": [],
             "alternative_for": [],
@@ -133,6 +264,8 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
     for drug_id, drug in drugs.items():
         src = drug["source_file"]
         for flag_key, flag_info in (drug.get("safety_flags") or {}).items():
+            if not isinstance(flag_info, dict):
+                continue
             for alt_id in flag_info.get("safe_alternatives") or []:
                 if _check_ref("drug", alt_id, src, f"safety_flags.{flag_key}.safe_alternatives"):
                     _add_unique(
@@ -165,11 +298,11 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
                     },
                 )
 
-    # 2. Disease -> protocols (ER / Outpatient) & related_pearls
+    # 2. Disease -> protocols (ER / Outpatient / Intake / Progress), do_not_prescribe & related_pearls
     for dis_id, dis in diseases.items():
         src = dis["source_file"]
         protocols = dis.get("protocols") or {}
-        for setting_key in ("er", "outpatient"):
+        for setting_key in VALID_PROTOCOL_BUCKETS:
             for step in protocols.get(setting_key) or []:
                 drug_id = step.get("drug_id")
                 if drug_id and _check_ref("drug", drug_id, src, f"protocols.{setting_key}"):
@@ -180,6 +313,19 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
                             "title_en": dis["title_en"],
                             "title_ar": dis["title_ar"],
                             "context": setting_key,
+                        },
+                    )
+        for dnp in dis.get("do_not_prescribe") or []:
+            if isinstance(dnp, dict) and dnp.get("drug_id"):
+                drug_id = dnp["drug_id"]
+                if _check_ref("drug", drug_id, src, "do_not_prescribe"):
+                    _add_unique(
+                        drugs[drug_id]["backlinks"]["avoid_in_diseases"],
+                        {
+                            "id": dis_id,
+                            "title_en": dis["title_en"],
+                            "title_ar": dis["title_ar"],
+                            "context": dnp.get("reason", "do_not_prescribe"),
                         },
                     )
         for pearl_id in dis.get("related_pearls") or []:
@@ -300,12 +446,22 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
             for ref_type, ref_id in WIKILINK_RE.findall(body):
                 _check_ref(ref_type, ref_id, rec["source_file"], "body_md wikilink")
 
-    # 6. Build normalized search index
+    # 6. Enrich clinical drugs with Egyptian Market alternatives (eg-drugs, CC BY 4.0)
+    market_records, market_meta = load_eg_market_records(catalog_dir)
+    active_to_drug_id = enrich_drugs_with_market(drugs, market_records, market_meta)
+
+    # 7. Build Roadmap from catalog/disease_catalog.json & active_ingredients_top100.json
+    roadmap = _build_roadmap(catalog_dir, diseases, drugs, active_to_drug_id)
+
+    # 8. Build normalized bilingual search index
     search_index: list[dict[str, Any]] = []
 
     for drug_id, d in sorted(drugs.items()):
         brand_names = [b.get("name", "") for b in d.get("egyptian_brands") or []]
         brand_ar = [b.get("arabic", "") for b in d.get("egyptian_brands") or []]
+        market_items = (d.get("market_alternatives") or {}).get("items") or []
+        market_names = [m.get("name", "") for m in market_items[:15]]
+        market_ar = [m.get("arabic", "") for m in market_items[:15]]
         primary_brands = ", ".join(brand_names[:3])
         search_index.append(
             {
@@ -321,11 +477,16 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
                         d["generic_name"],
                         d["arabic_name"],
                         d["drug_class"],
+                        d.get("mechanism_of_action"),
+                        d.get("indications"),
                         brand_names,
                         brand_ar,
+                        market_names,
+                        market_ar,
                         d.get("search_aliases"),
                         d.get("tags"),
                         [f.get("label") for f in d.get("formulations") or []],
+                        [f.get("form") for f in d.get("formulations") or []],
                     ]
                 ),
             }
@@ -345,10 +506,17 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
                         dis_id,
                         dis["title_en"],
                         dis["title_ar"],
+                        dis.get("icd11"),
+                        dis.get("definition"),
                         dis.get("specialty"),
                         dis.get("setting"),
                         dis.get("search_aliases"),
                         dis.get("clinical_picture"),
+                        dis.get("clinical_features"),
+                        dis.get("treatment_plan"),
+                        dis.get("surgical_treatment"),
+                        dis.get("complications"),
+                        dis.get("prevention"),
                         dis.get("tags"),
                     ]
                 ),
@@ -407,6 +575,13 @@ def build_clinical_graph(content_dir: Path) -> tuple[dict[str, Any], list[str]]:
         "diseases": dict(sorted(diseases.items())),
         "cases": dict(sorted(cases.items())),
         "pearls": dict(sorted(pearls.items())),
+        "roadmap": roadmap,
         "search_index": search_index,
+        "v2_warnings": warnings,
+        "_market_internal": {
+            "records": market_records,
+            "meta": market_meta,
+            "active_to_drug_id": active_to_drug_id,
+        },
     }
     return graph, errors

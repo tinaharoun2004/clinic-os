@@ -1,4 +1,4 @@
-"""Compile Clinic OS Markdown content into an offline-first JSON bundle for PWA."""
+"""Compile Clinic OS Markdown content & catalogs into offline-first JSON bundles for PWA."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from typing import Any
 
 from . import __version__
 from .graph_builder import build_clinical_graph
+from .market_enricher import export_eg_market_bundle
 
 
 def compute_bundle_hash(payload: dict[str, Any]) -> str:
@@ -20,29 +21,55 @@ def compute_bundle_hash(payload: dict[str, Any]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
 
 
-def compile_bundle(content_dir: Path, output_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Validate content, build bidirectional graph, and write clinic_bundle.json & meta.json."""
-    graph, errors = build_clinical_graph(content_dir)
+def compile_bundle(
+    content_dir: Path,
+    output_dir: Path,
+    catalog_dir: Path | None = None,
+    strict_v2: bool = False,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate content, build bidirectional graph, and write clinic_bundle.json, meta.json & eg_market.json."""
+    graph, errors = build_clinical_graph(
+        content_dir,
+        catalog_dir=catalog_dir,
+        strict_v2=strict_v2,
+    )
     if errors:
         error_lines = "\n".join(f"  - {e}" for e in errors)
         raise ValueError(f"Clinic OS build failed with {len(errors)} error(s):\n{error_lines}")
 
+    market_internal = graph.pop("_market_internal", {})
+    v2_warnings = graph.pop("v2_warnings", [])
+
+    market_export_meta = export_eg_market_bundle(
+        market_records=market_internal.get("records") or [],
+        market_meta=market_internal.get("meta"),
+        active_to_drug_id=market_internal.get("active_to_drug_id") or {},
+        output_dir=output_dir,
+    )
+
+    roadmap_stats = (graph.get("roadmap") or {}).get("stats") or {}
     counts = {
         "drugs": len(graph["drugs"]),
         "diseases": len(graph["diseases"]),
         "cases": len(graph["cases"]),
         "pearls": len(graph["pearls"]),
         "total_searchable": len(graph["search_index"]),
+        "roadmap_diseases_total": roadmap_stats.get("diseases_total", 0),
+        "roadmap_diseases_ready": roadmap_stats.get("diseases_ready", 0),
+        "market_drugs": (market_export_meta or {}).get("market_drugs_count", 0),
     }
 
     bundle_hash = compute_bundle_hash(graph)
-    meta = {
+    meta: dict[str, Any] = {
         "app": "Clinic OS",
         "schema_version": __version__,
         "bundle_hash": bundle_hash,
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "counts": counts,
+        "v2_warnings_count": len(v2_warnings),
     }
+    if market_export_meta:
+        meta["market"] = market_export_meta
 
     bundle = {
         "meta": meta,
@@ -73,21 +100,37 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to the Markdown content directory (default: content)",
     )
     parser.add_argument(
+        "--catalog-dir",
+        type=Path,
+        default=Path("catalog"),
+        help="Path to optional catalog directory (disease_catalog.json & eg_drugs_compact.json.gz)",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path("docs/data"),
         help="Output directory for generated JSON files (default: docs/data)",
     )
+    parser.add_argument(
+        "--strict-v2",
+        action="store_true",
+        help="Enforce strict v2 schema rules (sources + diabetes/hypertension required).",
+    )
     args = parser.parse_args(argv)
 
     try:
-        _, meta = compile_bundle(args.content_dir, args.output_dir)
+        _, meta = compile_bundle(
+            args.content_dir,
+            args.output_dir,
+            catalog_dir=args.catalog_dir,
+            strict_v2=args.strict_v2,
+        )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
 
     print(
-        f"Clinic OS bundle built successfully! "
+        f"Clinic OS v{meta['schema_version']} bundle built successfully! "
         f"hash={meta['bundle_hash']} counts={meta['counts']}"
     )
     return 0
