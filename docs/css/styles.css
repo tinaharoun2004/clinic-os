@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Clinic OS — Offline-First Clinical PWA Stylesheet
-   Inspired by EGX Radar Dark Ergonomics + High-Contrast Medical Daylight Mode
+   Clinic OS v2.0 — Offline-First Clinical PWA Stylesheet
+   Ergonomic Night Shift Dark Mode + High-Contrast Daylight Mode + Print PDF
    ========================================================================== */
 
 :root {
@@ -28,7 +28,7 @@
   --safe-soft: rgba(63, 185, 80, 0.15);
   --radius: 13px;
   --radius-sm: 9px;
-  --sidebar-w: 256px;
+  --sidebar-w: 260px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -76,6 +76,7 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 body {
@@ -86,13 +87,19 @@ body {
 .rtl-text { direction: rtl; text-align: right; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 .muted { color: var(--muted); }
+.rx-print-only { display: none; }
 
 /* ==================== APP SHELL (MOBILE + IPAD SIDEBAR) ==================== */
 .sidebar { display: none; }
-.app-main { min-height: 100vh; }
+.app-main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 @media (min-width: 900px) {
-  body { padding-bottom: 24px; }
+  body { padding-bottom: 0; }
   .bottom-nav, .mobile-only, .mobile-brand { display: none !important; }
   .sidebar {
     display: flex;
@@ -105,7 +112,7 @@ body {
     background: var(--bg2);
     border-right: 1px solid var(--border);
     z-index: 55;
-    padding: 16px 12px;
+    padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
     overflow-y: auto;
     gap: 10px;
   }
@@ -118,7 +125,9 @@ body {
   gap: 10px;
   padding: 2px 6px 12px;
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
 }
+.brand-logo { flex-shrink: 0; display: block; }
 .sb-brand h1 { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.2px; }
 .sb-brand small { display: block; font-size: 0.72rem; color: var(--muted); }
 
@@ -196,7 +205,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -210,6 +219,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .mobile-brand {
@@ -224,6 +234,7 @@ body {
 .search-shell {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
@@ -236,6 +247,7 @@ body {
 }
 .search-input {
   width: 100%;
+  min-width: 0;
   background: var(--card);
   color: var(--txt);
   border: 1px solid var(--border);
@@ -358,6 +370,16 @@ body {
   border-color: var(--blue);
   color: var(--blue);
 }
+.safety-chip[data-flag="diabetes"].active {
+  background: var(--purple-soft);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.safety-chip[data-flag="hypertension"].active {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
 
 .safety-reset {
   background: transparent;
@@ -397,9 +419,12 @@ body {
 
 /* ==================== MAIN VIEWPORT & CARDS ==================== */
 .view-container {
+  flex: 1;
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 14px 32px;
+  padding: 16px 14px 28px;
+  min-width: 0;
 }
 
 .page-header {
@@ -413,7 +438,7 @@ body {
 .page-header h2 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.3px; }
 .page-subtitle { margin: 3px 0 0; font-size: 0.86rem; color: var(--muted); }
 
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 
@@ -423,6 +448,7 @@ body {
   border-radius: var(--radius);
   padding: 14px 16px;
   transition: border-color 0.15s, transform 0.12s;
+  min-width: 0;
 }
 .card.clickable { cursor: pointer; }
 .card.clickable:hover { border-color: var(--accent); transform: translateY(-1px); }
@@ -435,6 +461,10 @@ body {
   background: linear-gradient(180deg, var(--warn-soft), var(--card) 55%);
 }
 .card.safe-card { border-color: rgba(63, 185, 80, 0.45); }
+.card.market-card {
+  border-color: rgba(88, 166, 255, 0.35);
+  background: linear-gradient(180deg, var(--blue-soft), var(--card) 42%);
+}
 
 .stat-card {
   background: var(--card);
@@ -458,8 +488,72 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ==================== QUICK JUMP BAR & CLINICAL V2 BLOCKS ==================== */
+.quick-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.definition-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+}
+
+.dnp-box {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-left: 5px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.dnp-box h4 { margin: 0 0 8px; font-size: 0.92rem; color: var(--danger); }
+.dnp-box ul { margin: 0; padding-left: 18px; }
+.dnp-box li { margin-bottom: 5px; font-size: 0.88rem; }
+
+.feature-group-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.feature-group-card.severity {
+  border-color: var(--warn);
+  background: linear-gradient(180deg, var(--warn-soft), var(--card) 45%);
+}
+.feature-group-card h4 { margin: 0 0 8px; font-size: 0.9rem; color: var(--accent-hi); }
+.feature-group-card.severity h4 { color: var(--warn); }
+.feature-group-card ul { margin: 0; padding-left: 18px; }
+.feature-group-card li { margin-bottom: 4px; font-size: 0.86rem; }
+
+.sources-box {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.sources-box h4 { margin: 0 0 6px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; }
+.sources-box ul { margin: 0; padding-left: 16px; }
+.sources-box li { margin-bottom: 3px; }
 
 /* ==================== BADGES & PILLS ==================== */
 .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -482,6 +576,8 @@ body {
 .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,83,80,.5); }
 .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(255,180,84,.5); }
 .badge.safe { background: var(--safe-soft); color: var(--safe); border-color: rgba(63,185,80,.45); }
+.badge.market { background: var(--blue-soft); color: var(--blue); border-color: rgba(88,166,255,.45); }
+.badge.stat { background: var(--danger); color: #fff; border-color: var(--danger); }
 
 /* ==================== BUTTONS ==================== */
 .btn-primary, .btn-outline, .btn-ghost, .icon-btn, .drug-link-pill {
@@ -503,6 +599,7 @@ body {
   font-size: 0.85rem;
 }
 .btn-primary:hover { filter: brightness(1.08); }
+.btn-primary.full { width: 100%; }
 .btn-outline {
   background: transparent;
   color: var(--txt);
@@ -562,6 +659,7 @@ body {
 
 .tabs-bar {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -605,6 +703,15 @@ body {
   flex-wrap: wrap;
   gap: 8px;
 }
+.rx-instruction-ar {
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: var(--safe-soft);
+  border: 1px solid rgba(63, 185, 80, 0.35);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
 .calc-inline-box {
   margin-top: 8px;
   background: var(--blue-soft);
@@ -613,6 +720,42 @@ body {
   padding: 8px 10px;
   font-size: 0.84rem;
 }
+
+/* ==================== RX BUILDER & ROADMAP ==================== */
+.rx-line-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.rx-line-card.has-issue { border-left-color: var(--danger); }
+
+.roadmap-progress {
+  height: 8px;
+  background: var(--bg2);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 8px 0 4px;
+}
+.roadmap-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.25s;
+}
+.roadmap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+.roadmap-row:last-child { border-bottom: none; }
 
 /* ==================== TABLES ==================== */
 .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
@@ -640,7 +783,7 @@ table.clinical-table tr:last-child td { border-bottom: none; }
 /* ==================== FORMS & CALCULATORS ==================== */
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -679,6 +822,21 @@ table.clinical-table tr:last-child td { border-bottom: none; }
   line-height: 1.2;
 }
 
+/* ==================== CLINICAL DISCLAIMER FOOTER ==================== */
+.clinical-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--muted);
+  font-size: 0.74rem;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* ==================== LIVE DRUG DRAWER (IPAD SIDE / MOBILE SHEET) ==================== */
 .drawer-backdrop {
   position: fixed;
@@ -695,7 +853,6 @@ table.clinical-table tr:last-child td { border-bottom: none; }
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  /* Mobile bottom sheet */
   left: 0;
   right: 0;
   bottom: 0;
@@ -708,11 +865,14 @@ table.clinical-table tr:last-child td { border-bottom: none; }
     right: 0;
     bottom: 0;
     left: auto;
-    width: 520px;
+    width: 540px;
     max-width: 92vw;
     max-height: 100vh;
     border-radius: 0;
     border-left: 1px solid var(--border);
+  }
+  .drug-drawer .drawer-header {
+    padding-top: calc(14px + env(safe-area-inset-top));
   }
 }
 .drawer-header {
@@ -770,6 +930,18 @@ table.clinical-table tr:last-child td { border-bottom: none; }
 .bn-ico { font-size: 1.15rem; line-height: 1.1; }
 .bn-item.active { color: var(--accent-hi); }
 
+/* ==================== MOBILE PORTRAIT RESPONSIVE POLISH ==================== */
+@media (max-width: 640px) {
+  .topbar { padding: calc(8px + env(safe-area-inset-top)) 10px 8px; }
+  .topbar-row { flex-wrap: wrap; gap: 8px; }
+  .search-shell { order: 3; flex-basis: 100%; }
+  .topbar-actions { margin-left: auto; }
+  .view-container { padding: 12px 10px 24px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .clinical-footer { flex-direction: column; align-items: flex-start; font-size: 0.7rem; }
+}
+
 /* ==================== TOAST & LOADING ==================== */
 .toast {
   position: fixed;
@@ -826,3 +998,97 @@ table.clinical-table tr:last-child td { border-bottom: none; }
 .md-body p { margin: 0 0 8px; font-size: 0.9rem; }
 .md-body ul { margin: 4px 0 10px; padding-left: 18px; }
 .md-body li { margin-bottom: 4px; font-size: 0.88rem; }
+
+/* ==================== PRINT / PDF ENCOUNTER PRESCRIPTION ==================== */
+@media print {
+  @page { margin: 14mm; size: A4 portrait; }
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 11pt;
+  }
+  .sidebar,
+  .app-main,
+  .bottom-nav,
+  .drug-drawer,
+  .drawer-backdrop,
+  .toast {
+    display: none !important;
+  }
+  #rxPrintContainer.rx-print-only {
+    display: block !important;
+  }
+  .rxp-sheet {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: #111827;
+  }
+  .rxp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #00695c;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .rxp-header h1 { margin: 0; font-size: 16pt; color: #00695c; }
+  .rxp-header p { margin: 2px 0 0; font-size: 9.5pt; color: #4b5563; }
+  .rxp-patient-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 9.5pt;
+  }
+  .rxp-allergy-banner {
+    border: 1.5px solid #b91c1c;
+    background: #fef2f2;
+    color: #991b1b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+  .rxp-allergy-banner.clear {
+    border-color: #15803d;
+    background: #f0fdf4;
+    color: #166534;
+  }
+  .rxp-section-title {
+    font-size: 10.5pt;
+    font-weight: 800;
+    color: #00695c;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 12px 0 6px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 3px;
+  }
+  .rxp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin-bottom: 10px;
+  }
+  .rxp-table th, .rxp-table td {
+    border: 1px solid #d1d5db;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rxp-table th { background: #f3f4f6; font-weight: 800; }
+  .rxp-footer {
+    margin-top: 22px;
+    padding-top: 10px;
+    border-top: 1px solid #d1d5db;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #4b5563;
+  }
+}
