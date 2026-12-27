@@ -6,5 +6,7 @@ venv/
 docs/data/clinic_bundle.json
 docs/data/meta.json
 docs/data/eg_market.json
+docs/data/visual_atlas.json
+docs/img/atlas/
 .DS_Store
 .obsidian/workspace*.json
