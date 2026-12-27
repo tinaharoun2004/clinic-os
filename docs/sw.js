@@ -1,7 +1,8 @@
-/* Clinic OS v2.0 Resilient Offline-First Service Worker (0 AI Tokens) */
+/* Clinic OS v2.1.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode) */
 "use strict";
 
-const CACHE_NAME = "clinic-os-v2.0.0";
+const CACHE_NAME = "clinic-os-v2.1.0";
+const NETWORK_TIMEOUT_MS = 2500;
 
 const APP_SHELL_ASSETS = [
   "./",
@@ -39,11 +40,25 @@ async function cacheUrlsResiliently(cache, urls, forceNetwork) {
   );
 }
 
+function fetchWithTimeout(req, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Network timeout")), timeoutMs);
+    fetch(req, { cache: "no-store" })
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(async (cache) => {
-        // Cache every asset independently so a single missing optional file never breaks offline install
         await cacheUrlsResiliently(cache, APP_SHELL_ASSETS, true);
         await cacheUrlsResiliently(cache, OPTIONAL_DATA_ASSETS, true);
       })
@@ -94,64 +109,49 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for meta.json so app detects new GitHub builds immediately when online
-  if (url.pathname.endsWith("/meta.json")) {
+  // Large 27k Egyptian market file: Cache-First (versioned by market_hash in IndexedDB)
+  if (url.pathname.endsWith("/eg_market.json")) {
     event.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Navigation requests (opening PWA in Airplane Mode): serve cached index.html cleanly
-  if (req.mode === "navigate") {
-    event.respondWith(
-      caches.match("./index.html").then((cachedIndex) => {
+      caches.match(req).then((cached) => {
         const net = fetch(req)
           .then((res) => {
             if (res && res.ok) {
               const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put("./index.html", copy));
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
             }
             return res;
           })
           .catch(() => null);
-
-        if (cachedIndex) {
+        if (cached) {
           event.waitUntil(net);
-          return cachedIndex;
+          return cached;
         }
-        return net.then((res) => res || caches.match("./"));
+        return net;
       })
     );
     return;
   }
 
-  // Cache-first with background revalidation for instant 0ms offline startup
+  // Navigation & App Shell (.html, .css, .js, clinic_bundle.json, meta.json):
+  // Network-First with fast 2.5s timeout -> instant Cache fallback when offline!
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+    fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          const cacheKey = req.mode === "navigate" ? "./index.html" : req;
+          caches.open(CACHE_NAME).then((c) => c.put(cacheKey, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === "navigate") {
+            return caches.match("./index.html").then((idx) => idx || caches.match("./"));
           }
-          return res;
+          return null;
         })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-      return networkFetch.then((res) => res || caches.match("./index.html"));
-    })
+      )
   );
 });
