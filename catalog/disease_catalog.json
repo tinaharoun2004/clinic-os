@@ -1,0 +1,2011 @@
+{
+  "meta": {
+    "schema_version": "2.0.0",
+    "source_index": "NSTG 2022 filenames (names only, zero clinical data copied)",
+    "verified_date": "2026-12-27",
+    "raw_file_count": 270,
+    "unique_condition_count": 247,
+    "note": "Cleaned, deduplicated master roadmap of conditions. All clinical protocols and doses must be authored and verified from authoritative medical references and EDA leaflets."
+  },
+  "conditions": [
+    {
+      "name": "Abortion",
+      "slug": "abortion",
+      "source_files": [
+        "ABORTION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acne Vulgaris",
+      "slug": "acne_vulgaris",
+      "source_files": [
+        "ACNE VULGARIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Abdomen",
+      "slug": "acute_abdomen",
+      "source_files": [
+        "ACUTE ABDOMEN.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Anterior Uveitis",
+      "slug": "acute_anterior_uveitis",
+      "source_files": [
+        "ACUTE ANTERIOR UVEITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Bronchitis",
+      "slug": "acute_bronchitis",
+      "source_files": [
+        "ACUTE BRONCHITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Coronary Syndrome",
+      "slug": "acute_coronary_syndrome",
+      "source_files": [
+        "ACUTE CORONARY SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Diarrhoea",
+      "slug": "acute_diarrhoea",
+      "source_files": [
+        "ACUTE DIARRHOEA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Epiglottitis",
+      "slug": "acute_epiglottitis",
+      "source_files": [
+        "ACUTE EPIGLOTTITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Keratitis",
+      "slug": "acute_keratitis",
+      "source_files": [
+        "ACUTE KERATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Kidney Injury",
+      "slug": "acute_kidney_injury",
+      "source_files": [
+        "ACUTE KIDNEY INJURY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Necrotizing Ulcerative Gingivitis",
+      "slug": "acute_necrotizing_ulcerative_gingivitis",
+      "source_files": [
+        "ACUTE NECROTIZING ULCERATIVE GINGIVITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Otitis Media",
+      "slug": "acute_otitis_media",
+      "source_files": [
+        "ACUTE OTITIS MEDIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Peri-Apical Abscess",
+      "slug": "acute_peri_apical_abscess",
+      "source_files": [
+        "ACUTE PERI-APICAL ABSCESS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Acute Rhinitis (Common Cold, Coryza)",
+      "slug": "acute_rhinitis_common_cold_coryza",
+      "source_files": [
+        "ACUTE RHINITIS (COMMON COLD, CORYZA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Adenoid Diseases",
+      "slug": "adenoid_diseases",
+      "source_files": [
+        "ADENOID DISEASES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Alcohol Dependence (Alcoholism)",
+      "slug": "alcohol_dependence_alcoholism",
+      "source_files": [
+        "ALCOHOL DEPENDENCE (ALCOHOLISM).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Allergic Conjunctivitis",
+      "slug": "allergic_conjunctivitis",
+      "source_files": [
+        "ALLERGIC CONJUNCTIVITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Alveolar Osteitis (Dry Socket)",
+      "slug": "alveolar_osteitis_dry_socket",
+      "source_files": [
+        "ALVEOLAR OSTEITIS (DRY SOCKET).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Amoebiasis",
+      "slug": "amoebiasis",
+      "source_files": [
+        "AMOEBIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Anaemias",
+      "slug": "anaemias",
+      "source_files": [
+        "ANAEMIAS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Anemia in Pregnancy",
+      "slug": "anemia_in_pregnancy",
+      "source_files": [
+        "ANEMIA IN PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Ankylosis",
+      "slug": "ankylosis",
+      "source_files": [
+        "ANKYLOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Antenatal Care (ANC)",
+      "slug": "antenatal_care_anc",
+      "source_files": [
+        "ANTENATAL CARE (ANC).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Antiphospholipid Syndrome",
+      "slug": "antiphospholipid_syndrome",
+      "source_files": [
+        "ANTIPHOSPHOLIPID SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Anxiety Disorder",
+      "slug": "anxiety_disorder",
+      "source_files": [
+        "ANXIETY DISORDER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Apnea in a Child",
+      "slug": "apnea_in_a_child",
+      "source_files": [
+        "TREATMENT OF APNEA IN A CHILD.json",
+        "TREATMENT OF APNEA IN A CHILD_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Asphyxiated Babies (Neonatal Asphyxia)",
+      "slug": "neonatal_asphyxia",
+      "source_files": [
+        "CLINICAL MANIFESTATIONS OF ASPHYXIATED BABIES.json",
+        "CLINICAL MANIFESTATIONS OF ASPHYXIATED BABIES_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Atopic Dermatitis (Atopic Eczema)",
+      "slug": "atopic_dermatitis_atopic_eczema",
+      "source_files": [
+        "ATOPIC DERMATITIS (ATOPIC ECZEMA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Bacillary Dysentery",
+      "slug": "bacillary_dysentery",
+      "source_files": [
+        "BACILLARY DYSENTERY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Back Pain",
+      "slug": "back_pain",
+      "source_files": [
+        "BACK PAIN.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Bacterial Vaginosis",
+      "slug": "bacterial_vaginosis",
+      "source_files": [
+        "BACTERIAL VAGINOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Benign Prostatic Hyperplasia",
+      "slug": "benign_prostatic_hyperplasia",
+      "source_files": [
+        "BENIGN PROSTATIC HYPERPLASIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Bipolar Disorders",
+      "slug": "bipolar_disorders",
+      "source_files": [
+        "BIPOLAR DISORDERS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Blood Transfusion",
+      "slug": "blood_transfusion",
+      "source_files": [
+        "BLOOD TRANSFUSION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Blood Transfusion in the Newborn",
+      "slug": "blood_transfusion_in_the_newborn",
+      "source_files": [
+        "BLOOD TRANSFUSION IN THE NEWBORN.json",
+        "BLOOD TRANSFUSION IN THE NEWBORN_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Breast Cancer",
+      "slug": "breast_cancer",
+      "source_files": [
+        "BREAST CANCER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Bronchial Asthma",
+      "slug": "bronchial_asthma",
+      "source_files": [
+        "BRONCHIAL ASTHMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Bronchiectasis",
+      "slug": "bronchiectasis",
+      "source_files": [
+        "BRONCHIECTASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cancer of the Cervix",
+      "slug": "cervical_cancer",
+      "source_files": [
+        "CANCER OF THE CERVIX.json",
+        "CERVICAL CANCER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cancer Therapy",
+      "slug": "cancer_therapy",
+      "source_files": [
+        "CANCER THERAPY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Carcinoma of the Prostate",
+      "slug": "carcinoma_of_the_prostate",
+      "source_files": [
+        "CARCINOMA OF THE PROSTATE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cardiac Arrhythmias",
+      "slug": "cardiac_arrhythmias",
+      "source_files": [
+        "CARDIAC ARRHYTHMIAS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cardiac Disease in Pregnancy",
+      "slug": "cardiac_disease_in_pregnancy",
+      "source_files": [
+        "CARDIAC DISEASE IN PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cardiomyopathies",
+      "slug": "cardiomyopathies",
+      "source_files": [
+        "CARDIOMYOPATHIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cataract",
+      "slug": "cataract",
+      "source_files": [
+        "CATARACT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cellulitis",
+      "slug": "cellulitis",
+      "source_files": [
+        "CELLULITIS.json",
+        "CELLULITIS_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chancroid (Ulcus Molle, Soft Chancre)",
+      "slug": "chancroid_ulcus_molle_soft_chancre",
+      "source_files": [
+        "CHANCROID (ULCUS MOLLE, SOFT CHANCRE).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chest Pain",
+      "slug": "chest_pain",
+      "source_files": [
+        "CHEST PAIN.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chlamydial Infection (Non-LGV)",
+      "slug": "chlamydial_infection",
+      "source_files": [
+        "CHLAMYDIAL INFECTION (OTHER THAN LYMPHOGRANULOMA VENEREUM).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cholera",
+      "slug": "cholera",
+      "source_files": [
+        "CHOLERA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Kidney Disease (CKD)",
+      "slug": "chronic_kidney_disease_ckd",
+      "source_files": [
+        "CHRONIC KIDNEY DISEASE (CKD).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Lymphocytic Leukaemia",
+      "slug": "chronic_lymphocytic_leukaemia",
+      "source_files": [
+        "CHRONIC LYMPHOCYTIC LEUKAEMIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Myeloid Leukaemia (CML)",
+      "slug": "chronic_myeloid_leukaemia_cml",
+      "source_files": [
+        "CHRONIC MYELOID LEUKAEMIA (CML).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Obstructive Airways Disease (COAD)",
+      "slug": "chronic_obstructive_airways_disease_coad",
+      "source_files": [
+        "CHRONIC OBSTRUCTIVE AIRWAYS DISEASE (COAD).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Otitis Media",
+      "slug": "chronic_otitis_media",
+      "source_files": [
+        "CHRONIC OTITIS MEDIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Chronic Stable Angina (Angina Pectoris)",
+      "slug": "chronic_stable_angina",
+      "source_files": [
+        "CLINICAL FEATURES OF CHRONIC STABLE ANGINA (ANGINA PECTORIS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Colorectal Cancer",
+      "slug": "colorectal_cancer",
+      "source_files": [
+        "COLORECTAL CANCER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Congenital Heart Disease",
+      "slug": "congenital_heart_disease",
+      "source_files": [
+        "CONGENITAL HEART DISEASE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Constipation",
+      "slug": "constipation",
+      "source_files": [
+        "CONSTIPATION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Contact Dermatitis",
+      "slug": "contact_dermatitis",
+      "source_files": [
+        "CONTACT DERMATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Coronary Artery Disease",
+      "slug": "coronary_artery_disease",
+      "source_files": [
+        "CORONARY ARTERY DISEASE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Coronavirus Disease (COVID-19)",
+      "slug": "coronavirus_disease_covid_19",
+      "source_files": [
+        "CORONAVIRUS DISEASE (COVID-19).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cough",
+      "slug": "cough",
+      "source_files": [
+        "COUGH.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cushing's Syndrome",
+      "slug": "cushings_syndrome",
+      "source_files": [
+        "CUSHINGS SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cutaneous Larva Migrans (Creeping Eruption)",
+      "slug": "cutaneous_larva_migrans_creeping_eruption",
+      "source_files": [
+        "CUTANEOUS LARVA MIGRANS (CREEPING ERUPTION).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Cutaneous Squamous Cell Carcinoma",
+      "slug": "cutaneous_squamous_cell_carcinoma",
+      "source_files": [
+        "CUTANEOUS SQUAMOUS CELL CARCINOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Decubitus (Pressure) Ulcers",
+      "slug": "decubitus_pressure_ulcers",
+      "source_files": [
+        "DECUBITUS (PRESSURE) ULCERS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Deep Vein Thrombosis",
+      "slug": "deep_vein_thrombosis",
+      "source_files": [
+        "DEEP VEIN THROMBOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Delirium",
+      "slug": "delirium",
+      "source_files": [
+        "DELIRIUM.json",
+        "DELIRIUM_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Dental Caries",
+      "slug": "dental_caries",
+      "source_files": [
+        "DENTAL CARIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Depression",
+      "slug": "depression",
+      "source_files": [
+        "DEPRESSION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Dermatophyte Infections (Tinea)",
+      "slug": "dermatophyte_infections_tinea",
+      "source_files": [
+        "DERMATOPHYTE INFECTIONS (TINEA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Diabetes in Pregnancy",
+      "slug": "diabetes_in_pregnancy",
+      "source_files": [
+        "DIABETES IN PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Diabetes Mellitus",
+      "slug": "diabetes_mellitus",
+      "source_files": [
+        "DIABETES MELLITUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Diabetic Foot Problems",
+      "slug": "diabetic_foot_problems",
+      "source_files": [
+        "DIABETIC FOOT PROBLEMS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Dizziness",
+      "slug": "dizziness",
+      "source_files": [
+        "DIZZINESS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Dubin-Johnson Syndrome",
+      "slug": "dubin_johnson_syndrome",
+      "source_files": [
+        "DUBIN-JOHNSON SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Dyspnoea",
+      "slug": "dyspnoea",
+      "source_files": [
+        "DYSPNOEA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Ectopic Pregnancy",
+      "slug": "ectopic_pregnancy",
+      "source_files": [
+        "ECTOPIC PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Elder Mistreatment",
+      "slug": "elder_mistreatment",
+      "source_files": [
+        "ELDER MISTREATMENT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Epistaxis",
+      "slug": "epistaxis",
+      "source_files": [
+        "EPISTAXIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Erectile Dysfunction",
+      "slug": "erectile_dysfunction",
+      "source_files": [
+        "ERECTILE DYSFUNCTION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Exfoliative Dermatitis (Erythroderma)",
+      "slug": "exfoliative_dermatitis_erythroderma",
+      "source_files": [
+        "EXFOLIATIVE DERMATITIS (ERYTHRODERMA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Falls",
+      "slug": "falls",
+      "source_files": [
+        "FALLS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Fevers",
+      "slug": "fevers_management_approach",
+      "source_files": [
+        "FEVERS_ MANAGEMENT APPROACH.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Food Poisoning",
+      "slug": "food_poisoning",
+      "source_files": [
+        "FOOD POISONING.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Foreign Bodies in the Airways",
+      "slug": "foreign_bodies_in_the_airways",
+      "source_files": [
+        "FOREIGN BODIES IN THE AIRWAYS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Foreign Bodies in the Ear",
+      "slug": "foreign_bodies_in_the_ear",
+      "source_files": [
+        "FOREIGN BODIES IN THE EAR.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Foreign Bodies in the Nose and Rhinoliths",
+      "slug": "foreign_bodies_in_the_nose_and_rhinoliths",
+      "source_files": [
+        "FOREIGN BODIES IN THE NOSE AND RHINOLITHS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Foreign Body Impaction",
+      "slug": "foreign_body_impaction",
+      "source_files": [
+        "FOREIGN BODY IMPACTION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Frailty",
+      "slug": "frailty",
+      "source_files": [
+        "FRAILTY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Furunculosis (Boils)",
+      "slug": "furunculosis_boils",
+      "source_files": [
+        "FURUNCULOSIS (BOILS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gastric Cancer",
+      "slug": "gastric_cancer",
+      "source_files": [
+        "GASTRIC CANCER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gastritis",
+      "slug": "gastritis",
+      "source_files": [
+        "GASTRITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Giardiasis",
+      "slug": "giardiasis",
+      "source_files": [
+        "GIARDIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gingival Abscess",
+      "slug": "gingival_abscess",
+      "source_files": [
+        "GINGIVAL ABSCESS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Glaucoma",
+      "slug": "glaucoma",
+      "source_files": [
+        "GLAUCOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gonorrhea",
+      "slug": "gonorrhea",
+      "source_files": [
+        "GONORRHEA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gonorrhea in Children",
+      "slug": "gonorrhea_in_children",
+      "source_files": [
+        "CLINICAL FEATURES OF GONORRHEA IN CHILDREN.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gonorrhea in Females",
+      "slug": "gonorrhea_in_females",
+      "source_files": [
+        "CLINICAL FEATURES OF GONORRHEA IN FEMALES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Gout",
+      "slug": "gout",
+      "source_files": [
+        "GOUT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Granuloma Inguinale (Donovanosis)",
+      "slug": "granuloma_inguinale",
+      "source_files": [
+        "GRANULOMA INGUINALE (DONOVANOSIS GRANULOMA VENEREUM).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Guinea Worm Disease (Dracunculiasis)",
+      "slug": "guinea_worm_disease_dracunculiasis",
+      "source_files": [
+        "GUINEA WORM DISEASE (DRACUNCULIASIS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Haemorrhoids",
+      "slug": "haemorrhoids",
+      "source_files": [
+        "HAEMORRHOIDS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Headaches",
+      "slug": "headaches",
+      "source_files": [
+        "HEADACHES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Heart Failure",
+      "slug": "heart_failure",
+      "source_files": [
+        "HEART FAILURE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Helminthiasis",
+      "slug": "helminthiasis",
+      "source_files": [
+        "HELMINTHIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hepatitis",
+      "slug": "hepatitis",
+      "source_files": [
+        "HEPATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hepatocellular Carcinoma (HCC)",
+      "slug": "hepatocellular_carcinoma_hcc",
+      "source_files": [
+        "HEPATOCELLULAR CARCINOMA (HCC).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Herpes Zoster",
+      "slug": "herpes_zoster",
+      "source_files": [
+        "HERPES ZOSTER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Human Immunodeficiency Virus (HIV) Infection",
+      "slug": "human_immunodeficiency_virus_hiv_infection",
+      "source_files": [
+        "HUMAN IMMUNODEFICIENCY VIRUS (HIV) INFECTION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hyperemesis Gravidarum",
+      "slug": "hyperemesis_gravidarum",
+      "source_files": [
+        "HYPEREMESIS GRAVIDARUM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hyperglycemia in a Child",
+      "slug": "hyperglycemia_in_a_child",
+      "source_files": [
+        "HYPERGLYCEMIA IN A CHILD.json",
+        "HYPERGLYCEMIA IN A CHILD_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hyperlipidaemia",
+      "slug": "hyperlipidaemia",
+      "source_files": [
+        "HYPERLIPIDAEMIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hypertension",
+      "slug": "hypertension",
+      "source_files": [
+        "HYPERTENSION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hypoglycemia in a Child",
+      "slug": "hypoglycemia_in_a_child",
+      "source_files": [
+        "HYPOGLYCEMIA IN A CHILD.json",
+        "HYPOGLYCEMIA IN A CHILD_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Hypothyroidism (Myxoedema)",
+      "slug": "hypothyroidism_myxoedema",
+      "source_files": [
+        "HYPOTHYROIDISM (MYXOEDEMA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Idiopathic Inflammatory Myopathies",
+      "slug": "idiopathic_inflammatory_myopathies",
+      "source_files": [
+        "IDIOPATHIC INFLAMMATORY MYOPATHIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Impetigo Contagiosa",
+      "slug": "impetigo_contagiosa",
+      "source_files": [
+        "IMPETIGO CONTAGIOSA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Infective Conjunctivitis",
+      "slug": "infective_conjunctivitis",
+      "source_files": [
+        "INFECTIVE CONJUNCTIVITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Infective Endocarditis",
+      "slug": "infective_endocarditis",
+      "source_files": [
+        "INFECTIVE ENDOCARDITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Insomnia",
+      "slug": "insomnia",
+      "source_files": [
+        "INSOMNIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Intrahepatic Cholestasis of Pregnancy",
+      "slug": "intrahepatic_cholestasis_of_pregnancy",
+      "source_files": [
+        "CHOLESTASIS OF PREGNANCY.json",
+        "INTRA-HEPATIC CHOLESTATIC JAUNDICE OF PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Jaundice",
+      "slug": "jaundice",
+      "source_files": [
+        "JAUNDICE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Jaundice in Pregnancy",
+      "slug": "jaundice_in_pregnancy",
+      "source_files": [
+        "JAUNDICE IN PREGNANCY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Juvenile Periodontitis",
+      "slug": "juvenile_periodontitis",
+      "source_files": [
+        "JUVENILE PERIODONTITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Kwashiorkor and Marasmus",
+      "slug": "kwashiorkor_and_marasmus",
+      "source_files": [
+        "KWASHIORKOR AND MARASMUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Leukaemia",
+      "slug": "leukaemia",
+      "source_files": [
+        "LEUKAEMIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Lichen Planus",
+      "slug": "lichen_planus",
+      "source_files": [
+        "LICHEN PLANUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Liver Cirrhosis",
+      "slug": "liver_cirrhosis",
+      "source_files": [
+        "LIVER CIRRHOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Lung Abscess",
+      "slug": "lung_abscess",
+      "source_files": [
+        "LUNG ABSCESS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Lung Cancer",
+      "slug": "lung_cancer",
+      "source_files": [
+        "LUNG CANCER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Lymphogranuloma Venereum (LGV)",
+      "slug": "lymphogranuloma_venereum",
+      "source_files": [
+        "LYMPHOGRANULOMA VENEREUM (CLIMATIC BUBO; LYMPHOGRANULOMA INGUINALE; LYMPHOPATHIA VENEREAL; DURAND-NICHOLAS-FAVRE DISEASE).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Lymphomas",
+      "slug": "lymphomas",
+      "source_files": [
+        "LYMPHOMAS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Malaria",
+      "slug": "malaria",
+      "source_files": [
+        "Malaria.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Malaria in the Newborn",
+      "slug": "malaria_in_the_newborn",
+      "source_files": [
+        "MALARIA IN THE NEWBORN.json",
+        "MALARIA IN THE NEWBORN_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Male Infertility",
+      "slug": "male_infertility",
+      "source_files": [
+        "MALE INFERTILITY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Mastoiditis",
+      "slug": "mastoiditis",
+      "source_files": [
+        "MASTOIDITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Measles (Rubeola)",
+      "slug": "measles_rubeola",
+      "source_files": [
+        "MEASLES (RUBEOLA).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Meningitis",
+      "slug": "meningitis",
+      "source_files": [
+        "MENINGITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Micronutrient Deficiencies",
+      "slug": "micronutrient_deficiencies",
+      "source_files": [
+        "MICRONUTRIENT DEFICIENCIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Migraines",
+      "slug": "migraines",
+      "source_files": [
+        "MIGRAINES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Molluscum Contagiosum",
+      "slug": "molluscum_contagiosum",
+      "source_files": [
+        "MOLLUSCUM CONTAGIOSUM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Multiple Myeloma",
+      "slug": "multiple_myeloma",
+      "source_files": [
+        "MULTIPLE MYELOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Myiasis",
+      "slug": "myiasis",
+      "source_files": [
+        "MYIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Myocarditis",
+      "slug": "myocarditis",
+      "source_files": [
+        "MYOCARDITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Nasal Allergy",
+      "slug": "nasal_allergy",
+      "source_files": [
+        "NASAL ALLERGY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Necrotizing Enterocolitis",
+      "slug": "necrotizing_enterocolitis",
+      "source_files": [
+        "NECROTIZING ENTEROCOLITIS.json",
+        "NECROTIZING ENTEROCOLITIS_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Neonatal Jaundice",
+      "slug": "neonatal_jaundice",
+      "source_files": [
+        "NEONATAL JAUNDICE.json",
+        "NEONTAL JAUNDICE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Neonatal Sepsis",
+      "slug": "neonatal_sepsis",
+      "source_files": [
+        "NEONATAL SEPSIS.json",
+        "NEONATAL SEPSIS_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Neoplasms of the Salivary Gland",
+      "slug": "neoplasms_of_the_salivary_gland",
+      "source_files": [
+        "NEOPLASMS OF THE SALIVARY GLAND.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Nephrotic Syndrome",
+      "slug": "nephrotic_syndrome",
+      "source_files": [
+        "NEPHROTIC SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Non-Obstructive (Simple) Chronic Bronchitis (NCB)",
+      "slug": "non_obstructive_simple_chronic_bronchitis_ncb",
+      "source_files": [
+        "NON-OBSTRUCTIVE (SIMPLE) CHRONIC BRONCHITIS (NCB).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Obesity",
+      "slug": "obesity",
+      "source_files": [
+        "OBESITY.json",
+        "OBESITY_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Onchocerciasis (River Blindness)",
+      "slug": "onchocerciasis_river_blindness",
+      "source_files": [
+        "ONCHOCERCIASIS (RIVER BLINDNESS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Ophthalmia Neonatorum",
+      "slug": "ophthalmia_neonatorum",
+      "source_files": [
+        "OPHTHALMIA NEONATORUM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Oral Thrush (Candidiasis)",
+      "slug": "oral_thrush_candidiasis",
+      "source_files": [
+        "ORAL THRUSH (CANDIDIASIS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Osteoarthritis",
+      "slug": "osteoarthritis",
+      "source_files": [
+        "Osteoarthritis.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Otitis Externa",
+      "slug": "otitis_externa",
+      "source_files": [
+        "OTITIS EXTERNA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pancreatitis",
+      "slug": "pancreatitis",
+      "source_files": [
+        "PANCREATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Panic Disorder",
+      "slug": "panic_disorder",
+      "source_files": [
+        "PANIC DISORDER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Parkinsonism",
+      "slug": "parkinsonism",
+      "source_files": [
+        "PARKINSONISM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pediculosis (Lice)",
+      "slug": "pediculosis_lice",
+      "source_files": [
+        "PEDICULOSIS (LICE).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pelvic Inflammatory Diseases",
+      "slug": "pelvic_inflammatory_diseases",
+      "source_files": [
+        "PELVIC INFLAMMATORY DISEASES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Peptic Ulcer Disease (PUD)",
+      "slug": "peptic_ulcer_disease_pud",
+      "source_files": [
+        "PEPTIC ULCER DISEASE (PUD).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pericarditis",
+      "slug": "pericarditis",
+      "source_files": [
+        "PERICARDITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pericoronitis",
+      "slug": "pericoronitis",
+      "source_files": [
+        "PERICORONITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Periodontitis",
+      "slug": "periodontitis",
+      "source_files": [
+        "PERIODONTITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Peripheral Vascular Disease",
+      "slug": "peripheral_vascular_disease",
+      "source_files": [
+        "PERIPHERAL VASCULAR DISEASE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Peritonsillar Abscess (Quinsy)",
+      "slug": "peritonsillar_abscess_quinsy",
+      "source_files": [
+        "PERITONSILLAR ABSCESS (QUINSY).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pharyngitis (Sore Throat)",
+      "slug": "pharyngitis_sore_throat",
+      "source_files": [
+        "PHARYNGITIS (SORE THROAT).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pityriasis Rosea",
+      "slug": "pityriasis_rosea",
+      "source_files": [
+        "PITYRIASIS ROSEA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pityriasis Versicolor (Tinea Versicolor)",
+      "slug": "pityriasis_versicolor_tinea_versicolor",
+      "source_files": [
+        "PITYRIASIS VERSICOLOR (TINEA VERSICOLOR).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Plaque-Induced Gingivitis",
+      "slug": "plaque_induced_gingivitis",
+      "source_files": [
+        "PLAQUE-INDUCED GINGIVITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pneumonia",
+      "slug": "pneumonia",
+      "source_files": [
+        "PNEUMONIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Poliomyelitis",
+      "slug": "poliomyelitis",
+      "source_files": [
+        "POLIOMYELITIS.json",
+        "POLIOMYELITIS_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Posterior Urethral Valves",
+      "slug": "posterior_urethral_valves",
+      "source_files": [
+        "POSTERIOR URETHRAL VALVES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Prevention of Diabetes",
+      "slug": "prevention_of_diabetes",
+      "source_files": [
+        "PREVENTION OF DIABETES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Priapism",
+      "slug": "priapism",
+      "source_files": [
+        "PRIAPISM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Prostatitis",
+      "slug": "prostatitis",
+      "source_files": [
+        "PROSTATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pruritus",
+      "slug": "pruritus",
+      "source_files": [
+        "PRURITUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Psoriasis",
+      "slug": "psoriasis",
+      "source_files": [
+        "PSORIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pulmonary Oedema",
+      "slug": "pulmonary_oedema",
+      "source_files": [
+        "PULMONARY OEDEMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pulmonary Tuberculosis",
+      "slug": "pulmonary_tuberculosis",
+      "source_files": [
+        "PULMONARY TUBERCULOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Pulpitis",
+      "slug": "pulpitis",
+      "source_files": [
+        "PULPITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rabies",
+      "slug": "rabies",
+      "source_files": [
+        "RABIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rape",
+      "slug": "rape",
+      "source_files": [
+        "RAPE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Recurrent Aphthous Stomatitis (RAS)",
+      "slug": "recurrent_aphthous_stomatitis_ras",
+      "source_files": [
+        "RECURRENT APHTHOUS STOMATITIS (RAS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Renal Cell Carcinoma",
+      "slug": "renal_cell_carcinoma",
+      "source_files": [
+        "RENAL CELL CARCINOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rheumatic and Musculoskeletal Disorders",
+      "slug": "rheumatic_and_musculoskeletal_disorders",
+      "source_files": [
+        "RHEUMATIC AND MUSCULOSKELETAL DISORDERS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rheumatic Fever",
+      "slug": "rheumatic_fever",
+      "source_files": [
+        "RHEUMATIC FEVER.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rheumatic Heart Disease",
+      "slug": "rheumatic_heart_disease",
+      "source_files": [
+        "REHUMATIC HEART DISEASE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Rheumatoid Arthritis",
+      "slug": "rheumatoid_arthritis",
+      "source_files": [
+        "RHEUMATOID ARTHRITIS.json",
+        "RHEUMATOID ARTHRITIS_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Safety of Drugs and Pharmacovigilance",
+      "slug": "safety_of_drugs_and_pharmacovigilance",
+      "source_files": [
+        "SAFETY OF DRUGS AND PHARMACOVIGILANCE.json",
+        "SAFETY OF DRUGS AND PHARMACOVIGILANCE_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Salivary Gland Diseases",
+      "slug": "salivary_gland_diseases",
+      "source_files": [
+        "SALIVARY GLAND DISEASES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Scabies",
+      "slug": "scabies",
+      "source_files": [
+        "SCABIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Schizophrenia",
+      "slug": "schizophrenia",
+      "source_files": [
+        "SCHIZOPHRENIA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Scleritis/Episcleritis",
+      "slug": "scleritis_episcleritis",
+      "source_files": [
+        "SCLERITIS_EPISCLERITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Scleroderma (Systemic Sclerosis)",
+      "slug": "scleroderma_systemic_sclerosis",
+      "source_files": [
+        "SCLERODERMA (SYSTEMIC SCLEROSIS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Scorpion Sting",
+      "slug": "scorpion_sting",
+      "source_files": [
+        "SCORPION STING.json",
+        "SCORPION STING_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Seizures/Epilepsies",
+      "slug": "seizures_epilepsies",
+      "source_files": [
+        "SEIZURES_EPILEPSIES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Septic Arthritis",
+      "slug": "septic_arthritis",
+      "source_files": [
+        "SEPTIC ARTHRITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Sialadenitis",
+      "slug": "sialadenitis",
+      "source_files": [
+        "SIALADENITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Sickle Cell Disease",
+      "slug": "sickle_cell_disease",
+      "source_files": [
+        "SICKLE CELL DISEASE.json",
+        "SICKLE CELL DISEASE_2.json",
+        "SICKLE CELL DISEASE_3.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Sinusitis",
+      "slug": "sinusitis",
+      "source_files": [
+        "SINUSITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Sjogren's Syndrome / Xerostomia",
+      "slug": "sjogrens_syndrome",
+      "source_files": [
+        "CAUSES OF XEROSTOMIA (DRY MOUTH).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Snake Bite",
+      "slug": "snake_bite",
+      "source_files": [
+        "SNAKE BITE.json",
+        "SNAKE BITE_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Soft Tissue Sarcoma",
+      "slug": "soft_tissue_sarcoma",
+      "source_files": [
+        "SOFT TISSUE SARCOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Solid Tumours in Surgical Practice",
+      "slug": "solid_tumours_surgical_practice",
+      "source_files": [
+        "OVERVIEW OF THE TREATMENT OF SOLID TUMOURS IN SURGICAL PRACTICE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Stroke (Cerebrovascular Accident)",
+      "slug": "stroke",
+      "source_files": [
+        "STROKE (BRAIN ATTACK, CEREBROVASCULAR DISEASE, APOPLEXY).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Stye (Hordeolum)",
+      "slug": "stye_hordeolum",
+      "source_files": [
+        "STYE (HORDEOLUM).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Surgical Blood Loss & Transfusion",
+      "slug": "surgical_blood_loss_transfusion",
+      "source_files": [
+        "PREVENTION OF BLOOD LOSS AND BLOOD TRANSFUSION IN SURGERY.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Surgical Care",
+      "slug": "surgical_care",
+      "source_files": [
+        "SURGICAL CARE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Surgical Site Infection Prevention",
+      "slug": "surgical_site_infection_prevention",
+      "source_files": [
+        "PREVENTION AND CONTROL OF SURGICAL SITE INFECTION.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Syncope (Fainting)",
+      "slug": "syncope_fainting",
+      "source_files": [
+        "SYNCOPE (FAINTING).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Syphilis",
+      "slug": "syphilis",
+      "source_files": [
+        "SYPHILIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Systemic Lupus Erythematosus",
+      "slug": "systemic_lupus_erythematosus",
+      "source_files": [
+        "SYSTEMIC LUPUS ERYTHEMATOSUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Temporomandibular Joint Disorders",
+      "slug": "temporomandibular_joint_disorders",
+      "source_files": [
+        "TEMPOROMANDIBULAR JOINT DISORDERS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Tetanus",
+      "slug": "tetanus",
+      "source_files": [
+        "TETANUS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "The Empty Scrotum",
+      "slug": "the_empty_scrotum",
+      "source_files": [
+        "THE EMPTY SCROTUM.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "The Paralyzed Patient",
+      "slug": "the_paralyzed_patient",
+      "source_files": [
+        "THE PARALYZED PATIENT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "The Red Eye",
+      "slug": "the_red_eye",
+      "source_files": [
+        "THE RED EYE.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "The Unconscious Patient",
+      "slug": "the_unconscious_patient",
+      "source_files": [
+        "THE UNCONCIOUS PATIENT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Thyrotoxicosis",
+      "slug": "thyrotoxicosis",
+      "source_files": [
+        "THYROTOXICOSIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "TMJ Pain Dysfunction Syndrome",
+      "slug": "tmj_pain_dysfunction_syndrome",
+      "source_files": [
+        "TEMPOROMANDIBULAR JOINT PAIN DYSTFUNCTION SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Tonsillitis",
+      "slug": "tonsillitis",
+      "source_files": [
+        "TONSILLITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Torsion of the Testis",
+      "slug": "torsion_of_the_testis",
+      "source_files": [
+        "TORSION OF THE TESTIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Trachoma",
+      "slug": "trachoma",
+      "source_files": [
+        "TRACHOMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Trauma to the Temporomandibular Joint",
+      "slug": "trauma_to_the_temporomandibular_joint",
+      "source_files": [
+        "TRAUMA TO THE TEMPOROMANDIBULAR JOINT.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Trichomoniasis",
+      "slug": "trichomoniasis",
+      "source_files": [
+        "TRICHOMONIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Trypanosomiasis (Sleeping Sickness)",
+      "slug": "trypanosomiasis_sleeping_sickness",
+      "source_files": [
+        "TRYPANOSOMIASIS (SLEEPING SICKNESS).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Tumour Lysis Syndrome",
+      "slug": "tumour_lysis_syndrome",
+      "source_files": [
+        "TUMOUR LYSIS SYNDROME.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Typhoid Fever (Enteric Fever)",
+      "slug": "typhoid_fever_enteric_fever",
+      "source_files": [
+        "TYPHOID FEVER (ENTERIC FEVER).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Urethral Strictures",
+      "slug": "urethral_strictures",
+      "source_files": [
+        "URETHRAL STRICTURES.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Urinary Schistosomiasis",
+      "slug": "urinary_schistosomiasis",
+      "source_files": [
+        "URINARY SCHISTOSOMIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Urinary Tract Calculi",
+      "slug": "urinary_tract_calculi",
+      "source_files": [
+        "URINARY TRACT CALCULI.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Urticaria and Angioedema",
+      "slug": "urticaria_and_angioedema",
+      "source_files": [
+        "URTICARIA AND ANGIOEDEMA.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Varicella (Chickenpox)",
+      "slug": "varicella_chickenpox",
+      "source_files": [
+        "VARICELLA (CHICKENPOX).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Vertigo",
+      "slug": "vertigo",
+      "source_files": [
+        "VERTIGO.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Viral Hepatitis",
+      "slug": "viral_hepatitis",
+      "source_files": [
+        "VIRAL HEPATITIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Viral Warts (Verrucae)",
+      "slug": "viral_warts_verrucae",
+      "source_files": [
+        "VIRAL WARTS (VERRUCAE).json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Vitamin A Deficiency",
+      "slug": "vitamin_a_deficiency",
+      "source_files": [
+        "VITAMIN A DEFICIENCY.json",
+        "VITAMIN A DEFICIENCY_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Vitamin K Deficiency Bleeding",
+      "slug": "vitamin_k_deficiency_bleeding",
+      "source_files": [
+        "VITAMIN K DEFICIENCY BLEEDING.json",
+        "VITAMIN K DEFICIENCY BLEEDING_2.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Vitiligo",
+      "slug": "vitiligo",
+      "source_files": [
+        "VITILIGO.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Vulvo-Vaginal Candidiasis",
+      "slug": "vulvo_vaginal_candidiasis",
+      "source_files": [
+        "VULVO-VAGINAL CANDIDIASIS.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Wax in the Ear",
+      "slug": "wax_in_the_ear",
+      "source_files": [
+        "WAX IN THE EAR.json"
+      ],
+      "status": "planned"
+    },
+    {
+      "name": "Xerophthalmia",
+      "slug": "xerophthalmia",
+      "source_files": [
+        "XEROPHTHALMIA.json"
+      ],
+      "status": "planned"
+    }
+  ]
+}

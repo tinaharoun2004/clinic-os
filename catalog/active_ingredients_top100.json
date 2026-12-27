@@ -1,0 +1,1580 @@
+{
+  "meta": {
+    "source": "eg-drugs",
+    "license": "CC BY 4.0",
+    "attribution": "Egyptian Drug Database (eg-drugs) by Mahmoud Mohamed (CC BY 4.0) — https://github.com/mahmoudfalous/eg-drugs",
+    "snapshot_date": "2026-12-27",
+    "count": 100,
+    "note": "Top 100 clinically relevant active ingredients in Egypt (cosmetics/milk formulas excluded). Coverage roadmap only — verify all clinical doses against authoritative references and EDA leaflets."
+  },
+  "active_ingredients": [
+    {
+      "active_ingredient": "amoxicillin + clavulanic acid",
+      "is_combination": true,
+      "egyptian_products_count": 122,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "megamox es 642.9mg/5ml susp. 100 ml",
+        "amoclawin 457mg/5ml pd. for oral susp. 60ml",
+        "amoxilanic 457mg/5ml susp. 70ml",
+        "augmacillin 228.5 mg/5ml susp. 60 ml"
+      ]
+    },
+    {
+      "active_ingredient": "diclofenac sodium",
+      "is_combination": false,
+      "egyptian_products_count": 110,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "diclopro 150 mg id 20 tabs",
+        "anuva 50mg 10 dispersible tab",
+        "arthrofast 150 mg 14 m.r. tablets",
+        "articavol 75mg/3ml 3 amp"
+      ]
+    },
+    {
+      "active_ingredient": "paracetamol(acetaminophen)",
+      "is_combination": false,
+      "egyptian_products_count": 106,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "abimol 150mg/5ml syrup 125ml",
+        "acetaminophen 125mg paed. supp.u.s.p.xxiii",
+        "adol 500mg 24 caplets",
+        "awadist joint 665mg 20 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "azithromycin",
+      "is_combination": false,
+      "egyptian_products_count": 102,
+      "available_forms": [
+        "Drops (Eye / Ear / Nasal)",
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "azipakin 500 mg 3 caps",
+        "azalide 250mg 6 caps",
+        "azindamon 500mg 3 f.c. tab",
+        "azi-once 200mg/5ml susp. 30ml"
+      ]
+    },
+    {
+      "active_ingredient": "esomeprazole",
+      "is_combination": false,
+      "egyptian_products_count": 102,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "fulprazal 40 mg 20 caps",
+        "biorazo 20mg 7 caps.",
+        "nexicure 2.5mg 28 sachets",
+        "razopump 40 mg 14 del. rel. h.g. caps"
+      ]
+    },
+    {
+      "active_ingredient": "rosuvastatin",
+      "is_combination": false,
+      "egyptian_products_count": 98,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "advochol 10mg 7 f.c. tabs.",
+        "rosucholest 10 mg 30 f.c. tabs",
+        "rosuvaling 10 mg 28 tablets",
+        "epirovastin 40 mg 14 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "pregabalin",
+      "is_combination": false,
+      "egyptian_products_count": 97,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "andogablin 75mg 20 cap",
+        "averopreg 100mg 15 caps",
+        "curapergix 75 mg 20 caps",
+        "dragonor 50 mg 20 caps"
+      ]
+    },
+    {
+      "active_ingredient": "cholecalciferol(vitamin d3)",
+      "is_combination": false,
+      "egyptian_products_count": 94,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "d.dep 1000 i.u. 30 caps",
+        "limitless ossofortin d3 (2000 i.u.) 30 tabs",
+        "stravita d3 400 i.u./0.5ml oral drops 20 ml",
+        "brand d3 30 ml oral drops"
+      ]
+    },
+    {
+      "active_ingredient": "ceftriaxone",
+      "is_combination": false,
+      "egyptian_products_count": 91,
+      "available_forms": [
+        "Injection"
+      ],
+      "sample_egyptian_brands": [
+        "nercefaxon 1 gm i.v. vial",
+        "enoxirt 1 gm i.m. vial",
+        "cefaxone 1 gm i.v. vial",
+        "cefotrix 1 gm i.v. vial (u.s.p.23)"
+      ]
+    },
+    {
+      "active_ingredient": "levofloxacin",
+      "is_combination": false,
+      "egyptian_products_count": 89,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alfacef 500mg/100ml vial for i.v. inf",
+        "alfaspect 500 mg 5 s.f.c. tabs",
+        "levoverroes 500mg 7 tab",
+        "bioworld 500 mg 10 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "etoricoxib",
+      "is_combination": false,
+      "egyptian_products_count": 81,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "jutoxib 90 mg 20 f.c. tabs",
+        "recoxibright 60 mg 30 f.c.tabs",
+        "egycoxib 90 mg 20 film coated tablets",
+        "fabucox 90 mg 20 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "ibuprofen",
+      "is_combination": false,
+      "egyptian_products_count": 77,
+      "available_forms": [
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "alphafen 100mg/5ml susp. 120 ml",
+        "brufen 100mg/5ml syrup 150ml",
+        "cetafen-n susp. 120 ml",
+        "contafever n 200mg/5ml susp. 120ml"
+      ]
+    },
+    {
+      "active_ingredient": "gabapentin",
+      "is_combination": false,
+      "egyptian_products_count": 72,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "adaptan 400 mg 10 soft gelatin caps",
+        "shalgaten 400mg 30 caps",
+        "sajalipsy 400 mg 30 h.g. caps",
+        "conventin 100mg 30 cap"
+      ]
+    },
+    {
+      "active_ingredient": "levetiracetam",
+      "is_combination": false,
+      "egyptian_products_count": 72,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "levnoseiz 1000 mg 30 tabs",
+        "futatreat 1000 mg 20 f.c. tabs",
+        "tiratam 500mg/5ml iv 5 ampoules",
+        "keppra 100mg/ml oral solution 300 ml"
+      ]
+    },
+    {
+      "active_ingredient": "ciprofloxacin",
+      "is_combination": false,
+      "egyptian_products_count": 69,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "ciprodur xr 1 gm 5 extended release film coated tab",
+        "ciloxan 3mg/ml eye/ear drops 5 ml",
+        "cipro 0.3% ear drops 10 ml",
+        "ciprobay 250mg 10 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "vitamin c",
+      "is_combination": false,
+      "egyptian_products_count": 69,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "reen-c 500 mg 20 caps",
+        "limitless vitamin c 500 mg 20 tabs",
+        "munito c 1000 mg 60 f.c. tabs",
+        "amovit-c 1 gm 12 eff. tab"
+      ]
+    },
+    {
+      "active_ingredient": "glucose (dextrose)",
+      "is_combination": false,
+      "egyptian_products_count": 68,
+      "available_forms": [
+        "IV Solution / Infusion"
+      ],
+      "sample_egyptian_brands": [
+        "glucose 10% (el nasr) i.v. inf. 500 ml",
+        "dextrose 10% (al kamal) i.v. inf. 500 ml"
+      ]
+    },
+    {
+      "active_ingredient": "sildenafil",
+      "is_combination": false,
+      "egyptian_products_count": 68,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "brilliant 100mg 8 f.c.tab",
+        "erecton 75mg 4 f.c.tab",
+        "ezequel 100 mg 9 f.c.tab",
+        "faroviga 100mg 8 tab"
+      ]
+    },
+    {
+      "active_ingredient": "ketoprofen",
+      "is_combination": false,
+      "egyptian_products_count": 67,
+      "available_forms": [
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "alcofan 100 mg 5 supp",
+        "bi-alcofan 150 mg 30 tabs",
+        "bi-ketogesic 150 mg 30 tab",
+        "bi-profenid 150mg 20 scored tabs"
+      ]
+    },
+    {
+      "active_ingredient": "atorvastatin",
+      "is_combination": false,
+      "egyptian_products_count": 62,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "ator 10mg 7 tab",
+        "atorstat 10mg 14 f.c.tab",
+        "borgastatin 40mg 10 tab",
+        "hipolixavast 10 mg 30 chew. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "moxifloxacin",
+      "is_combination": false,
+      "egyptian_products_count": 62,
+      "available_forms": [
+        "Drops (Eye / Ear / Nasal)",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "advancrib 400 mg 5 f.c. tabs",
+        "avalox 400mg 5 f.c. tab",
+        "advoxin 400 mg 5 f.c. tabs",
+        "moxiboard 400 mg 5 tab"
+      ]
+    },
+    {
+      "active_ingredient": "sodium chloride",
+      "is_combination": false,
+      "egyptian_products_count": 61,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Nebulizer / Inhaler / Spray",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "nacl 1000 mg 30 tabs",
+        "sodium chloride 0.9% (otsuka) i.v. amp. 5 ml",
+        "lyse 0.65% nasal drops 15 ml",
+        "otrivin baby saline nasal drops 15 ml"
+      ]
+    },
+    {
+      "active_ingredient": "tadalafil",
+      "is_combination": false,
+      "egyptian_products_count": 61,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "tadafilgone 20 mg 1 f.c.tabs",
+        "copadtada 2.5 mg 20 tabs",
+        "apcalis 20 mg 4 film coated tab",
+        "cialis 20 mg 4 f.c. tab"
+      ]
+    },
+    {
+      "active_ingredient": "amoxicillin",
+      "is_combination": false,
+      "egyptian_products_count": 60,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alemox 1 gm 12 f.c.tabs",
+        "amoxicid 250mg/5ml susp. 60ml",
+        "amoxicillin 500mg 12 caps",
+        "amoxil 1gm vial"
+      ]
+    },
+    {
+      "active_ingredient": "diclofenac potassium",
+      "is_combination": false,
+      "egyptian_products_count": 60,
+      "available_forms": [
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "actifast 12.5mg 20 tab",
+        "adwiflam 12.5mg infants 5 supp",
+        "diclopro k 50 mg 10 sachet",
+        "antiflam 50mg 20 tab"
+      ]
+    },
+    {
+      "active_ingredient": "iron",
+      "is_combination": false,
+      "egyptian_products_count": 59,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "feroglicy baby syrup 30 ml",
+        "emiferron-s 100mg/5ml 1 amp. i.v inj./inf",
+        "medaheme 30 caps",
+        "globi rich 120ml syrup"
+      ]
+    },
+    {
+      "active_ingredient": "povidone- iodine",
+      "is_combination": false,
+      "egyptian_products_count": 59,
+      "available_forms": [
+        "Injection",
+        "Nebulizer / Inhaler / Spray",
+        "Suppository / Enema",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "betadine shampoo 7.5% 60 ml",
+        "betavidone 7.5gm/100ml shampoo",
+        "betayood 10% antiseptic solution 60 ml",
+        "betasept antiseptic soln. 10% 200 ml"
+      ]
+    },
+    {
+      "active_ingredient": "montelukast",
+      "is_combination": false,
+      "egyptian_products_count": 56,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "statukast 4 mg 30 f.c. tabs",
+        "asmakast 10 mg 30 f.c.tabs",
+        "asmalair 10mg 10 tab",
+        "montelosab 5 mg 14 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "pantoprazole",
+      "is_combination": false,
+      "egyptian_products_count": 56,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "antopral 20mg 14 tab",
+        "ekiroz 40 mg 14 gastro resistant tablet",
+        "protofix 40mg 21 e.c. tab",
+        "pantopravesc 40 mg i.v infusion"
+      ]
+    },
+    {
+      "active_ingredient": "ezetimibe + simvastatin",
+      "is_combination": true,
+      "egyptian_products_count": 55,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alkor plus 10/40mg 14 tab",
+        "jestamivam 10/20mg 30 tab",
+        "cazet 10/10mg 7 f.c. tab",
+        "inegy 10/20mg 14 tab"
+      ]
+    },
+    {
+      "active_ingredient": "cefotaxime",
+      "is_combination": false,
+      "egyptian_products_count": 54,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection"
+      ],
+      "sample_egyptian_brands": [
+        "omnitaxime 1gm vial",
+        "cefaxim 1 gm vial",
+        "ceforan 1 gm vial",
+        "cefotax (up pharma) 2 gm iv/im vial"
+      ]
+    },
+    {
+      "active_ingredient": "citicoline",
+      "is_combination": false,
+      "egyptian_products_count": 54,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "canti colin syrup 100 ml",
+        "citicoline 500 mg 20 capsules",
+        "noalza 500 mg 20 caps",
+        "focustin 250mg/5ml syrup 60 ml"
+      ]
+    },
+    {
+      "active_ingredient": "glimepiride",
+      "is_combination": false,
+      "egyptian_products_count": 54,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "amaryl 1 mg 30 tab",
+        "conida 4mg 30 tab",
+        "diabenor 2 mg 30 tabs",
+        "diabride 3mg 10 tab"
+      ]
+    },
+    {
+      "active_ingredient": "gentamicin",
+      "is_combination": false,
+      "egyptian_products_count": 53,
+      "available_forms": [
+        "Drops (Eye / Ear / Nasal)",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "apigent-p eye/ear oint. 5 gm",
+        "cidomycin 0.3% cream 15 gm",
+        "farcocin 0.1% oint. 20 gm",
+        "garamycin 0.1% oint. 15 gm"
+      ]
+    },
+    {
+      "active_ingredient": "alpha amylase",
+      "is_combination": false,
+      "egyptian_products_count": 52,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "yonivast 120 ml syrup",
+        "almyra-spg 200 ceip/unit syrup 100 ml",
+        "alpha amylase 20 capsules",
+        "bavilase syrup 100 ml"
+      ]
+    },
+    {
+      "active_ingredient": "sodium hyaluronate",
+      "is_combination": false,
+      "egyptian_products_count": 52,
+      "available_forms": [
+        "Drops (Eye / Ear / Nasal)",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "adant 25mg/2.5ml intra-articular prefilled syringe",
+        "biocorneal 13.5 mg/ml intraocular pref. syringe",
+        "cura joint 15mg/ml 1pre-filled syringe 2ml",
+        "monovisc 22 mg/ml pre-filled syringe 4 ml"
+      ]
+    },
+    {
+      "active_ingredient": "ondansetron",
+      "is_combination": false,
+      "egyptian_products_count": 51,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "dansetron 4mg /2 ml 5 amp",
+        "emerest 4 mg 10 oro-dispersible tabs",
+        "atcovomset 4mg/2ml 3 amps",
+        "zofran 8mg/4ml 8 amp. for i.v./i.m. inj"
+      ]
+    },
+    {
+      "active_ingredient": "quetiapine",
+      "is_combination": false,
+      "egyptian_products_count": 50,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "quitiadel 200 mg 30 f.c. tab",
+        "quetiasu 300mg 30 tabs",
+        "quedress 100 mg 10 f.c. tabs",
+        "spiraquet 300 mg 20 f.c.tabs"
+      ]
+    },
+    {
+      "active_ingredient": "rivaroxaban",
+      "is_combination": false,
+      "egyptian_products_count": 50,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "xarelto 15 mg 28  f.c. tab",
+        "vaxato 10 mg 20 tabs",
+        "thromoxiban 20 mg 30 tabs",
+        "rivabedax 10 mg 30 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "escitalopram",
+      "is_combination": false,
+      "egyptian_products_count": 49,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "atmecipia 10 mg 20 f.c.tabs",
+        "escitaloborg 5 mg/5ml syrup 125 ml",
+        "joviapram 20 mg 30 f.c. tabs",
+        "ciprapro 10 mg 10 f.c.tabs"
+      ]
+    },
+    {
+      "active_ingredient": "omeprazole",
+      "is_combination": false,
+      "egyptian_products_count": 49,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "gastromedazole 40 mg i.v. vial",
+        "epirazole 40mg 10 caps",
+        "estohalt 40mg 14 caps",
+        "fastcure 20mg 14 caps"
+      ]
+    },
+    {
+      "active_ingredient": "vardenafil",
+      "is_combination": false,
+      "egyptian_products_count": 49,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "romantigra 20 mg 8 f.c. tabs",
+        "levitra 20 mg 4 f.c. tab",
+        "rapidoverd 10 mg 8 oral disintegrating tabs",
+        "solvetra 20mg 4 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "aripiprazole",
+      "is_combination": false,
+      "egyptian_products_count": 48,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "abilia 15mg 30 f.c.tabs",
+        "abilify 10 mg 10 discmelt orally dis.tabs",
+        "adwiprazole 10mg 30 f.c. tab",
+        "aripipracare 10 mg 30 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "vonoprazan",
+      "is_combination": false,
+      "egyptian_products_count": 48,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "vonseca 20mg 28 tab",
+        "vonacidan 10 mg 28 f.c.tabs",
+        "vonoprazan-eva 10 mg 20 f.c. tabs",
+        "vonopep 10 mg 20 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "clindamycin",
+      "is_combination": false,
+      "egyptian_products_count": 47,
+      "available_forms": [
+        "Injection",
+        "Suppository / Enema",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "clinacyn 150mg 16 caps",
+        "clindacin 300mg 12 cap",
+        "clindam 150 mg 16 caps",
+        "clindasol 1% topical gel 20 gm"
+      ]
+    },
+    {
+      "active_ingredient": "fluconazole",
+      "is_combination": false,
+      "egyptian_products_count": 47,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alkanazole 150mg 1 caps",
+        "amriflucan 150 mg 2 caps",
+        "naviluca 150mg 2 caps",
+        "nazowell 150 mg 1 cap"
+      ]
+    },
+    {
+      "active_ingredient": "risperidone",
+      "is_combination": false,
+      "egyptian_products_count": 47,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "apexidone 0.5mg 30 f.c.tab",
+        "claviperdone 2 mg 30 orally disint. tabs",
+        "zesperone 4 mg 30 f.c. tab",
+        "riscure 1mg 30 f.c. tab"
+      ]
+    },
+    {
+      "active_ingredient": "fexofenadine",
+      "is_combination": false,
+      "egyptian_products_count": 44,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alertam 120mg 10 f.c.tab",
+        "allerfen 180 mg 20 f.c. tabs",
+        "fastel 120mg 20 tab",
+        "fastofen 60mg 30 tab"
+      ]
+    },
+    {
+      "active_ingredient": "lactoferrin",
+      "is_combination": false,
+      "egyptian_products_count": 44,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "limitless lactoferrin 100 mg 30 sachets",
+        "lataxo 14 sachets",
+        "orir 10 sachets",
+        "pirovit 10 sachets"
+      ]
+    },
+    {
+      "active_ingredient": "melatonin",
+      "is_combination": false,
+      "egyptian_products_count": 44,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "melatonin oral drops 30 ml",
+        "melatovant 1 mg melatonin / 5 drops 10 ml oral drops",
+        "be dree 1mg/ml syrup 120 ml",
+        "dreamy 2mg 30 oral dispersible films"
+      ]
+    },
+    {
+      "active_ingredient": "cefalexin",
+      "is_combination": false,
+      "egyptian_products_count": 43,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "ceflodix 500 mg 12 caps",
+        "cephalexcid 250mg 12caps",
+        "cephalexin 250mg 12caps. b.p.2000",
+        "cephoxin 1 gm 8 tab"
+      ]
+    },
+    {
+      "active_ingredient": "glucose (dextrose) + sodium chloride",
+      "is_combination": true,
+      "egyptian_products_count": 43,
+      "available_forms": [
+        "IV Solution / Infusion"
+      ],
+      "sample_egyptian_brands": [
+        "glucose 5% & sodium chloride 0.9% (mup) i.v. inf. 500 ml",
+        "sodium chloride 0.9% & dextrose 5% (fipco) i.v. inf. 500 ml (rubber cap)",
+        "dextrose 10% & sodium chloride 0.9% (otsuka) i.v. inf. 1000 ml"
+      ]
+    },
+    {
+      "active_ingredient": "metronidazole",
+      "is_combination": false,
+      "egyptian_products_count": 42,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "amrizole 250mg 20 tab",
+        "entophar 125mg/5ml susp. 120ml",
+        "nitrofectazole 500 mg 20 f.c. tabs",
+        "flagellat forte 200mg/5ml  100ml susp"
+      ]
+    },
+    {
+      "active_ingredient": "cefadroxil",
+      "is_combination": false,
+      "egyptian_products_count": 41,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "biodroxil 1 gm 8 f.c.tab",
+        "cefadroxil 1 gm 6 dispersible tab",
+        "cefix 1000mg 8 f.c.tab",
+        "curisafe 1 gm 8 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "desloratadine",
+      "is_combination": false,
+      "egyptian_products_count": 40,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "delarex 5mg 20 f.c.tab",
+        "desa 2.5mg/5ml syrup 100ml",
+        "deslorat 5mg 20 f.c. tab",
+        "fernilar 5 mg 20 f.c.tabs"
+      ]
+    },
+    {
+      "active_ingredient": "lidocaine",
+      "is_combination": false,
+      "egyptian_products_count": 40,
+      "available_forms": [
+        "Injection",
+        "Nebulizer / Inhaler / Spray",
+        "Suppository / Enema",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "debocaine hcl 2% (50ml) vial",
+        "lidocaine 40mg/2ml 10 ampoules",
+        "farco-caine 5% oint. 20 gm",
+        "lignocaine 10% spray 15 ml"
+      ]
+    },
+    {
+      "active_ingredient": "prednisolone",
+      "is_combination": false,
+      "egyptian_products_count": 40,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "apicorte forte 1% eye drops",
+        "fastsolone 30 mg 30 oral disintegrating tablets",
+        "deltacortril 5mg 20 tab",
+        "hostapred syrup 100 ml"
+      ]
+    },
+    {
+      "active_ingredient": "ampicillin + sulbactam",
+      "is_combination": true,
+      "egyptian_products_count": 39,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "ampictam 1500mg vial for i.v./i.m. inj",
+        "novactam 750 mg 10 f.c.tabs",
+        "sigmacyn 375mg 12 f.c. tab",
+        "sulbin 1500 mg i.m./i.v. vial"
+      ]
+    },
+    {
+      "active_ingredient": "dapoxetine",
+      "is_combination": false,
+      "egyptian_products_count": 38,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "copadelay 60 mg 6 tabs",
+        "derilgy 60 mg 3 f.c. tabs",
+        "e-long-ate 60mg 6 cap",
+        "andopoxetine 60 mg 6 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "paclitaxel",
+      "is_combination": false,
+      "egyptian_products_count": 38,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection"
+      ],
+      "sample_egyptian_brands": [
+        "paclitaxel actavis  6mg/ml 150mg vial",
+        "genexol 6mg/ml (30mg) i.v.infusion",
+        "kansotaxil 6mg/ml 300 mg conc. soln. for i.v. inf. vial",
+        "paclitax 100 mg vial"
+      ]
+    },
+    {
+      "active_ingredient": "salbutamol",
+      "is_combination": false,
+      "egyptian_products_count": 37,
+      "available_forms": [
+        "Injection",
+        "Nebulizer / Inhaler / Spray",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "activent 8mg sr 20 cap",
+        "butalin 100mcg/actuation 200 doses",
+        "farcolin 2mg 20 tab",
+        "broncholin s 24 mg aerosol for inh. 240 doses"
+      ]
+    },
+    {
+      "active_ingredient": "apixaban",
+      "is_combination": false,
+      "egyptian_products_count": 36,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "copastronil 5 mg 20 tabs",
+        "prevaxinal 5mg 30 f.c. tabs",
+        "apixalase 5 mg 30 tablets",
+        "apixaguard 5 mg 30 tab"
+      ]
+    },
+    {
+      "active_ingredient": "linezolid",
+      "is_combination": false,
+      "egyptian_products_count": 36,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "averozolid 100mg/5ml susp. 60 ml",
+        "linezomentin 200mg/100ml i.v. inf. 100 ml",
+        "linez 600mg 10 f.c.tab",
+        "linezolid 600mg 7 f.c. tab"
+      ]
+    },
+    {
+      "active_ingredient": "methotrexate",
+      "is_combination": false,
+      "egyptian_products_count": 36,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "emthexate pf 100mg/ml (1g) vial",
+        "tumichem 50mg/2ml i.m./i.v. vial",
+        "methotrexate-ebewe 2.5mg 50 tab",
+        "unitrexate 500mg sol. for i.m. i.v. inj. i.v. inf"
+      ]
+    },
+    {
+      "active_ingredient": "miconazole",
+      "is_combination": false,
+      "egyptian_products_count": 36,
+      "available_forms": [
+        "Nebulizer / Inhaler / Spray",
+        "Suppository / Enema",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "buccazole 2% oral gel 20 gm",
+        "daktarin 2% oral gel 40 gm",
+        "dermozol 2% gel 15 gm",
+        "gyno-daktarin 400mg 3 vaginal ovules"
+      ]
+    },
+    {
+      "active_ingredient": "olanzapine",
+      "is_combination": false,
+      "egyptian_products_count": 36,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "ranxapin 10 mg 7 tabs",
+        "olazorix 20 mg 21 f.c.tabs",
+        "olanvexa 20 mg 30 orally disintegrating tabs",
+        "lanzapine 10mg 21 f.c. tab"
+      ]
+    },
+    {
+      "active_ingredient": "amoxicillin + flucloxacillin",
+      "is_combination": true,
+      "egyptian_products_count": 35,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "amflux 1 g vial",
+        "amoflux 125/125mg 12 caps",
+        "amofluxin 1 gm 20 f.c. tabs",
+        "famox 500 mg 16 caps"
+      ]
+    },
+    {
+      "active_ingredient": "meloxicam",
+      "is_combination": false,
+      "egyptian_products_count": 35,
+      "available_forms": [
+        "Injection",
+        "Suppository / Enema",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "anti-cox ii 15mg 30 tab",
+        "medexaflam 15mg 12 supp",
+        "melocam 15mg 30 tab",
+        "meloflam 15mg 30 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "ramipril",
+      "is_combination": false,
+      "egyptian_products_count": 35,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "corpril 1.25 mg 7 caps",
+        "tritace protect 10mg 30 tab",
+        "right-ace 10 mg 30 tab",
+        "ramipress 1.25 mg 10 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "ceftazidime",
+      "is_combination": false,
+      "egyptian_products_count": 34,
+      "available_forms": [
+        "Injection"
+      ],
+      "sample_egyptian_brands": [
+        "cefidime 1 gm vial i.m./i.v",
+        "ceftidin 1 gm vial for im./iv. inj. or inf",
+        "cefzim 1 gm vial",
+        "cetazime 1 gm iv/im vial usp23"
+      ]
+    },
+    {
+      "active_ingredient": "hydrochlorothiazide + valsartan",
+      "is_combination": true,
+      "egyptian_products_count": 34,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "co-diovan 160/25 mg 10 f.c. tab",
+        "co-tareg 160/12.5mg 28 f.c. tab",
+        "co-valsartan 160/12.5mg 14 f.c. tab",
+        "co-vasotec 160/12.5mg 14 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "levocetirizine",
+      "is_combination": false,
+      "egyptian_products_count": 34,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "xaltec 5mg 20 tab",
+        "allear 5 mg 20 f.c.tabs",
+        "allevo 5mg 20 f.c. tab",
+        "histaclash 5 mg 30 film coated tablets"
+      ]
+    },
+    {
+      "active_ingredient": "panthenol",
+      "is_combination": false,
+      "egyptian_products_count": 34,
+      "available_forms": [
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "adcopantin 5% topical cream 20 gm",
+        "panthenol 2% cream 80 gm",
+        "hepta panthenol pink cream 50 gm",
+        "novex panthenol cream 30 gm"
+      ]
+    },
+    {
+      "active_ingredient": "piroxicam",
+      "is_combination": false,
+      "egyptian_products_count": 34,
+      "available_forms": [
+        "Injection",
+        "Suppository / Enema",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "brexin 20mg 10 sachet",
+        "dispercam 10mg 20 dispersible tab",
+        "feldene 0.5% topical gel 15 gm",
+        "feldoral 20mg 10 caps"
+      ]
+    },
+    {
+      "active_ingredient": "acyclovir",
+      "is_combination": false,
+      "egyptian_products_count": 33,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "aciclovir mylan 500 mg 5 vials",
+        "acivirax 800mg 20 tabs",
+        "acyclostad 5% cream 10 gm",
+        "acyclovir 200mg 20 tab"
+      ]
+    },
+    {
+      "active_ingredient": "ampicillin",
+      "is_combination": false,
+      "egyptian_products_count": 33,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "ampicillin-nile 1gm vial",
+        "ampicillin-misr 125mg/5 ml susp. 60ml",
+        "ampicillin sodium 1 gm vial",
+        "ampicillin-el nasr 500 mg 12 caps.usp 23"
+      ]
+    },
+    {
+      "active_ingredient": "calcium",
+      "is_combination": false,
+      "egyptian_products_count": 33,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "calci-lane 7 sachets",
+        "calcimate 500mg 20 chew. tab.",
+        "calcimax 600 mg 30 f.c.tabs",
+        "calcium care 30 cap"
+      ]
+    },
+    {
+      "active_ingredient": "carbamazepine",
+      "is_combination": false,
+      "egyptian_products_count": 33,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alextol 100mg/5ml oral susp. 100ml",
+        "arbateg 2% susp. 100ml",
+        "carbapex 100 mg 30 chewable tabs",
+        "carbatol 200mg 20 tab"
+      ]
+    },
+    {
+      "active_ingredient": "terbinafine",
+      "is_combination": false,
+      "egyptian_products_count": 33,
+      "available_forms": [
+        "Nebulizer / Inhaler / Spray",
+        "Tablet / Capsule",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "fungiban 1% top. gel 15 gm",
+        "fungisafe 1% cream 15 gm",
+        "fungistat 1% gel 30 gm",
+        "benafin 1% cream 15 gm"
+      ]
+    },
+    {
+      "active_ingredient": "atomoxetine",
+      "is_combination": false,
+      "egyptian_products_count": 32,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "atomoxetine 60 mg 30 caps",
+        "atomoxapex 10mg 30 caps",
+        "attensera 25 mg 30 caps",
+        "strattera 40mg 28 caps"
+      ]
+    },
+    {
+      "active_ingredient": "cefdinir",
+      "is_combination": false,
+      "egyptian_products_count": 32,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "cedenir 300mg 10 caps",
+        "cefathird 125mg/5ml pd. for oral susp. 100 ml",
+        "cefdin 300mg 10 caps",
+        "egynir 125mg/5ml pd. for oral susp. 60ml"
+      ]
+    },
+    {
+      "active_ingredient": "empagliflozin + metformin",
+      "is_combination": true,
+      "egyptian_products_count": 32,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "empacombomet xr 25/1000mg 30 tabs",
+        "andoflozin xr 25/1000 mg 20 f.c. tabs",
+        "downbetes 25/1000 mg xr 20 film coated tablets",
+        "mellitofix met 12.5/1000 mg 30 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "alprazolam",
+      "is_combination": false,
+      "egyptian_products_count": 31,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alprax 1 mg 20 tabs",
+        "zolam 0.25 mg 10 tabs",
+        "restolam 0.25 mg 30 tabs",
+        "stressnor 1 mg 30 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "amlodipine + valsartan",
+      "is_combination": true,
+      "egyptian_products_count": 31,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alkapress plus 10/320 mg 7 f.c. tab",
+        "blokatens 10/160mg 28 f.c.tabs",
+        "norvasc val 10/160mg 30 f.c.tabs",
+        "exforge 10mg/160mg 14 f.c. tab"
+      ]
+    },
+    {
+      "active_ingredient": "bisoprolol fumarate",
+      "is_combination": false,
+      "egyptian_products_count": 31,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "bisobeta 5mg 20 f.c. tab",
+        "bisocard 10mg 30 f.c.tab",
+        "bistol 10mg 20 f.c. tab",
+        "bisolock 10mg 30 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "cephradine",
+      "is_combination": false,
+      "egyptian_products_count": 31,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "cefadrine 1gm i.v./i.m.vial u.s.p.23",
+        "cephradine 1gm vial u.s.p.30",
+        "cephramedin 250 mg vial",
+        "farcosef 1gm i.v./i.m. vial"
+      ]
+    },
+    {
+      "active_ingredient": "amlodipine",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alkapress 5mg 20 tab",
+        "amilo 10mg 20 tab",
+        "amlodipine 10mg 20 tabs",
+        "amvasc 10mg 30 caps"
+      ]
+    },
+    {
+      "active_ingredient": "cefepime",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Injection"
+      ],
+      "sample_egyptian_brands": [
+        "pimfast  0.5 gm vial",
+        "cefepime 500 mg i.m. i.v. vial (rowad)",
+        "curafep 1 gm pd. for iv/im inj",
+        "forcetex 1 gm pd. for i.m./i.v. inj"
+      ]
+    },
+    {
+      "active_ingredient": "clarithromycin",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "clarikan s.r. 500mg 14 f.c. tab",
+        "clarimycin 500 mg 14 f.c. tab",
+        "clarithro 500mg 14 f.c. tab",
+        "kapifectin 500mg 14 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "duloxetine",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "cymbalta 60mg 28 caps",
+        "cymbatex 20 mg 30 caps",
+        "duloxifutal 30 mg 30 caps",
+        "dulopressive 60mg 30 capsule jar"
+      ]
+    },
+    {
+      "active_ingredient": "empagliflozin",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "empabetes 25 mg 30 f.c. tabs",
+        "futagliv 10 mg 30 tablets",
+        "paglifloza 10 mg 30 tabs",
+        "faglozino 10mg 30 tablets"
+      ]
+    },
+    {
+      "active_ingredient": "febuxostat",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "andouristat 80 mg 20 f.c. tablets",
+        "feburic 120 mg 10 f.c. tablets",
+        "xanthistop 40 mg 30 tablets",
+        "uricodrop 40 mg 20 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "fusidic acid",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Topical"
+      ],
+      "sample_egyptian_brands": [
+        "healthifuse 2% topical cream 30 gm",
+        "fucidel 2% cream 15 gm",
+        "fucidin 2% cream 15 gm",
+        "fuciphac 2% cream 15 gm"
+      ]
+    },
+    {
+      "active_ingredient": "ivy leaves",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "chestmex 120 ml syrup",
+        "trivyspect syrup 120 ml",
+        "ivy syrup",
+        "ivypront 0.84gm syrup 100 ml"
+      ]
+    },
+    {
+      "active_ingredient": "omeprazole + sodium bicarbonate",
+      "is_combination": true,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "downoprazol 40/1100mg 14 caps",
+        "gastroloc plus 40/1100mg 20 caps",
+        "welgazole 40/1100mg 20 h.g. caps",
+        "omehealth 40/1100 mg 7 caps"
+      ]
+    },
+    {
+      "active_ingredient": "valsartan",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "adwivalsar 160mg 30 scored f.c. tabs",
+        "cardovaldon 80mg 14 caps",
+        "diovan 80mg 28 cap",
+        "disartan 160mg 14 caps"
+      ]
+    },
+    {
+      "active_ingredient": "venlafaxine",
+      "is_combination": false,
+      "egyptian_products_count": 30,
+      "available_forms": [
+        "Injection",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "efexor xr 75mg 14 caps",
+        "effegad 75 mg 30 e.r. caps",
+        "idixor 75mg 7 tab",
+        "venlaxine 75mg 10 f.c.tab"
+      ]
+    },
+    {
+      "active_ingredient": "acetylcysteine",
+      "is_combination": false,
+      "egyptian_products_count": 29,
+      "available_forms": [
+        "IV Solution / Infusion",
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "acc 200mg 20 sachets",
+        "acetylcistein 200 mg 10 sachet",
+        "flubronk 600mg 10 eff tabs",
+        "justcil 300 mg 20 tabs"
+      ]
+    },
+    {
+      "active_ingredient": "amlodipine + hydrochlorothiazide + olmesartan",
+      "is_combination": true,
+      "egyptian_products_count": 29,
+      "available_forms": [
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "lezberg trio 40/10/12.5mg 30 f.c.tabs",
+        "erastapex trio 10/40/25mg 30 f.c. tabs",
+        "ternortan 40/10/25mg 30 f.c. tabs",
+        "amlosazide 10/25/40mg 30 f.c. tabs"
+      ]
+    },
+    {
+      "active_ingredient": "cetirizine",
+      "is_combination": false,
+      "egyptian_products_count": 29,
+      "available_forms": [
+        "Injection",
+        "Syrup / Oral Solution",
+        "Tablet / Capsule"
+      ],
+      "sample_egyptian_brands": [
+        "alerid 10mg/ml oral dps. 10 ml",
+        "cetirizine 1% oral dps. 15 ml",
+        "cetrak 10mg 20 tab",
+        "cetrichew 10mg 20 chewable f.c. tabs"
+      ]
+    }
+  ]
+}
