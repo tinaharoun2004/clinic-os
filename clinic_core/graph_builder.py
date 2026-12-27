@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -28,6 +29,19 @@ FOLDER_TO_TYPE = {
 }
 
 
+def _normalize_yaml_scalars(obj: Any) -> Any:
+    """Recursively convert PyYAML auto-parsed date/datetime scalars to JSON-safe ISO strings."""
+    if isinstance(obj, datetime.datetime):
+        return obj.date().isoformat()
+    if isinstance(obj, datetime.date):
+        return obj.isoformat()
+    if isinstance(obj, dict):
+        return {k: _normalize_yaml_scalars(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_normalize_yaml_scalars(v) for v in obj]
+    return obj
+
+
 def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
     """Parse YAML frontmatter and Markdown body from a single-record .md file."""
     raw = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
@@ -35,7 +49,7 @@ def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
     if not match:
         raise ValueError(f"{path}: missing valid YAML frontmatter delimited by '---'.")
     fm_text, body = match.group(1), (match.group(2) or "").strip()
-    data = yaml.safe_load(fm_text)
+    data = _normalize_yaml_scalars(yaml.safe_load(fm_text))
     if not isinstance(data, dict):
         raise ValueError(f"{path}: frontmatter must parse into a YAML mapping.")
     return data, body
@@ -44,7 +58,7 @@ def parse_markdown_file(path: Path) -> tuple[dict[str, Any], str]:
 def parse_yaml_pack_file(path: Path) -> list[tuple[dict[str, Any], str]]:
     """Parse a multi-record specialty pack (.yaml/.yml) returning (record_dict, body_md) pairs."""
     raw = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-    data = yaml.safe_load(raw)
+    data = _normalize_yaml_scalars(yaml.safe_load(raw))
     if data is None:
         return []
     if isinstance(data, dict) and isinstance(data.get("records"), list):

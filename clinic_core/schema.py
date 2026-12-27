@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 from typing import Any
 
@@ -94,12 +95,19 @@ def _validate_sources(sources: Any, source: str, required: bool = False) -> list
         if ed is None or (isinstance(ed, str) and not ed.strip()):
             errors.append(f"{source}: sources[{idx}] missing 'edition_or_year'.")
         vdate = item.get("verified_date")
-        if vdate is not None and (
-            not isinstance(vdate, str) or not ISO_DATE_RE.match(vdate.strip())
-        ):
-            errors.append(
-                f"{source}: sources[{idx}].verified_date must be YYYY-MM-DD (got {vdate!r})."
-            )
+        if vdate is not None:
+            if isinstance(vdate, datetime.datetime):
+                vdate_str = vdate.date().isoformat()
+            elif isinstance(vdate, datetime.date):
+                vdate_str = vdate.isoformat()
+            elif isinstance(vdate, str):
+                vdate_str = vdate.strip()
+            else:
+                vdate_str = ""
+            if not ISO_DATE_RE.match(vdate_str):
+                errors.append(
+                    f"{source}: sources[{idx}].verified_date must be YYYY-MM-DD (got {vdate!r})."
+                )
     return errors
 
 
