@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -664,6 +665,29 @@ records:
         )
         _, dup_errors = build_clinical_graph(cdir)
         assert any("duplicate drug id 'paracetamol'" in e for e in dup_errors)
+
+    def test_visual_atlas_zip_unpack_and_meta(self, tmp_path: Path):
+        cdir = tmp_path / "content"
+        catdir = tmp_path / "catalog"
+        odir = tmp_path / "docs" / "data"
+        self._seed_mini_content(cdir)
+        self._seed_mini_catalog(catdir)
+
+        atlas_zip = catdir / "visual_atlas_images.zip"
+        with zipfile.ZipFile(atlas_zip, "w") as zf:
+            zf.writestr(
+                "visual_atlas.json",
+                json.dumps({
+                    "meta": {"total_unique_images": 1},
+                    "items": [{"id": "atlas_001", "file": "atlas_001.webp", "title": "Test Box", "families": ["analgesics"]}],
+                }),
+            )
+            zf.writestr("images/atlas_001.webp", b"RIFFxxxxWEBP")
+
+        _, meta = compile_bundle(cdir, odir, catalog_dir=catdir, strict_v2=True)
+        assert meta["counts"]["atlas_images"] == 1
+        assert (odir / "visual_atlas.json").exists()
+        assert (tmp_path / "docs" / "img" / "atlas" / "atlas_001.webp").read_bytes() == b"RIFFxxxxWEBP"
 
     def test_broken_do_not_prescribe_drug_fails_build(self, tmp_path: Path):
         cdir = tmp_path / "content"
