@@ -9,15 +9,20 @@
   <meta name="apple-mobile-web-app-title" content="Clinic OS">
   <title>Clinic OS — Clinical Decision Support</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="./icon.png">
-  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230b0f14%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%22472%22%20height%3D%22472%22%20rx%3D%2296%22%20fill%3D%22none%22%20stroke%3D%22%2326a69a%22%20stroke-opacity%3D%220.4%22%20stroke-width%3D%228%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%2292%22%20width%3D%2292%22%20height%3D%22328%22%20rx%3D%2228%22%20fill%3D%22%2326a69a%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22210%22%20width%3D%22328%22%20height%3D%2292%22%20rx%3D%2228%22%20fill%3D%22%2326a69a%22%2F%3E%3Cpath%20d%3D%22M108%20262%20H194%20L222%20204%20L260%20318%20L292%20246%20L316%20262%20H404%22%20fill%3D%22none%22%20stroke%3D%22%230b0f14%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230b0f14%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%22472%22%20height%3D%22472%22%20rx%3D%2296%22%20fill%3D%22none%22%20stroke%3D%22%2326a69a%22%20stroke-opacity%3D%220.4%22%20stroke-width%3D%228%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%2292%22%20width%3D%2292%22%20height%3D%22328%22%20rx%3D%2228%22%20fill%3D%22%2326a69a%22%2F%3E%3Crect%20x%3D%2292%22%20y%3D%22210%22%20width%3D%22328%22%20height%3D%2292%22%20rx%3D%2228%22%20fill%3D%22%2326a69a%22%2F%3E%3Cpath%20d%3D%22M108%20262%20H194%20L222%20204%20L260%20318%20L292%20246%20L316%20262%20H404%22%20fill%3D%22none%22%20stroke%3D%22%230b0f14%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
   <!-- ==================== IPAD / DESKTOP SIDEBAR ==================== -->
   <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
-    <div class="sb-brand">
-      <img src="./icon.png" alt="Clinic OS" class="brand-logo" width="34" height="34">
+    <div class="sb-brand" data-route="home" role="button" tabindex="0">
+      <svg class="brand-logo" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#111924" stroke="#26a69a" stroke-width="2.5"/>
+        <rect x="26" y="12" width="12" height="40" rx="4" fill="#26a69a"/>
+        <rect x="12" y="26" width="40" height="12" rx="4" fill="#26a69a"/>
+        <path d="M14 33 H24 L28 25 L33 40 L37 31 L40 33 H50" fill="none" stroke="#0b0f14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <div>
         <h1>Clinic OS</h1>
         <small>Offline ER &amp; OPD Reference</small>
@@ -26,39 +31,43 @@
 
     <div class="sb-status-row">
       <span class="status-pill" id="sbNetStatus">● Offline Ready</span>
-      <span class="status-pill muted" id="sbBundleVersion">v1.0</span>
+      <span class="status-pill muted" id="sbBundleVersion">v2.0</span>
     </div>
 
     <div class="sb-group-lbl">CLINICAL LIBRARY</div>
     <nav class="sb-nav">
-      <button class="sb-item active" data-route="home">
+      <button class="sb-item active" data-route="home" type="button">
         <span class="sb-ico">🩺 Dashboard</span>
       </button>
-      <button class="sb-item" data-route="diseases">
+      <button class="sb-item" data-route="diseases" type="button">
         <span class="sb-ico">📋 Diseases &amp; Protocols</span>
         <span class="sb-badge" id="cntDiseases">0</span>
       </button>
-      <button class="sb-item" data-route="drugs">
+      <button class="sb-item" data-route="drugs" type="button">
         <span class="sb-ico">💊 Egyptian Drug Library</span>
         <span class="sb-badge" id="cntDrugs">0</span>
       </button>
-      <button class="sb-item" data-route="cases">
+      <button class="sb-item" data-route="cases" type="button">
         <span class="sb-ico">🗂️ Cases &amp; Analyzed Rx</span>
         <span class="sb-badge" id="cntCases">0</span>
       </button>
-      <button class="sb-item" data-route="pearls">
+      <button class="sb-item" data-route="pearls" type="button">
         <span class="sb-ico">⚡ Clinical Pearls</span>
         <span class="sb-badge" id="cntPearls">0</span>
+      </button>
+      <button class="sb-item" data-route="roadmap" type="button">
+        <span class="sb-ico">🗺️ Coverage Roadmap</span>
+        <span class="sb-badge" id="cntRoadmap">0</span>
       </button>
     </nav>
 
     <div class="sb-group-lbl">POINT-OF-CARE TOOLS</div>
     <nav class="sb-nav">
-      <button class="sb-item" data-route="tools">
-        <span class="sb-ico">🧮 Calculators &amp; Rx Check</span>
+      <button class="sb-item" data-route="tools" type="button">
+        <span class="sb-ico">🧾 Rx Builder &amp; Tools</span>
         <span class="sb-badge accent" id="cntScratchpad">0</span>
       </button>
-      <button class="sb-item" data-route="notes">
+      <button class="sb-item" data-route="notes" type="button">
         <span class="sb-ico">📝 Quick Shift Notes</span>
         <span class="sb-badge" id="cntNotes">0</span>
       </button>
@@ -76,7 +85,12 @@
     <header class="topbar">
       <div class="topbar-row">
         <div class="mobile-brand" data-route="home">
-          <img src="./icon.png" alt="" width="28" height="28">
+          <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#111924" stroke="#26a69a" stroke-width="2.5"/>
+            <rect x="26" y="12" width="12" height="40" rx="4" fill="#26a69a"/>
+            <rect x="12" y="26" width="40" height="12" rx="4" fill="#26a69a"/>
+            <path d="M14 33 H24 L28 25 L33 40 L37 31 L40 33 H50" fill="none" stroke="#0b0f14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           <span class="mobile-brand-title">Clinic OS</span>
         </div>
 
@@ -90,7 +104,7 @@
             autocomplete="off"
             autocorrect="off"
             spellcheck="false"
-            placeholder="Search drug, Egyptian brand, disease, symptom... / ابحث بالدواء أو المرض"
+            placeholder="Search disease, drug, or 27k Egyptian brands... / ابحث بالمرض أو الدواء"
             aria-label="Global clinical search"
           >
           <button type="button" id="btnClearSearch" class="search-clear hidden" aria-label="Clear search">✕</button>
@@ -102,7 +116,7 @@
         </div>
       </div>
 
-      <!-- PERSISTENT PATIENT SAFETY FILTER BAR -->
+      <!-- PERSISTENT PATIENT SAFETY FILTER BAR (9 CORE CLINICAL FLAGS) -->
       <div class="safety-bar" id="safetyBar" role="region" aria-label="Patient Safety Filters">
         <div class="safety-bar-scroll">
           <span class="safety-label">SAFETY:</span>
@@ -118,13 +132,15 @@
                 max="120"
                 step="0.5"
                 inputmode="decimal"
-                placeholder="kg"
+                placeholder="--"
                 aria-label="Child weight in kg"
               >
               <span class="weight-unit">kg</span>
             </div>
           </div>
 
+          <button type="button" class="safety-chip" data-flag="diabetes">🩸 DM</button>
+          <button type="button" class="safety-chip" data-flag="hypertension">❤️ HTN</button>
           <button type="button" class="safety-chip" data-flag="asthma">🫁 Asthma</button>
           <button type="button" class="safety-chip" data-flag="renal_impairment">🫘 Renal/AKI</button>
           <button type="button" class="safety-chip" data-flag="peptic_ulcer">🔥 PUD/Ulcer</button>
@@ -153,27 +169,36 @@
         <p>Loading Clinic OS offline library...</p>
       </div>
     </main>
+
+    <!-- CLINICAL PROVENANCE & EDA DISCLAIMER FOOTER -->
+    <footer class="clinical-footer" id="clinicalDisclaimerFooter" role="contentinfo">
+      <span>⚕️ Personal Clinical Reference — Not a substitute for clinical judgment.</span>
+      <span class="rtl-text">مرجع سريري شخصي — الجرعة والاعتماد النهائي وفق نشرة هيئة الدواء المصرية (EDA).</span>
+    </footer>
   </div>
+
+  <!-- ==================== PRINTABLE ENCOUNTER PRESCRIPTION CONTAINER ==================== -->
+  <section id="rxPrintContainer" class="rx-print-only" aria-hidden="true"></section>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
   <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
-    <button class="bn-item active" data-route="home">
+    <button class="bn-item active" data-route="home" type="button">
       <span class="bn-ico">🩺</span>
       <span>Home</span>
     </button>
-    <button class="bn-item" data-route="diseases">
+    <button class="bn-item" data-route="diseases" type="button">
       <span class="bn-ico">📋</span>
       <span>Diseases</span>
     </button>
-    <button class="bn-item" data-route="drugs">
+    <button class="bn-item" data-route="drugs" type="button">
       <span class="bn-ico">💊</span>
       <span>Drugs</span>
     </button>
-    <button class="bn-item" data-route="tools">
-      <span class="bn-ico">🧮</span>
-      <span>Tools</span>
+    <button class="bn-item" data-route="tools" type="button">
+      <span class="bn-ico">🧾</span>
+      <span>Rx/Tools</span>
     </button>
-    <button class="bn-item" data-route="notes">
+    <button class="bn-item" data-route="notes" type="button">
       <span class="bn-ico">📝</span>
       <span>Notes</span>
     </button>
@@ -184,11 +209,11 @@
   <aside class="drug-drawer hidden" id="drugDrawer" role="dialog" aria-modal="true" aria-label="Drug Details">
     <div class="drawer-header">
       <div class="drawer-title-wrap">
-        <span class="drawer-eyebrow">EGYPTIAN DRUG CARD</span>
+        <span class="drawer-eyebrow" id="drawerEyebrow">EGYPTIAN DRUG CARD</span>
         <h2 id="drawerTitle">Drug</h2>
       </div>
       <div class="drawer-header-actions">
-        <button type="button" class="btn-outline sm" id="btnAddDrawerToRx">+ Rx Check</button>
+        <button type="button" class="btn-outline sm" id="btnAddDrawerToRx">+ Rx</button>
         <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="Close drug card">✕</button>
       </div>
     </div>
@@ -203,6 +228,8 @@
   <script src="./js/search.js"></script>
   <script src="./js/safety_engine.js"></script>
   <script src="./js/calculators.js"></script>
+  <script src="./js/market_db.js"></script>
+  <script src="./js/rx_builder.js"></script>
   <script src="./js/renderers.js"></script>
   <script src="./js/app.js"></script>
 </body>
