@@ -7,6 +7,7 @@
   const Calculators = ClinicOS.Calculators;
   const Search = ClinicOS.Search;
   const MarketDB = ClinicOS.MarketDB;
+  const DrugImages = ClinicOS.DrugImages;
   const RxBuilder = ClinicOS.RxBuilder;
 
   function esc(str) {
@@ -122,11 +123,74 @@
     if (/infusion|saline|ringer|dextrose|fluid|iv_infusion/.test(blob)) buckets.add("iv_fluid");
     if (/nebul|inhal|spray|respule|puff/.test(blob)) buckets.add("inhaler");
     if (/amp|vial|inj/.test(blob)) buckets.add("injection");
-    if (/syrup|susp|drops|sachet|oral_sol/.test(blob)) buckets.add("syrup");
+    if (/sachet|effervescent|فوار/.test(blob)) buckets.add("sachet");
+    if (/syrup|susp|oral_sol|oral\s*drop/.test(blob)) buckets.add("syrup");
+    if (/eye|ear|nasal|ophthalm|otic|drops/.test(blob)) buckets.add("drops");
     if (/tab|cap/.test(blob)) buckets.add("tablet");
     if (/supp|enema/.test(blob)) buckets.add("suppository");
-    if (/cream|gel|oint|topical|lotion/.test(blob)) buckets.add("topical");
+    if (/cream|gel|oint|topical|lotion|emulgel/.test(blob)) buckets.add("topical");
     return buckets;
+  }
+
+  function detectDrugUseCases(drug) {
+    const tags = new Set();
+    const rawTags = (drug.tags || []).map((t) => String(t).toLowerCase());
+    const blob = [drug.generic_name, drug.drug_class, drug.subclass, drug.potency, rawTags.join(" ")].join(" ").toLowerCase();
+    if (drug.potency === "emergency" || rawTags.includes("er") || rawTags.includes("icu") || rawTags.includes("shock")) tags.add("emergency");
+    if (drug.dosing && drug.dosing.pediatric && drug.dosing.pediatric.allowed) tags.add("pediatric");
+    if (drug.safety_flags && drug.safety_flags.pregnancy && drug.safety_flags.pregnancy.status === "safe") tags.add("pregnancy");
+    if (String(drug.generic_name || "").includes("+")) tags.add("combination");
+    if ((drug.dosing && drug.dosing.adult && drug.dosing.adult.max_duration_days) || (Safety && Safety.hasFatalRouteWarning(drug).length > 0)) tags.add("caution_limit");
+    if (drug.potency === "strong" || /strong|potent/.test(blob)) tags.add("strong");
+    return tags;
+  }
+
+  function getDrugCategoryId(drug) {
+    if (drug && drug.category) return drug.category;
+    const cls = String((drug && drug.drug_class) || "").toLowerCase();
+    if (/nsaid|analges|antipyret|antispasmod|gout/.test(cls)) return "analgesics";
+    if (/antibiotic|cephalosporin|macrolide|penicillin|quinolone/.test(cls)) return "antibiotics";
+    if (/respirat|asthma|bronchodil|saba|ics/.test(cls)) return "respiratory";
+    if (/cardio|hypertens|vasopressor|ccb|statin|anticoag/.test(cls)) return "cardio";
+    if (/urolog|alkalin|renal_stone/.test(cls)) return "urology";
+    if (/gastro|ppi|gi|antiemetic/.test(cls)) return "gi";
+    if (/diabet|endocrin|steroid|thyroid/.test(cls)) return "endocrine";
+    return "other";
+  }
+
+  const USE_CASE_META = {
+    emergency: { icon: "🚨", label: "Emergency" },
+    pediatric: { icon: "👶", label: "Pediatric / Infants" },
+    pregnancy: { icon: "🤰", label: "Pregnancy" },
+    combination: { icon: "🔗", label: "Combinations" },
+    caution_limit: { icon: "⚠️", label: "Cautions / Limits" },
+    strong: { icon: "🔥", label: "Strong / Potent" },
+    visual_sheet: { icon: "📋", label: "Visual Sheets" }
+  };
+
+  function renderAtlasCardHtml(item) {
+    const imgUrl = DrugImages ? DrugImages.getAtlasImageUrl(item.file) : ("./img/atlas/" + item.file);
+    const subBadge = (item.subgroups && item.subgroups[0]) ? '<span class="badge">' + esc(item.subgroups[0]) + "</span>" : "";
+    const ucBadges = (item.use_cases || []).slice(0, 2).map((u) => {
+      const m = USE_CASE_META[u];
+      const cls = u === "emergency" || u === "caution_limit" ? "danger" : (u === "strong" ? "warn" : "disease");
+      return m ? '<span class="badge ' + cls + '">' + m.icon + " " + esc(m.label) + "</span>" : "";
+    }).join("");
+
+    return (
+      '<div class="atlas-card" data-open-atlas="' + esc(item.id) + '">' +
+      '<div class="atlas-thumb-wrap">' +
+      (item.step_order !== null && item.step_order !== undefined
+        ? '<span class="atlas-step-pill">Step ' + esc(item.step_order) + "</span>"
+        : "") +
+      '<img class="atlas-thumb" src="' + esc(imgUrl) + '" alt="' + esc(item.title) + '" loading="lazy">' +
+      "</div>" +
+      '<div class="atlas-card-body">' +
+      '<div class="atlas-title" dir="auto">' + esc(item.title) + "</div>" +
+      '<div class="badge-row">' + subBadge + ucBadges + "</div>" +
+      "</div>" +
+      "</div>"
+    );
   }
 
   // ==================== 1. DASHBOARD HOME ====================
@@ -163,7 +227,7 @@
     html += '<div class="grid-3" style="margin-bottom:14px;">' +
       '<div class="card clickable" data-route="diseases"><strong>📋 Find Disease &amp; Rx</strong><p class="muted" style="margin:4px 0 0;font-size:0.82rem;">Open protocol with 1-tap Jump to Rx, Red Flags, Do Not Prescribe &amp; Apply to Rx.</p></div>' +
       '<div class="card clickable" data-route="tools"><strong>🧾 Rx Builder &amp; Calculators</strong><p class="muted" style="margin:4px 0 0;font-size:0.82rem;">Audit duplicates/DOSEDURH, print PDF Rx with Allergies on top, Bahmni dosing &amp; BMI.</p></div>' +
-      '<div class="card clickable" data-route="cases"><strong>🗂️ Real Cases &amp; Analyzed Rx</strong><p class="muted" style="margin:4px 0 0;font-size:0.82rem;">' + esc(counts.cases || 0) + ' clinical cases &amp; analyzed prescriptions with 1-click patient profile load.</p></div>' +
+      '<div class="card clickable" data-route="drugs"><strong>💊 Guided Drug Selector &amp; Atlas</strong><p class="muted" style="margin:4px 0 0;font-size:0.82rem;">14 families • filter by strength, form &amp; situation + ' + esc((state.atlasStatus && state.atlasStatus.count) || counts.atlas_images || 0) + ' offline clinic box photos.</p></div>' +
       "</div>";
 
     // Recent items
@@ -274,6 +338,15 @@
           '<span class="badge">⏳ ' + esc(rd.name) + "</span>"
         ).join("") +
         '</div><div class="muted" style="font-size:0.78rem;margin-top:8px;">These conditions are tracked in your 247-disease roadmap and ready to be authored with verified protocols.</div></div>';
+    }
+
+    // Section B2: Personal Visual Drug Atlas matches (327 offline clinic photos)
+    const atlasMatches = (typeFilter === "all" || typeFilter === "drug" || typeFilter === "market") && DrugImages
+      ? DrugImages.getAtlasItems({ query: q }).slice(0, 12)
+      : [];
+    if (atlasMatches.length) {
+      html += '<div class="section-title">🖼️ Personal Visual Drug Atlas (' + esc(atlasMatches.length) + " shown)</div>";
+      html += '<div class="atlas-grid">' + atlasMatches.map(renderAtlasCardHtml).join("") + "</div>";
     }
 
     // Section C: Offline Egyptian Market Directory (27,617 products)
@@ -632,79 +705,339 @@
     return html;
   }
 
-  // ==================== 4. DRUGS LIST & V2 DRAWERS ====================
-  function renderDrugsList(state) {
-    const all = Object.values((state.bundle && state.bundle.drugs) || {});
-    const classFilter = state.uiFilters.drugClass || "all";
-    const formFilter = state.uiFilters.drugForm || "all";
+  // ==================== 4. GUIDED CLINICAL DRUG SELECTOR & VISUAL ATLAS ====================
+  function renderDrugsResultsBody(state) {
+    const f = state.uiFilters || {};
+    const famId = f.selectedDrugFamily;
+    const subFilter = f.drugSubgroup || "all";
+    const potFilter = f.drugPotency || "all";
+    const formFilter = f.drugForm || "all";
+    const ucFilter = f.drugUseCase || "all";
+    const layerTab = f.drugLayerTab || "all";
+    const famQ = (f.drugFamilyQuery || "").trim();
+    const normQ = Search.normalizeText(famQ);
+    const marketLimit = f.marketBrowseLimit || 24;
 
-    const classes = Array.from(new Set(all.map((d) => d.drug_class).filter(Boolean))).sort();
-    const filtered = all.filter((d) => {
-      if (classFilter !== "all" && d.drug_class !== classFilter) return false;
+    const allVerified = Object.values((state.bundle && state.bundle.drugs) || {});
+    const isAtlasAll = famId === "atlas_all";
+
+    // 1. Filter Verified Clinical Cards
+    let verified = isAtlasAll ? [] : allVerified.filter((d) => {
+      if (famId && famId !== "all" && getDrugCategoryId(d) !== famId) return false;
+      if (subFilter !== "all" && String(d.subclass || "") !== subFilter) return false;
+      if (potFilter !== "all" && String(d.potency || "") !== potFilter) return false;
       if (formFilter !== "all" && !detectDrugFormBucket(d).has(formFilter)) return false;
+      if (ucFilter !== "all" && !detectDrugUseCases(d).has(ucFilter)) return false;
+      if (normQ) {
+        const blob = Search.normalizeText([
+          d.generic_name, d.arabic_name, d.drug_class, d.subclass,
+          (d.egyptian_brands || []).map((b) => b.name + " " + (b.arabic || "")).join(" "),
+          (d.search_aliases || []).join(" ")
+        ].join(" "));
+        const toks = normQ.split(" ").filter(Boolean);
+        for (let t = 0; t < toks.length; t++) {
+          if (!blob.includes(toks[t])) return false;
+        }
+      }
       return true;
     });
 
-    const mkt = state.marketStatus || {};
-    let html = '<div class="page-header"><div>' +
-      "<h2>💊 Egyptian Drug Library</h2>" +
-      '<p class="page-subtitle">' + esc(all.length) + " verified clinical drug cards" +
-      (mkt.ready ? " + " + esc(mkt.count.toLocaleString()) + " offline Egyptian market products (use top search bar)" : "") +
-      "</p></div>" +
-      '<button type="button" class="btn-outline sm" data-route="roadmap">🗺️ Top 100 Actives</button></div>';
-
-    // Dosage Form Filter Pills (non-tablet forms prominently accessible!)
-    const formPills = [
-      { k: "all", lbl: "All Forms" },
-      { k: "iv_fluid", lbl: "💧 IV Fluids" },
-      { k: "inhaler", lbl: "🌬️ Nebulizer/Inhaler" },
-      { k: "injection", lbl: "💉 Injections" },
-      { k: "syrup", lbl: "🥄 Syrup/Oral" },
-      { k: "tablet", lbl: "💊 Tablets/Caps" },
-      { k: "topical", lbl: "🧴 Topical" },
-      { k: "suppository", lbl: "🩹 Supp" }
-    ];
-    html += '<div class="filter-pills">' +
-      formPills.map((f) =>
-        '<button type="button" class="filter-pill' + (formFilter === f.k ? " active" : "") + '" data-drug-form="' + f.k + '">' + f.lbl + "</button>"
-      ).join("") +
-      "</div>";
-
-    // Drug Class Filter Pills
-    html += '<div class="filter-pills">' +
-      '<button type="button" class="filter-pill' + (classFilter === "all" ? " active" : "") + '" data-drug-class="all">All Classes (' + all.length + ")</button>" +
-      classes.map((c) =>
-        '<button type="button" class="filter-pill' + (classFilter === c ? " active" : "") + '" data-drug-class="' + esc(c) + '">' + esc(c) + "</button>"
-      ).join("") +
-      "</div>";
-
-    if (!filtered.length) {
-      return html + '<div class="card"><span class="muted">No verified drug cards match this filter. Try searching all 27,617 Egyptian brands in the top search bar.</span></div>';
+    // When active safety filters are ON, sort Safe -> Caution -> Contraindicated!
+    const rankMap = { safe: 0, caution: 1, contraindicated: 2 };
+    if (state.safetyFlags.size > 0) {
+      verified = verified.slice().sort((a, b) => {
+        const sa = Safety.evaluateDrugSafety(a, state.safetyFlags, state.bundle.drugs).worstStatus;
+        const sb = Safety.evaluateDrugSafety(b, state.safetyFlags, state.bundle.drugs).worstStatus;
+        if (rankMap[sa] !== rankMap[sb]) return rankMap[sa] - rankMap[sb];
+        return String(a.generic_name).localeCompare(String(b.generic_name));
+      });
     }
 
-    html += '<div class="grid-3">' + filtered.map((d) => {
-      const safety = Safety.evaluateDrugSafety(d, state.safetyFlags, state.bundle.drugs);
-      const fatals = Safety.hasFatalRouteWarning(d);
-      let cls = "card clickable";
-      if (state.safetyFlags.size > 0) {
-        if (safety.worstStatus === "contraindicated") cls += " danger-card";
-        else if (safety.worstStatus === "caution") cls += " warn-card";
-      }
-      const brands = (d.egyptian_brands || []).slice(0, 3).map((b) => b.name).join(", ");
-      const mktCount = d.market_alternatives && d.market_alternatives.total_count ? d.market_alternatives.total_count : 0;
+    // 2. Filter Visual Atlas (327 offline WebP clinic photos)
+    const atlasMatches = DrugImages
+      ? DrugImages.getAtlasItems({
+          family: famId === "all" || famId === "atlas_all" ? "all" : famId,
+          subgroup: subFilter,
+          potency: potFilter,
+          form: formFilter,
+          useCase: ucFilter,
+          query: famQ
+        })
+      : [];
 
-      return '<div class="' + cls + '" data-open-drug="' + esc(d.id) + '">' +
-        '<div class="badge-row" style="margin-bottom:6px;">' +
-        '<span class="badge drug">' + esc(d.drug_class) + "</span>" +
-        (state.safetyFlags.size > 0 ? renderSafetyBadge(safety) : "") +
-        (fatals.length ? '<span class="badge danger">☠️ Route Alert</span>' : "") +
-        "</div>" +
-        '<h3 style="margin:4px 0 2px;font-size:1.02rem;">' + esc(d.generic_name) + "</h3>" +
-        '<div dir="rtl" class="muted" style="font-size:0.86rem;margin-bottom:4px;">' + esc(d.arabic_name) + "</div>" +
-        '<div class="muted" style="font-size:0.8rem;">🇪🇬 ' + esc(brands) + (mktCount ? " (+" + esc(mktCount) + " EG products)" : "") + "</div>" +
+    // 3. Filter Classified 27,617 Egyptian Market Directory
+    const marketData = !isAtlasAll && MarketDB && MarketDB.isReady()
+      ? MarketDB.browseByFamily(famId === "all" ? "all" : famId, {
+          form: formFilter,
+          useCase: ucFilter,
+          query: famQ,
+          limit: marketLimit
+        })
+      : { total: 0, items: [] };
+
+    let html = "";
+
+    // Layer Tabs
+    if (!isAtlasAll) {
+      html += '<div class="tabs-bar">' +
+        '<button type="button" class="tab-btn' + (layerTab === "all" ? " active" : "") + '" data-drug-layer="all">All Layers</button>' +
+        '<button type="button" class="tab-btn' + (layerTab === "verified" ? " active" : "") + '" data-drug-layer="verified">✅ Verified (' + esc(verified.length) + ")</button>" +
+        '<button type="button" class="tab-btn' + (layerTab === "atlas" ? " active" : "") + '" data-drug-layer="atlas">🖼️ Visual Atlas (' + esc(atlasMatches.length) + ")</button>" +
+        '<button type="button" class="tab-btn' + (layerTab === "market" ? " active" : "") + '" data-drug-layer="market">🇪🇬 EG Market (' + esc(marketData.total.toLocaleString()) + ")</button>" +
         "</div>";
-    }).join("") + "</div>";
+    }
 
+    // LAYER A: Verified Clinical Drug Cards
+    if (!isAtlasAll && (layerTab === "all" || layerTab === "verified")) {
+      html += '<div class="section-title">✅ Verified Clinical Cards — Full Doses &amp; 9-Flag Safety (' + esc(verified.length) + ")</div>";
+      if (!verified.length) {
+        html += '<div class="card" style="margin-bottom:12px;"><span class="muted" style="font-size:0.84rem;">No verified clinical cards match these exact filters yet — check your Visual Atlas &amp; 27k Egyptian Market below.</span></div>';
+      } else {
+        html += '<div class="grid-3" style="margin-bottom:14px;">' + verified.map((d) => {
+          const safety = Safety.evaluateDrugSafety(d, state.safetyFlags, state.bundle.drugs);
+          const fatals = Safety.hasFatalRouteWarning(d);
+          let cls = "card clickable";
+          if (state.safetyFlags.size > 0) {
+            if (safety.worstStatus === "contraindicated") cls += " danger-card";
+            else if (safety.worstStatus === "caution") cls += " warn-card";
+            else cls += " safe-card";
+          }
+          const brands = (d.egyptian_brands || []).slice(0, 3).map((b) => b.name).join(", ");
+          const mktCount = d.market_alternatives && d.market_alternatives.total_count ? d.market_alternatives.total_count : 0;
+          const potBadge = d.potency
+            ? '<span class="badge ' + (d.potency === "strong" || d.potency === "emergency" ? "warn" : "disease") + '">' + esc(String(d.potency).toUpperCase()) + "</span>"
+            : "";
+
+          return '<div class="' + cls + '" data-open-drug="' + esc(d.id) + '">' +
+            '<div class="badge-row" style="margin-bottom:6px;">' +
+            '<span class="badge drug">' + esc(d.subclass || d.drug_class) + "</span>" +
+            potBadge +
+            (state.safetyFlags.size > 0 ? renderSafetyBadge(safety) : "") +
+            (fatals.length ? '<span class="badge danger">☠️ Route Alert</span>' : "") +
+            "</div>" +
+            '<h3 style="margin:4px 0 2px;font-size:1.02rem;">' + esc(d.generic_name) + "</h3>" +
+            '<div dir="rtl" class="muted" style="font-size:0.86rem;margin-bottom:4px;">' + esc(d.arabic_name) + "</div>" +
+            '<div class="muted" style="font-size:0.8rem;">🇪🇬 ' + esc(brands) + (mktCount ? " (+" + esc(mktCount) + " EG)" : "") + "</div>" +
+            "</div>";
+        }).join("") + "</div>";
+      }
+    }
+
+    // LAYER B: Personal Visual Drug Atlas (327 Offline WebP Clinic Photos)
+    if (isAtlasAll || layerTab === "all" || layerTab === "atlas") {
+      html += '<div class="section-title">' +
+        "<span>🖼️ Personal Visual Drug Atlas — Offline Clinic Box Photos (" + esc(atlasMatches.length) + ")</span>" +
+        (atlasMatches.length ? '<span class="muted" style="font-size:0.74rem;text-transform:none;">Tap any photo to zoom &amp; search 27k market</span>' : "") +
+        "</div>";
+      if (!atlasMatches.length) {
+        html += '<div class="card" style="margin-bottom:12px;"><span class="muted" style="font-size:0.84rem;">No visual atlas photos match this filter combination.</span></div>';
+      } else {
+        html += '<div class="atlas-grid">' + atlasMatches.map(renderAtlasCardHtml).join("") + "</div>";
+      }
+    }
+
+    // LAYER C: Classified 27,617 Egyptian Market Directory
+    if (!isAtlasAll && (layerTab === "all" || layerTab === "market")) {
+      html += '<div class="section-title">🇪🇬 Egyptian Market Directory — Offline IndexedDB (' + esc(marketData.total.toLocaleString()) + " products)</div>";
+      if (!MarketDB || !MarketDB.isReady()) {
+        html += '<div class="card"><span class="muted" style="font-size:0.85rem;">Syncing 27,617 Egyptian market products into IndexedDB...</span></div>';
+      } else if (!marketData.items.length) {
+        html += '<div class="card"><span class="muted" style="font-size:0.85rem;">No Egyptian market products match these filters.</span></div>';
+      } else {
+        html += '<div class="grid-3">' + marketData.items.map((m) => {
+          const hasClinical = Boolean(m.linkedDrugId && state.bundle.drugs[m.linkedDrugId]);
+          return '<div class="card clickable market-card" data-open-market-drug="' + esc(m.id) + '">' +
+            '<div class="badge-row" style="margin-bottom:5px;">' +
+            '<span class="badge market">' + esc(m.form) + "</span>" +
+            (m.price ? '<span class="badge safe">' + esc(m.price) + " EGP</span>" : "") +
+            (m.subclass ? '<span class="badge">' + esc(m.subclass) + "</span>" : "") +
+            "</div>" +
+            '<strong style="font-size:0.9rem;">' + esc(m.name) + "</strong>" +
+            (m.arabic ? '<div dir="rtl" class="muted" style="font-size:0.82rem;">' + esc(m.arabic) + "</div>" : "") +
+            '<div class="muted" style="font-size:0.78rem;margin-top:4px;">Active: <strong>' + esc(m.active || "N/A") + "</strong>" +
+            (m.company ? " • " + esc(m.company) : "") + "</div>" +
+            (hasClinical
+              ? '<div style="margin-top:6px;"><button type="button" class="drug-link-pill sm" data-open-drug="' + esc(m.linkedDrugId) + '">✅ Open Verified Card</button></div>'
+              : "") +
+            "</div>";
+        }).join("") + "</div>";
+
+        if (marketData.total > marketData.items.length) {
+          html += '<div style="text-align:center;margin-top:12px;">' +
+            '<button type="button" class="btn-outline" data-load-more-market="30">⬇️ Show More (' +
+            esc(marketData.items.length) + " of " + esc(marketData.total.toLocaleString()) + ")</button></div>";
+        }
+      }
+    }
+
+    return html;
+  }
+
+  function renderDrugsList(state) {
+    const f = state.uiFilters || {};
+    const famId = f.selectedDrugFamily;
+    const allVerified = Object.values((state.bundle && state.bundle.drugs) || {});
+    const families = (MarketDB && MarketDB.FAMILY_CATALOG) || [];
+    const mktFamCounts = (MarketDB && MarketDB.getFamilyCounts()) || {};
+    const atlasCountTotal = (state.atlasStatus && state.atlasStatus.count) || 0;
+
+    // ==================== MODE A: 14-FAMILY GUIDED SELECTOR HUB ====================
+    if (!famId) {
+      let html = '<div class="page-header"><div>' +
+        "<h2>💊 Guided Clinical Drug Selector</h2>" +
+        '<p class="page-subtitle">اختر العائلة الدوائية بدون الحاجة لحفظ الأسماء — تصفية حسب القوة، الشكل، الموقف، وفلاتر الأمان الـ 9</p>' +
+        "</div>" +
+        '<div class="badge-row">' +
+        '<button type="button" class="btn-primary sm" data-select-family="all">✅ All Verified (' + esc(allVerified.length) + ")</button>" +
+        (atlasCountTotal ? '<button type="button" class="btn-outline sm" data-select-family="atlas_all">🖼️ All Atlas (' + esc(atlasCountTotal) + ")</button>" : "") +
+        (atlasCountTotal ? '<button type="button" class="btn-ghost sm" id="btnPrecacheAtlas">⬇️ Cache Atlas Offline</button>' : "") +
+        "</div></div>";
+
+      // Count verified drugs per family
+      const verByFam = {};
+      allVerified.forEach((d) => {
+        const cid = getDrugCategoryId(d);
+        verByFam[cid] = (verByFam[cid] || 0) + 1;
+      });
+
+      const renderFamCard = (fam) => {
+        const vCnt = verByFam[fam.id] || 0;
+        const aCnt = DrugImages ? DrugImages.getAtlasCountByFamily(fam.id) : 0;
+        const mCnt = mktFamCounts[fam.id] || 0;
+        return '<button type="button" class="family-card" data-select-family="' + esc(fam.id) + '">' +
+          '<div class="family-card-top">' +
+          '<div class="family-ico">' + fam.icon + "</div>" +
+          "<div><h3>" + esc(fam.en) + '</h3><div class="family-ar" dir="rtl">' + esc(fam.ar) + "</div></div>" +
+          "</div>" +
+          '<div class="family-desc">' + esc(fam.desc) + "</div>" +
+          '<div class="family-counts">' +
+          (vCnt ? '<span class="badge safe">✅ ' + esc(vCnt) + " Verified</span>" : "") +
+          (aCnt ? '<span class="badge drug">🖼️ ' + esc(aCnt) + " Atlas</span>" : "") +
+          (mCnt ? '<span class="badge market">🇪🇬 ' + esc(mCnt.toLocaleString()) + "</span>" : "") +
+          "</div>" +
+          "</button>";
+      };
+
+      const clinicalFams = families.filter((x) => x.clinical);
+      const nonClinicalFams = families.filter((x) => !x.clinical);
+
+      html += '<div class="section-title" style="margin-top:4px;">🩺 Clinical Drug Families (12 Specialties)</div>';
+      html += '<div class="family-grid">' + clinicalFams.map(renderFamCard).join("") + "</div>";
+
+      if (nonClinicalFams.length) {
+        html += '<div class="section-title">🌿 Supplements &amp; Personal Care (Isolated from Clinical Families)</div>';
+        html += '<div class="family-grid">' + nonClinicalFams.map(renderFamCard).join("") + "</div>";
+      }
+
+      return html;
+    }
+
+    // ==================== MODE B: INSIDE SELECTED FAMILY (GUIDED MULTI-FACET FILTER) ====================
+    const famMeta = MarketDB ? MarketDB.getFamilyMeta(famId) : null;
+    const headerTitle = famId === "all"
+      ? "💊 All Verified Clinical Drugs & Market"
+      : famId === "atlas_all"
+        ? "🖼️ Complete Personal Visual Drug Atlas (" + atlasCountTotal + " Offline Photos)"
+        : (famMeta ? famMeta.icon + " " + famMeta.en : famId);
+    const headerSub = famMeta ? famMeta.ar + " — " + famMeta.desc : "Filter by subgroup, potency, dosage form & clinical situation";
+
+    const subFilter = f.drugSubgroup || "all";
+    const potFilter = f.drugPotency || "all";
+    const formFilter = f.drugForm || "all";
+    const ucFilter = f.drugUseCase || "all";
+    const famQ = f.drugFamilyQuery || "";
+
+    // Gather subgroups from verified drugs + visual atlas for this family
+    const subSet = new Set();
+    allVerified.forEach((d) => {
+      if (famId === "all" || getDrugCategoryId(d) === famId) {
+        if (d.subclass) subSet.add(d.subclass);
+      }
+    });
+    if (DrugImages) {
+      DrugImages.getAtlasSubgroups(famId === "all" || famId === "atlas_all" ? "all" : famId).forEach((s) => subSet.add(s));
+    }
+    const subgroups = Array.from(subSet).sort();
+
+    const hasSubFilter = subFilter !== "all" || potFilter !== "all" || formFilter !== "all" || ucFilter !== "all" || Boolean(famQ.trim());
+
+    let html = '<div class="page-header"><div>' +
+      '<div class="badge-row" style="margin-bottom:6px;">' +
+      '<button type="button" class="btn-outline sm" data-select-family="__hub__">← All 14 Families</button>' +
+      (hasSubFilter ? '<button type="button" class="btn-ghost sm" data-reset-drug-filters="1">✕ Reset Filters</button>' : "") +
+      "</div>" +
+      "<h2>" + esc(headerTitle) + "</h2>" +
+      '<p class="page-subtitle" dir="auto">' + esc(headerSub) + "</p>" +
+      "</div>" +
+      '<input type="search" id="drugFamilySearchInput" class="search-input" dir="auto" style="max-width:300px;padding:8px 12px;" placeholder="Filter inside this family... / تصفية سريعة" value="' + esc(famQ) + '">' +
+      "</div>";
+
+    // Guided Multi-Facet Filter Panel
+    html += '<div class="guided-filter-panel">';
+
+    // Row 1: Sub-groups
+    if (subgroups.length > 0) {
+      html += '<div class="guided-filter-row"><span class="guided-filter-lbl">Sub-Group:</span>' +
+        '<button type="button" class="filter-pill' + (subFilter === "all" ? " active" : "") + '" data-drug-subgroup="all">All</button>' +
+        subgroups.map((s) =>
+          '<button type="button" class="filter-pill' + (subFilter === s ? " active" : "") + '" data-drug-subgroup="' + esc(s) + '">' + esc(s) + "</button>"
+        ).join("") +
+        "</div>";
+    }
+
+    // Row 2: Strength / Potency
+    const potPills = [
+      { k: "all", lbl: "All" },
+      { k: "weak", lbl: "Weak / Mild" },
+      { k: "moderate", lbl: "Moderate" },
+      { k: "strong", lbl: "🔥 Strong" },
+      { k: "maintenance", lbl: "Maintenance" },
+      { k: "emergency", lbl: "🚨 Emergency" }
+    ];
+    html += '<div class="guided-filter-row"><span class="guided-filter-lbl">Strength:</span>' +
+      potPills.map((p) =>
+        '<button type="button" class="filter-pill' + (potFilter === p.k ? " active" : "") + '" data-drug-potency="' + p.k + '">' + p.lbl + "</button>"
+      ).join("") +
+      "</div>";
+
+    // Row 3: Dosage Form / Route
+    const formPills = [
+      { k: "all", lbl: "All Forms" },
+      { k: "tablet", lbl: "💊 Tablets/Caps" },
+      { k: "syrup", lbl: "🥄 Syrup/Oral" },
+      { k: "sachet", lbl: "💧 فوار Sachet" },
+      { k: "injection", lbl: "💉 IV / IM" },
+      { k: "inhaler", lbl: "🌬️ Inhaler/Neb" },
+      { k: "topical", lbl: "🧴 Topical" },
+      { k: "suppository", lbl: "🩹 لبوس Supp" },
+      { k: "drops", lbl: "👁️ Drops" },
+      { k: "iv_fluid", lbl: "💧 IV Fluid" }
+    ];
+    html += '<div class="guided-filter-row"><span class="guided-filter-lbl">Form / Route:</span>' +
+      formPills.map((fp) =>
+        '<button type="button" class="filter-pill' + (formFilter === fp.k ? " active" : "") + '" data-drug-form="' + fp.k + '">' + fp.lbl + "</button>"
+      ).join("") +
+      "</div>";
+
+    // Row 4: Clinical Situation / Use-Case
+    const ucPills = [
+      { k: "all", lbl: "All Situations" },
+      { k: "emergency", lbl: "🚨 Emergency" },
+      { k: "pediatric", lbl: "👶 Pediatric / Infants" },
+      { k: "pregnancy", lbl: "🤰 Pregnancy" },
+      { k: "combination", lbl: "🔗 Combinations" },
+      { k: "caution_limit", lbl: "⚠️ Cautions / Limits" },
+      { k: "visual_sheet", lbl: "📋 Visual Sheets" }
+    ];
+    html += '<div class="guided-filter-row"><span class="guided-filter-lbl">Situation:</span>' +
+      ucPills.map((u) =>
+        '<button type="button" class="filter-pill' + (ucFilter === u.k ? " active" : "") + '" data-drug-usecase="' + u.k + '">' + u.lbl + "</button>"
+      ).join("") +
+      "</div>";
+
+    html += "</div>";
+
+    html += '<div id="drugsResultsContainer">' + renderDrugsResultsBody(state) + "</div>";
     return html;
   }
 
@@ -719,9 +1052,16 @@
     // Header tags
     html += '<div class="badge-row" style="margin-bottom:10px;">' +
       '<span class="badge safe">✅ CLINICAL CARD</span>' +
-      '<span class="badge drug">' + esc(d.drug_class) + "</span>" +
+      '<span class="badge drug">' + esc(d.subclass || d.drug_class) + "</span>" +
+      (d.potency ? '<span class="badge warn">' + esc(String(d.potency).toUpperCase()) + "</span>" : "") +
       '<span class="badge" dir="rtl">' + esc(d.arabic_name) + "</span>" +
       "</div>";
+
+    // Triple Drug Imaging Widget (Personal IndexedDB Camera -> Official WebP -> Google Images)
+    if (DrugImages) {
+      const primaryBrandName = (d.egyptian_brands && d.egyptian_brands[0] ? d.egyptian_brands[0].name : "") || d.generic_name;
+      html += DrugImages.renderPhotoWidgetShell("drug:" + d.id, d.image || "", primaryBrandName + " " + d.generic_name);
+    }
 
     // Active Safety Alerts
     if (state.safetyFlags.size > 0 && safety.alerts.length) {
@@ -898,7 +1238,11 @@
     const meta = (MarketDB && MarketDB.getMeta()) || {};
     const alts = MarketDB ? MarketDB.findAlternatives(item.active, item.id, 30) : [];
 
-    let html = '<div class="alert-box info">' +
+    let html = "";
+    if (DrugImages) {
+      html += DrugImages.renderPhotoWidgetShell("market:" + item.id, "", item.name);
+    }
+    html += '<div class="alert-box info">' +
       "<h4>🇪🇬 Egyptian Market Directory (Indicative — No Clinical Doses)</h4>" +
       '<div style="font-size:0.82rem;">Commercial market entry for fast brand/active/alternative identification. Always verify clinical dosing against a verified Clinical Card or EDA leaflet.</div></div>';
 
@@ -936,6 +1280,43 @@
     html += '<div class="sources-box"><h4>📚 Attribution</h4>' +
       "<div>" + esc(meta.attribution || "Egyptian Drug Database (eg-drugs) — CC BY 4.0") +
       (meta.snapshot_date ? " • Snapshot: " + esc(meta.snapshot_date) : "") + "</div></div>";
+
+    return html;
+  }
+
+  function renderAtlasDrawerContent(item) {
+    if (!item) return '<p class="muted">Atlas image not found.</p>';
+    const imgUrl = DrugImages ? DrugImages.getAtlasImageUrl(item.file) : ("./img/atlas/" + item.file);
+    const gUrl = DrugImages ? DrugImages.buildGoogleImagesUrl(item.search_hint || item.title) : "https://www.google.com/imghp";
+
+    let html = '<div class="atlas-full-preview">' +
+      '<img src="' + esc(imgUrl) + '" alt="' + esc(item.title) + '">' +
+      '<div class="lookalike-warn" dir="rtl">⚠️ تنبيه بصري (Look-Alike): راجع دائماً التركيز والمادة الفعالة المكتوبة على العلبة والجرعة المعتمدة قبل الوصف.</div>' +
+      "</div>";
+
+    html += '<div class="card" style="margin-bottom:12px;">' +
+      '<div class="badge-row" style="margin-bottom:8px;">' +
+      (item.step_order !== null && item.step_order !== undefined ? '<span class="badge drug">Step ' + esc(item.step_order) + "</span>" : "") +
+      (item.subgroups || []).map((s) => '<span class="badge disease">' + esc(s) + "</span>").join("") +
+      (item.forms || []).map((fm) => '<span class="badge">' + esc(fm) + "</span>").join("") +
+      (item.use_cases || []).map((u) => {
+        const m = USE_CASE_META[u];
+        return m ? '<span class="badge warn">' + m.icon + " " + esc(m.label) + "</span>" : "";
+      }).join("") +
+      "</div>" +
+      '<h3 dir="auto" style="margin:4px 0 6px;">' + esc(item.title) + "</h3>" +
+      (item.alt_titles && item.alt_titles.length
+        ? '<div class="muted" dir="auto" style="font-size:0.82rem;margin-bottom:6px;"><strong>Also filed under:</strong> ' + esc(item.alt_titles.join(" • ")) + "</div>"
+        : "") +
+      '<div class="muted" style="font-size:0.78rem;">Offline compressed WebP (' + esc(item.kb || 0) + " KB) • Families: " + esc((item.families || []).join(", ")) + "</div>" +
+      "</div>";
+
+    html += '<div class="badge-row">' +
+      '<a class="btn-outline sm" href="' + esc(gUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🖼️ Similar Boxes on Google</a>' +
+      (item.search_hint && !item.unnamed
+        ? '<button type="button" class="btn-primary sm" data-atlas-search-market="' + esc(item.search_hint) + '">🔍 Search in 27k Egyptian Market</button>'
+        : "") +
+      "</div>";
 
     return html;
   }
@@ -1222,8 +1603,10 @@
     renderDiseasesList: renderDiseasesList,
     renderDiseaseDetail: renderDiseaseDetail,
     renderDrugsList: renderDrugsList,
+    renderDrugsResultsBody: renderDrugsResultsBody,
     renderDrugDrawerContent: renderDrugDrawerContent,
     renderMarketDrugDrawerContent: renderMarketDrugDrawerContent,
+    renderAtlasDrawerContent: renderAtlasDrawerContent,
     renderRoadmap: renderRoadmap,
     renderRoadmapListBody: renderRoadmapListBody,
     renderCasesList: renderCasesList,

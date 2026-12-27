@@ -8,6 +8,7 @@
   const Calculators = ClinicOS.Calculators;
   const Safety = ClinicOS.Safety;
   const MarketDB = ClinicOS.MarketDB;
+  const DrugImages = ClinicOS.DrugImages;
   const RxBuilder = ClinicOS.RxBuilder;
 
   let toastTimer = null;
@@ -133,6 +134,43 @@
     }
   }
 
+  function hydrateActiveDrawerPhoto() {
+    if (!DrugImages) return;
+    const widget = $("drawerPhotoWidget");
+    if (!widget) return;
+    const key = widget.getAttribute("data-photo-key");
+    const official = widget.getAttribute("data-official-img") || "";
+    const gq = widget.getAttribute("data-google-query") || "";
+    DrugImages.hydrateDrawerPhoto(key, official, gq);
+
+    const fileInp = $("drawerPhotoInput");
+    if (fileInp && !fileInp.dataset.bound) {
+      fileInp.dataset.bound = "1";
+      fileInp.addEventListener("change", async (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        showToast("📷 Compressing & saving photo offline...");
+        try {
+          const dataUrl = await DrugImages.compressFileToDataUrl(file);
+          await DrugImages.saveCustomImage(key, dataUrl);
+          await DrugImages.hydrateDrawerPhoto(key, official, gq);
+          showToast("✅ تم حفظ صورة العلبة أوفلاين في جهازك!");
+        } catch (err) {
+          showToast("Could not save photo: " + (err && err.message ? err.message : "error"));
+        }
+      });
+    }
+    const delBtn = $("btnDeleteCustomPhoto");
+    if (delBtn && !delBtn.dataset.bound) {
+      delBtn.dataset.bound = "1";
+      delBtn.addEventListener("click", async () => {
+        await DrugImages.deleteCustomImage(key);
+        await DrugImages.hydrateDrawerPhoto(key, official, gq);
+        showToast("🗑️ تم حذف الصورة الشخصية.");
+      });
+    }
+  }
+
   function openDrugDrawer(drugId) {
     const drug = Store.state.bundle.drugs[drugId];
     if (!drug) {
@@ -141,6 +179,7 @@
     }
     Store.state.activeDrawerDrugId = drugId;
     Store.state.activeMarketItem = null;
+    Store.state.activeAtlasItem = null;
     Store.trackRecent("drug", drugId, drug.generic_name);
 
     const eyebrow = $("drawerEyebrow");
@@ -156,6 +195,7 @@
     if (bodyEl) bodyEl.innerHTML = Renderers.renderDrugDrawerContent(drugId, Store.state);
     if (drawer) drawer.classList.remove("hidden");
     if (backdrop) backdrop.classList.remove("hidden");
+    hydrateActiveDrawerPhoto();
   }
 
   function openMarketDrugDrawer(recordId) {
@@ -166,6 +206,7 @@
     }
     Store.state.activeDrawerDrugId = null;
     Store.state.activeMarketItem = item;
+    Store.state.activeAtlasItem = null;
 
     const eyebrow = $("drawerEyebrow");
     const titleEl = $("drawerTitle");
@@ -180,11 +221,38 @@
     if (bodyEl) bodyEl.innerHTML = Renderers.renderMarketDrugDrawerContent(item, Store.state);
     if (drawer) drawer.classList.remove("hidden");
     if (backdrop) backdrop.classList.remove("hidden");
+    hydrateActiveDrawerPhoto();
+  }
+
+  function openAtlasDrawer(atlasId) {
+    const item = DrugImages ? DrugImages.getAtlasItemById(atlasId) : null;
+    if (!item) {
+      showToast("Atlas image not found.");
+      return;
+    }
+    Store.state.activeDrawerDrugId = null;
+    Store.state.activeMarketItem = null;
+    Store.state.activeAtlasItem = item;
+
+    const eyebrow = $("drawerEyebrow");
+    const titleEl = $("drawerTitle");
+    const bodyEl = $("drawerBody");
+    const addBtn = $("btnAddDrawerToRx");
+    const drawer = $("drugDrawer");
+    const backdrop = $("drawerBackdrop");
+
+    if (eyebrow) eyebrow.textContent = "🖼️ PERSONAL VISUAL DRUG ATLAS (OFFLINE)";
+    if (titleEl) titleEl.textContent = item.title;
+    if (addBtn) addBtn.classList.add("hidden");
+    if (bodyEl) bodyEl.innerHTML = Renderers.renderAtlasDrawerContent(item);
+    if (drawer) drawer.classList.remove("hidden");
+    if (backdrop) backdrop.classList.remove("hidden");
   }
 
   function closeDrugDrawer() {
     Store.state.activeDrawerDrugId = null;
     Store.state.activeMarketItem = null;
+    Store.state.activeAtlasItem = null;
     const drawer = $("drugDrawer");
     const backdrop = $("drawerBackdrop");
     if (drawer) drawer.classList.add("hidden");
@@ -429,6 +497,38 @@
     }
   }
 
+  function bindDrugsInteractions() {
+    const inp = $("drugFamilySearchInput");
+    if (inp) {
+      inp.addEventListener("input", () => {
+        Store.state.uiFilters.drugFamilyQuery = inp.value;
+        Store.state.uiFilters.marketBrowseLimit = 24;
+        const container = $("drugsResultsContainer");
+        if (container) {
+          container.innerHTML = Renderers.renderDrugsResultsBody(Store.state);
+        }
+      });
+    }
+    const precacheBtn = $("btnPrecacheAtlas");
+    if (precacheBtn && DrugImages) {
+      precacheBtn.addEventListener("click", async () => {
+        if (!global.navigator.onLine) {
+          showToast("Connect to Wi-Fi once to cache all 327 Atlas photos offline.");
+          return;
+        }
+        precacheBtn.disabled = true;
+        precacheBtn.textContent = "⏳ Caching 0%...";
+        const res = await DrugImages.precacheAllAtlasImages((done, total) => {
+          const pct = Math.round((done / Math.max(total, 1)) * 100);
+          precacheBtn.textContent = "⏳ Caching " + pct + "% (" + done + "/" + total + ")";
+        });
+        precacheBtn.disabled = false;
+        precacheBtn.textContent = "✅ Atlas Cached (" + res.cached + ")";
+        showToast("✅ All " + res.cached + " Visual Atlas photos are now cached 100% offline!");
+      });
+    }
+  }
+
   function bindRoadmapInteractions() {
     const inp = $("roadmapFilterInput");
     if (inp) {
@@ -514,6 +614,7 @@
         main.innerHTML = Renderers.renderDiseaseDetail(route.id, state);
       } else if (route.page === "drugs") {
         main.innerHTML = Renderers.renderDrugsList(state);
+        bindDrugsInteractions();
       } else if (route.page === "roadmap") {
         main.innerHTML = Renderers.renderRoadmap(state);
         bindRoadmapInteractions();
@@ -540,6 +641,7 @@
       const bodyEl = $("drawerBody");
       if (bodyEl) {
         bodyEl.innerHTML = Renderers.renderDrugDrawerContent(state.activeDrawerDrugId, state);
+        hydrateActiveDrawerPhoto();
       }
     }
   }
@@ -554,7 +656,7 @@
   function setupEventDelegation() {
     global.document.addEventListener("click", (e) => {
       const target = e.target.closest(
-        "button, [data-route], [data-open-drug], [data-open-market-drug], [data-open-record], [data-flag], [data-jump-to], [data-apply-protocol], [data-swap-rx], [data-move-rx]"
+        "button, [data-route], [data-open-drug], [data-open-market-drug], [data-open-atlas], [data-open-record], [data-flag], [data-jump-to], [data-apply-protocol], [data-swap-rx], [data-move-rx], [data-select-family]"
       );
       if (!target) return;
 
@@ -569,6 +671,88 @@
       if (marketId) {
         e.stopPropagation();
         openMarketDrugDrawer(marketId);
+        return;
+      }
+
+      const atlasId = target.getAttribute("data-open-atlas");
+      if (atlasId) {
+        e.stopPropagation();
+        openAtlasDrawer(atlasId);
+        return;
+      }
+
+      const atlasSearchQ = target.getAttribute("data-atlas-search-market");
+      if (atlasSearchQ) {
+        closeDrugDrawer();
+        const searchInp = $("globalSearch");
+        const clr = $("btnClearSearch");
+        if (searchInp) searchInp.value = atlasSearchQ;
+        if (clr) clr.classList.remove("hidden");
+        Store.state.searchQuery = atlasSearchQ;
+        Store.state.uiFilters.searchType = "market";
+        renderApp();
+        return;
+      }
+
+      const selFam = target.getAttribute("data-select-family");
+      if (selFam) {
+        Store.state.uiFilters.selectedDrugFamily = selFam === "__hub__" ? null : selFam;
+        Store.state.uiFilters.drugSubgroup = "all";
+        Store.state.uiFilters.drugPotency = "all";
+        Store.state.uiFilters.drugForm = "all";
+        Store.state.uiFilters.drugUseCase = "all";
+        Store.state.uiFilters.drugLayerTab = "all";
+        Store.state.uiFilters.drugFamilyQuery = "";
+        Store.state.uiFilters.marketBrowseLimit = 24;
+        renderApp();
+        global.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const dSub = target.getAttribute("data-drug-subgroup");
+      if (dSub) {
+        Store.state.uiFilters.drugSubgroup = dSub;
+        renderApp();
+        return;
+      }
+      const dPot = target.getAttribute("data-drug-potency");
+      if (dPot) {
+        Store.state.uiFilters.drugPotency = dPot;
+        renderApp();
+        return;
+      }
+      const dUc = target.getAttribute("data-drug-usecase");
+      if (dUc) {
+        Store.state.uiFilters.drugUseCase = dUc;
+        Store.state.uiFilters.marketBrowseLimit = 24;
+        renderApp();
+        return;
+      }
+      const dLayer = target.getAttribute("data-drug-layer");
+      if (dLayer) {
+        Store.state.uiFilters.drugLayerTab = dLayer;
+        renderApp();
+        return;
+      }
+      if (target.hasAttribute("data-reset-drug-filters")) {
+        Store.state.uiFilters.drugSubgroup = "all";
+        Store.state.uiFilters.drugPotency = "all";
+        Store.state.uiFilters.drugForm = "all";
+        Store.state.uiFilters.drugUseCase = "all";
+        Store.state.uiFilters.drugFamilyQuery = "";
+        Store.state.uiFilters.marketBrowseLimit = 24;
+        renderApp();
+        return;
+      }
+      const loadMoreStep = target.getAttribute("data-load-more-market");
+      if (loadMoreStep) {
+        Store.state.uiFilters.marketBrowseLimit = (Store.state.uiFilters.marketBrowseLimit || 24) + (parseInt(loadMoreStep, 10) || 30);
+        const container = $("drugsResultsContainer");
+        if (container) {
+          container.innerHTML = Renderers.renderDrugsResultsBody(Store.state);
+        } else {
+          renderApp();
+        }
         return;
       }
 
@@ -815,6 +999,7 @@
             ? Store.state.bundle.meta.market.market_hash
             : null;
           if (MarketDB) MarketDB.init(mHash, true);
+          if (DrugImages) DrugImages.loadAtlas(true);
           if (global.navigator.serviceWorker && global.navigator.serviceWorker.controller) {
             global.navigator.serviceWorker.controller.postMessage({ type: "REFRESH_ALL" });
           }
@@ -824,7 +1009,7 @@
     }
 
     global.document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && (Store.state.activeDrawerDrugId || Store.state.activeMarketItem)) {
+      if (e.key === "Escape" && (Store.state.activeDrawerDrugId || Store.state.activeMarketItem || Store.state.activeAtlasItem)) {
         closeDrugDrawer();
       } else if (e.key === "/" && global.document.activeElement.tagName !== "INPUT" && global.document.activeElement.tagName !== "TEXTAREA") {
         e.preventDefault();
@@ -856,6 +1041,9 @@
       : null;
     if (MarketDB) {
       MarketDB.init(mHash, false);
+    }
+    if (DrugImages) {
+      DrugImages.loadAtlas(false);
     }
 
     if (global.navigator.onLine) {

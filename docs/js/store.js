@@ -161,6 +161,7 @@
     searchQuery: "",
     activeDrawerDrugId: null,
     activeMarketItem: null,
+    activeAtlasItem: null,
     rxScratchpad: loadedScratchpad,
     rxHeader: Object.assign({}, DEFAULT_RX_HEADER, safeReadJSON(LS_KEYS.RX_HEADER, {})),
     clinicProfile: Object.assign({}, DEFAULT_CLINIC_PROFILE, safeReadJSON(LS_KEYS.CLINIC_PROFILE, {})),
@@ -173,9 +174,23 @@
       snapshotDate: null,
       error: null
     },
+    atlasStatus: {
+      ready: false,
+      loading: false,
+      count: 0,
+      items: [],
+      meta: null
+    },
     uiFilters: {
+      selectedDrugFamily: null,
       drugClass: "all",
+      drugSubgroup: "all",
+      drugPotency: "all",
       drugForm: "all",
+      drugUseCase: "all",
+      drugLayerTab: "all",
+      drugFamilyQuery: "",
+      marketBrowseLimit: 24,
       diseaseSetting: "all",
       caseSubtype: "all",
       searchType: "all",
@@ -374,6 +389,11 @@
     notify("market_status");
   }
 
+  function setAtlasStatus(patch) {
+    state.atlasStatus = Object.assign({}, state.atlasStatus, patch || {});
+    notify("atlas_status");
+  }
+
   function addNote(noteObj) {
     const now = new Date().toISOString();
     const note = {
@@ -510,6 +530,7 @@
     setRxHeader: setRxHeader,
     setClinicProfile: setClinicProfile,
     setMarketStatus: setMarketStatus,
+    setAtlasStatus: setAtlasStatus,
     addNote: addNote,
     deleteNote: deleteNote,
     importNotes: importNotes,

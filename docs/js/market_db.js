@@ -1,4 +1,4 @@
-/* Clinic OS v2.0 Offline IndexedDB Egyptian Drug Market Engine (27,617 Products, CC BY 4.0) */
+/* Clinic OS v2.2 Offline IndexedDB Egyptian Drug Market Engine (27,617 Classified Products, 14 Families) */
 (function (global) {
   "use strict";
 
@@ -11,9 +11,39 @@
   const STORE_NAME = "kv";
   const PAYLOAD_KEY = "eg_market_payload";
 
+  const FAMILY_CATALOG = [
+    { id: "analgesics", icon: "💊", en: "Analgesics & Anti-Inflammatory", ar: "المسكنات ومضادات الالتهاب والحرارة", desc: "Paracetamol, NSAIDs, COX-2, Antispasmodics, Muscle Relaxants, Anti-Gout", clinical: true },
+    { id: "antibiotics", icon: "🦠", en: "Antibiotics & Anti-Infectives", ar: "المضادات الحيوية ومضادات العدوى", desc: "Broad-Spectrum, Strong ER, Antifungals, Antiparasitics, Topical", clinical: true },
+    { id: "cardio", icon: "❤️", en: "Heart, BP & Heme", ar: "القلب والضغط والسيولة والدهون", desc: "Hypertension, Combinations, Angina, Heart Failure, Arrhythmia, Anticoagulants", clinical: true },
+    { id: "gi", icon: "🍽️", en: "GIT & Hepatic", ar: "الجهاز الهضمي والكبد", desc: "PPIs, Antacids, Peptic Ulcer, Antiemetics, Prokinetics, Diarrhea, Constipation, IBD", clinical: true },
+    { id: "respiratory", icon: "🫁", en: "Respiratory, Cold & Allergy", ar: "الصدر والحساسية والبرد", desc: "Asthma Inhalers, Nebulizers, Bronchodilators, Cough, Antihistamines", clinical: true },
+    { id: "cns", icon: "🧠", en: "CNS, Neuro & Psychiatry", ar: "المخ والأعصاب والدوخة والنفسية", desc: "Vertigo, Antiepileptics, Migraine, Sleep, Antidepressants, Psych", clinical: true },
+    { id: "urology", icon: "🫘", en: "Urology, Prostate & OB/GYN", ar: "المسالك والحصوات والبروستاتا والنساء", desc: "UTI, Stones, Urine Alkalinizers, Prostate/ED, OB/GYN", clinical: true },
+    { id: "endocrine", icon: "🩸", en: "Endocrine, Diabetes & Steroids", ar: "السكر والغدد والكورتيزون", desc: "Metformin, SGLT2i, DPP4i, Insulin, Thyroid, Systemic Steroids, Obesity", clinical: true },
+    { id: "ophthalmology_ent", icon: "👁️", en: "Eye & ENT", ar: "العيون والأنف والأذن والحنجرة", desc: "Glaucoma, Eye Drops, Conjunctivitis, Rhinitis, Nasal Sprays, Throat", clinical: true },
+    { id: "dermatology", icon: "🧴", en: "Dermatology & Creams", ar: "الجلدية والكريمات والمراهم", desc: "Acne, Burns, Eczema, Diaper Rash, Topical Steroids & Antifungals", clinical: true },
+    { id: "iv_fluids", icon: "💧", en: "IV Fluids & Electrolytes", ar: "المحاليل الوريدية والأملاح", desc: "Normal Saline, Ringer, Dextrose, Albumin, Electrolytes", clinical: true },
+    { id: "oncology", icon: "🧬", en: "Oncology & Immunology", ar: "الأورام والمناعة واللقاحات", desc: "Chemotherapy, Immunosuppressants, Biologics, Vaccines", clinical: true },
+    { id: "vitamins", icon: "🌿", en: "Vitamins & Supplements", ar: "الفيتامينات والمكملات الغذائية", desc: "Multivitamins, Iron, Calcium, Vitamin D3, B12, Zinc, Tonics", clinical: false },
+    { id: "cosmetics", icon: "✨", en: "Cosmetics & Personal Care", ar: "التجميل والعناية الشخصية", desc: "Sunblock, Hair/Skin Care, Shampoos, Baby Milk Formulas", clinical: false }
+  ];
+
+  const FORM_MATCHERS = {
+    tablet: /tablet|capsule/i,
+    syrup: /syrup|oral\s*solution/i,
+    sachet: /sachet|effervescent|فوار|اكياس|أكياس/i,
+    injection: /^injection$/i,
+    iv_fluid: /iv\s*solution|infusion/i,
+    inhaler: /nebulizer|inhaler|spray/i,
+    topical: /topical/i,
+    suppository: /suppository|enema/i,
+    drops: /drops/i
+  };
+
   let memoryRecords = [];
   let memoryIndex = [];
   let activeToDrugId = {};
+  let familyCounts = {};
   let marketMeta = null;
   let initPromise = null;
 
@@ -71,74 +101,18 @@
     );
   }
 
-  function rowToRecord(row) {
-    if (!Array.isArray(row)) return null;
-    const active = String(row[3] || "").trim();
-    return {
-      id: row[0],
-      name: String(row[1] || "").trim(),
-      arabic: String(row[2] || "").trim(),
-      active: active,
-      form: String(row[4] || "Other").trim(),
-      company: String(row[5] || "").trim(),
-      price: String(row[6] || "").trim(),
-      category: String(row[7] || "").trim(),
-      linkedDrugId: findLinkedClinicalDrugId(active)
-    };
-  }
-
-  function hydrateMemory(payload) {
-    if (!payload || !Array.isArray(payload.records)) return false;
-    marketMeta = payload.meta || {};
-    activeToDrugId = payload.active_to_drug_id || {};
-    memoryRecords = payload.records;
-
-    const idxList = new Array(memoryRecords.length);
-    for (let i = 0; i < memoryRecords.length; i++) {
-      const r = memoryRecords[i];
-      const nName = norm(r[1]);
-      const nAr = norm(r[2]);
-      const nAct = canonicalActive(r[3]);
-      const nComp = norm(r[5]);
-      const nForm = norm(r[4]);
-      idxList[i] = {
-        pos: i,
-        id: String(r[0]),
-        nName: nName,
-        nAr: nAr,
-        nAct: nAct,
-        nForm: nForm,
-        blob: nName + " " + nAr + " " + nAct + " " + nComp + " " + nForm
-      };
-    }
-    memoryIndex = idxList;
-
-    if (Store && typeof Store.setMarketStatus === "function") {
-      Store.setMarketStatus({
-        ready: true,
-        loading: false,
-        count: memoryRecords.length,
-        snapshotDate: marketMeta.snapshot_date || null,
-        error: null
-      });
-    }
-    return true;
-  }
-
   function findLinkedClinicalDrugId(activeStr) {
     if (!activeStr) return null;
     const raw = String(activeStr);
     const canon = canonicalActive(raw);
     if (activeToDrugId[canon]) return activeToDrugId[canon];
 
-    // Do not map multi-ingredient combos to single-ingredient clinical cards unless explicitly mapped
     if (raw.includes("+")) {
       const parts = raw.split("+").map((p) => canonicalActive(p)).filter(Boolean).sort();
       const comboKey = parts.join(" + ");
       return activeToDrugId[comboKey] || null;
     }
 
-    // Check parenthetical synonym e.g. paracetamol(acetaminophen)
     const parenMatch = raw.match(/\(([^)]+)\)/);
     if (parenMatch) {
       const inside = canonicalActive(parenMatch[1]);
@@ -152,6 +126,72 @@
       return activeToDrugId[firstToken];
     }
     return null;
+  }
+
+  function rowToRecord(row) {
+    if (!Array.isArray(row)) return null;
+    const active = String(row[3] || "").trim();
+    return {
+      id: row[0],
+      name: String(row[1] || "").trim(),
+      arabic: String(row[2] || "").trim(),
+      active: active,
+      form: String(row[4] || "Other").trim(),
+      company: String(row[5] || "").trim(),
+      price: String(row[6] || "").trim(),
+      category: String(row[7] || "").trim(),
+      family: String(row[8] || "other").trim() || "other",
+      subclass: String(row[9] || "").trim(),
+      linkedDrugId: findLinkedClinicalDrugId(active)
+    };
+  }
+
+  function hydrateMemory(payload) {
+    if (!payload || !Array.isArray(payload.records)) return false;
+    marketMeta = payload.meta || {};
+    activeToDrugId = payload.active_to_drug_id || {};
+    memoryRecords = payload.records;
+
+    const counts = {};
+    const idxList = new Array(memoryRecords.length);
+    for (let i = 0; i < memoryRecords.length; i++) {
+      const r = memoryRecords[i];
+      const nName = norm(r[1]);
+      const nAr = norm(r[2]);
+      const nAct = canonicalActive(r[3]);
+      const nComp = norm(r[5]);
+      const nForm = norm(r[4]);
+      const fam = String(r[8] || "other").trim() || "other";
+      const nSub = norm(r[9] || r[7] || "");
+      counts[fam] = (counts[fam] || 0) + 1;
+
+      idxList[i] = {
+        pos: i,
+        id: String(r[0]),
+        nName: nName,
+        nAr: nAr,
+        nAct: nAct,
+        nForm: nForm,
+        rawForm: String(r[4] || ""),
+        rawName: String(r[1] || "") + " " + String(r[2] || ""),
+        family: fam,
+        nSub: nSub,
+        blob: nName + " " + nAr + " " + nAct + " " + nComp + " " + nForm + " " + nSub
+      };
+    }
+    memoryIndex = idxList;
+    familyCounts = counts;
+
+    if (Store && typeof Store.setMarketStatus === "function") {
+      Store.setMarketStatus({
+        ready: true,
+        loading: false,
+        count: memoryRecords.length,
+        snapshotDate: marketMeta.snapshot_date || null,
+        error: null
+      });
+    }
+    return true;
   }
 
   async function fetchAndStoreMarket(expectedHash) {
@@ -168,7 +208,7 @@
     try {
       await idbPut(PAYLOAD_KEY, payload);
     } catch (_) {
-      /* Memory search still works even if IndexedDB is restricted in private browsing */
+      /* Memory search still works even if IndexedDB is restricted */
     }
     return true;
   }
@@ -192,11 +232,11 @@
 
       if (cached && Array.isArray(cached.records) && cached.records.length > 0) {
         hydrateMemory(cached);
-        const hashMatches = !expectedHash || cached._stored_hash === expectedHash;
+        const hasFamilies = cached.records[0] && cached.records[0].length >= 10;
+        const hashMatches = (!expectedHash || cached._stored_hash === expectedHash) && hasFamilies;
         if (hashMatches || !global.navigator.onLine) {
           return true;
         }
-        // Refresh in background when online and hash changed
         fetchAndStoreMarket(expectedHash).catch(() => null);
         return true;
       }
@@ -219,10 +259,21 @@
     return initPromise;
   }
 
+  function matchesFormBucket(idxEntry, formKey) {
+    if (!formKey || formKey === "all") return true;
+    const re = FORM_MATCHERS[formKey];
+    if (!re) return idxEntry.nForm.includes(norm(formKey));
+    if (formKey === "sachet") {
+      return re.test(idxEntry.rawName);
+    }
+    return re.test(idxEntry.rawForm);
+  }
+
   function search(query, options) {
     const opts = options || {};
     const limit = opts.limit || 25;
-    const formFilter = opts.form && opts.form !== "all" ? norm(opts.form) : "";
+    const formFilter = opts.form && opts.form !== "all" ? opts.form : "";
+    const familyFilter = opts.family && opts.family !== "all" ? opts.family : "";
     const normQ = norm(query);
     if (!normQ || !memoryIndex.length) return [];
 
@@ -232,7 +283,8 @@
     const matches = [];
     for (let i = 0; i < memoryIndex.length; i++) {
       const idx = memoryIndex[i];
-      if (formFilter && !idx.nForm.includes(formFilter)) continue;
+      if (familyFilter && idx.family !== familyFilter) continue;
+      if (formFilter && !matchesFormBucket(idx, formFilter)) continue;
 
       let ok = true;
       for (let t = 0; t < tokens.length; t++) {
@@ -263,6 +315,43 @@
       out.push(rowToRecord(memoryRecords[matches[i].pos]));
     }
     return out;
+  }
+
+  function browseByFamily(familyId, options) {
+    const opts = options || {};
+    const limit = opts.limit || 24;
+    const formFilter = opts.form || "all";
+    const comboOnly = opts.useCase === "combination";
+    const normQ = norm(opts.query || "");
+    const tokens = normQ ? normQ.split(" ").filter(Boolean) : [];
+
+    if (!memoryIndex.length) return { total: 0, items: [] };
+
+    let total = 0;
+    const items = [];
+    for (let i = 0; i < memoryIndex.length; i++) {
+      const idx = memoryIndex[i];
+      if (familyId && familyId !== "all" && idx.family !== familyId) continue;
+      if (formFilter !== "all" && !matchesFormBucket(idx, formFilter)) continue;
+      if (comboOnly && !String(memoryRecords[idx.pos][3] || "").includes("+")) continue;
+
+      if (tokens.length) {
+        let ok = true;
+        for (let t = 0; t < tokens.length; t++) {
+          if (!idx.blob.includes(tokens[t])) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+      }
+
+      total += 1;
+      if (items.length < limit) {
+        items.push(rowToRecord(memoryRecords[idx.pos]));
+      }
+    }
+    return { total: total, items: items };
   }
 
   function getById(recordId) {
@@ -301,6 +390,14 @@
     return found.slice(0, maxItems);
   }
 
+  function getFamilyCounts() {
+    return familyCounts;
+  }
+
+  function getFamilyMeta(familyId) {
+    return FAMILY_CATALOG.find((f) => f.id === familyId) || null;
+  }
+
   function getMeta() {
     return marketMeta;
   }
@@ -310,11 +407,15 @@
   }
 
   ClinicOS.MarketDB = {
+    FAMILY_CATALOG: FAMILY_CATALOG,
     init: init,
     search: search,
+    browseByFamily: browseByFamily,
     getById: getById,
     findAlternatives: findAlternatives,
     findLinkedClinicalDrugId: findLinkedClinicalDrugId,
+    getFamilyCounts: getFamilyCounts,
+    getFamilyMeta: getFamilyMeta,
     getMeta: getMeta,
     isReady: isReady
   };
