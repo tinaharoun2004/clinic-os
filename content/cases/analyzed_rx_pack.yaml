@@ -1,0 +1,271 @@
+# Clinic OS v2.2 Pack — Analyzed Egyptian Outpatient Prescriptions (oldob.txt Seed)
+pack_name: Analyzed Egyptian Outpatient Prescriptions (oldob.txt Seed)
+records:
+  - id: rx_gdmt_cardio_dm
+    type: case
+    subtype: analyzed_rx
+    title_en: "Analyzed Rx #1: Cardiorenal-Metabolic GDMT (Heart Failure / HTN + T2DM + Dyslipidemia)"
+    title_ar: "تحليل روشتة #1: القلب والضغط والسكر والدهون (Cardicor + Exforge + Torseretic + Eplerez + Trajenta + Atoreza + Methycobal)"
+    search_aliases:
+      - "روشتة القلب والسكر"
+      - gdmt
+      - cardicor
+      - exforge
+      - torseretic
+      - eplerez
+      - trajenta
+      - atoreza
+      - methycobal
+      - "كارديكور"
+      - "اكسفورج"
+      - "تورسيريتك"
+      - "ايبليريز"
+      - "تراجينتا"
+      - "اتوريزا"
+      - "ميثيكوبال"
+    patient:
+      age: Adult / Older Adult (Chronic Outpatient)
+      setting: "Outpatient Cardiology & Internal Medicine Clinic"
+      safety_flags: [hypertension, diabetes, elderly]
+    presentation:
+      - "Comprehensive chronic outpatient prescription combining Heart Failure / Hypertension GDMT, Type 2 Diabetes control, high-intensity lipid lowering, and diabetic neuropathy support"
+      - "Exemplifies multi-pillar cardiorenal-metabolic protection — with critical electrolyte (K+) and renal (Creatinine) monitoring requirements"
+    labs:
+      - name: "Serum Potassium (K+) & Creatinine / eGFR"
+        value: "Mandatory at 1–2 wk & 4 wk"
+        note: "إلزامي بسبب الجمع بين Exforge (ARB) و Eplerez (MRA) مع Torseretic!"
+      - name: "HbA1c & Fasting Glucose"
+        value: Every 3 months
+        note: "لتقييم كفاية Trajenta وهل يحتاج إضافة SGLT2i (مثل Jardiance/Empagliflozin)"
+      - name: "Lipid Profile (LDL-C) & Baseline ALT"
+        value: "After 6–8 weeks"
+        note: "هدف LDL-C < 55 mg/dL لمرضى الخطورة القلبية العالية جداً على Atoreza"
+    assessment: "Well-structured Cardiorenal-Metabolic GDMT outpatient prescription (Beta-blocker + ARB/CCB + Loop Diuretic + MRA + Renal-Safe DPP4i + Statin/Ezetimibe + Active B12) — requires strict K+/Cr monitoring and sick-day rules."
+    linked_diseases: [hypertensive_urgency]
+    prescription:
+      - drug_id: bisoprolol
+        brand: Cardicor / Concor 5mg
+        dose_note: "قرص واحد صباحاً يومياً — ركن أساسي للقلب والضغط (يُقلل معدل النبض ويحمي عضلة القلب؛ يُنبّه المريض لإخفاء خفقان هبوط السكر وعدم إيقافه فجأة)."
+        rationale: "GDMT Pillar #1 (Cardioselective B1-Blocker) for rate control, BP, and mortality reduction in HFrEF/CAD."
+        dosage_instruction:
+          sequence: 1
+          dose_value: 5
+          dose_unit: mg
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص صباحاً يومياً بانتظام (لا يُوقف فجأة أبداً)"
+      - drug_id: amlodipine_valsartan
+        brand: Exforge 5/160mg or 10/160mg
+        dose_note: "قرص واحد يومياً — ثنائي CCB + ARB للتحكم القوي بالضغط وحماية الكلى في مرضى السكر مع تقليل تورم الكاحلين."
+        rationale: "Synergistic RAAS blockade (Valsartan) + arterial vasodilation (Amlodipine); monitor K+ & Cr with Eplerez."
+        dosage_instruction:
+          sequence: 2
+          dose_value: 1
+          dose_unit: tab
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص واحد يومياً في نفس الموعد مع متابعة الضغط والكلى والبوتاسيوم"
+      - drug_id: torsemide
+        brand: Torseretic 10mg or 20mg
+        dose_note: "قرص صباحاً يومياً — مدر بول عروي طويل المفعول وثابت الامتصاص لتخفيف الاحتقان وتوازن البوتاسيوم مع الـ MRA."
+        rationale: Predictable decongestion in Heart Failure / fluid overload; hold during dehydration/vomiting.
+        dosage_instruction:
+          sequence: 3
+          dose_value: 10
+          dose_unit: mg
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص صباحاً يومياً لتصريف السوائل الزائدة (لا يُؤخذ مساءً)"
+      - drug_id: eplerenone
+        brand: Eplerez / Carfalone 25mg
+        dose_note: "قرص يومياً — مضاد ألدوستيرون انتقائي (MRA) يقلل تليف عضلة القلب والوفيات بدون التثدّي المصاحب لـ Spironolactone."
+        rationale: "GDMT mortality-reducing MRA — MANDATORY K+ and Creatinine monitoring with Exforge!"
+        dosage_instruction:
+          sequence: 4
+          dose_value: 25
+          dose_unit: mg
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص (25 مجم) يومياً مع تحليل البوتاسيوم والكرياتينين بعد أسبوع ثم بعد شهر"
+      - drug_id: linagliptin
+        brand: Trajenta 5mg
+        dose_note: "قرص واحد يومياً — خافض سكر آمن تماماً لمرضى الكلى بدون تعديل جرعة ولا يسبب هبوط سكر وحده."
+        rationale: Renal-safe DPP-4 inhibitor (biliary excretion) with neutral HF safety.
+        dosage_instruction:
+          sequence: 5
+          dose_value: 5
+          dose_unit: mg
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص (5 مجم) مرة واحدة يومياً مع الأكل أو بدونه"
+      - drug_id: atorvastatin_ezetimibe
+        brand: Atoreza 20/10mg or 40/10mg
+        dose_note: "قرص مساءً يومياً — خفض مزدوج قوي للكوليسترول الضار (LDL-C) لحماية شرايين القلب في مريض السكر والضغط."
+        rationale: High-intensity Statin + Ezetimibe combination; renal-safe without dose adjustment.
+        dosage_instruction:
+          sequence: 6
+          dose_value: 1
+          dose_unit: tab
+          frequency: 1
+          period: 1
+          period_unit: d
+          chronic: true
+          route: PO
+          patient_instruction: "قرص واحد مساءً يومياً بانتظام لحماية الشرايين"
+      - drug_id: mecobalamin
+        brand: Methycobal / Novocobal 1000mcg
+        dose_note: "قرص تحت اللسان يومياً — دعم الأعصاب الطرفية لمريض السكر بأمان تام على الضغط والكلى."
+        rationale: Active Vitamin B12 supporting diabetic peripheral nerves.
+        dosage_instruction:
+          sequence: 7
+          dose_value: 1000
+          dose_unit: mcg
+          frequency: 1
+          period: 1
+          period_unit: d
+          duration_value: 30
+          duration_unit: d
+          route: Sublingual
+          patient_instruction: "قرص تحت اللسان يومياً لدعم الأعصاب الطرفية"
+    sources:
+      - reference: "ESC 2023 Heart Failure GDMT & ADA 2025/2026 Diabetes Standards"
+        edition_or_year: "2023–2026"
+        verified_date: "2026-12-28"
+    tags: [analyzed_rx, cardio, gdmt, diabetes, hypertension, outpatient]
+    body_md: "## تحليل الطبيب النقدي للروشتة (Clinical Pearls)\n- **تفاعل البوتاسيوم الذهبي (الأهم للمتابعة):** الجمع بين [[drug:amlodipine_valsartan]] (مكون `Valsartan` — ARB) و[[drug:eplerenone]] (`MRA`) ممتاز لعضلة القلب والكلى، لكنه يرفع خطر **فرط البوتاسيوم (`Hyperkalemia`)** خاصةً في مرضى السكر؛ وجود [[drug:torsemide]] يوازن البوتاسيوم جزئياً، لكن **تحليل `K+` و`Creatinine` بعد أسبوع–أسبوعين إلزامي**.\n- **ممنوعات مطلقة مع هذه الروشتة:** حذّر المريض بشدة من شراء أي مسكن **`NSAIDs`** من الصيدلية (مثل [[drug:diclofenac]] أو [[drug:ketorolac]]) لأنها مع ثنائي `ARB + Loop Diuretic` تصنع **«الضربة الثلاثية القاتلة للكلى» (`Triple Whammy AKI`)**!\n- **اقتراح تطويري للـ GDMT:** في مراجعة المتابعة، قيّم إضافة **SGLT2i** (`Empagliflozin 10mg / Jardiance`) لإكمال الأعمدة الأربعة لحماية القلب والكلى وضبط السكر معاً.\n- **زر التجربة الفوري:** اضغط **`🛡️ Load Patient Safety Profile`** بالأعلى لتفعيل فلاتر `HTN + DM + Elderly` ومراجعة أمان كل صنف لحظياً."
+  - id: rx_gi_neuro_outpatient
+    type: case
+    subtype: analyzed_rx
+    title_en: "Analyzed Rx #2: Outpatient GI (P-CAB + Motility + Protozoal) & Migraine/Neuro Support"
+    title_ar: "تحليل روشتة #2: الجهاز الهضمي والأعصاب والصداع (Vonaspire + Tritone + Ornidazole + Amigraine + Cyanoheptan)"
+    search_aliases:
+      - "روشتة الجهاز الهضمي"
+      - "فوناسباير"
+      - "ترايتون"
+      - "اورنيدازول"
+      - "اميجران"
+      - "سيانوهيبتان"
+      - vonaspire
+      - tritone
+      - ornidazole
+      - amigraine
+      - cyanoheptan
+    patient:
+      age: Adult Outpatient
+      setting: Outpatient Internal Medicine / GI Clinic
+      safety_flags: [peptic_ulcer]
+    presentation:
+      - "Outpatient GI prescription combining potent meal-independent acid suppression (P-CAB), dual-action IBS motility regulation, and antiprotozoal/anaerobic coverage"
+      - "Paired with abortive migraine combination (Amigraine) and IM neurotropic B-complex (Cyanoheptan) — highlights crucial clinical safety checks before dispensing"
+    labs:
+      - name: "Stool Analysis (Ova, Cysts & Parasites)"
+        value: Before Ornidazole
+        note: "تأكيد وجود أميبا أو جيارديا قبل وصف Ornidazole لترشيد المضادات"
+      - name: H. pylori Stool Antigen (if chronic dyspepsia)
+        value: Before starting Vonaspire
+        note: "مثبطات الحموضة القوية (P-CAB/PPI) قد تعطي نتيجة سلبية كاذبة إذا أُجري التحليل أثناء تناولها"
+      - name: "Blood Pressure & Pregnancy Screen"
+        value: Mandatory before Amigraine
+        note: "أميجران (إرجوتامين) ممنوع نهائياً في الحمل أو ارتفاع الضغط أو أمراض الشرايين!"
+    assessment: "Effective GI regimen (Vonaspire + Tritone ± targeted Ornidazole) requiring strict safety screening on Amigraine (Pregnancy/HTN/CYP3A4/weekly cap) and strict IM-only administration for Cyanoheptan."
+    prescription:
+      - drug_id: vonoprazan
+        brand: Vonaspire 20mg
+        dose_note: "قرص واحد يومياً لمدة 4 أسابيع — مثبط حموضة قوي من الجيل الجديد (P-CAB) يعمل من اليوم الأول بدون التقيد بموعد الأكل."
+        rationale: Superior rapid 24h acid suppression for GERD/dyspepsia/peptic ulcer.
+        dosage_instruction:
+          sequence: 1
+          dose_value: 20
+          dose_unit: mg
+          frequency: 1
+          period: 1
+          period_unit: d
+          duration_value: 28
+          duration_unit: d
+          route: PO
+          patient_instruction: "قرص واحد (20 مجم) يومياً (مع الأكل أو بدونه) لمدة 4 أسابيع"
+      - drug_id: trimebutine
+        brand: Tritone 200mg
+        dose_note: "قرص قبل الأكل 3 مرات يومياً لمدة أسبوعين — منظم لحركة القولون ومضاد تقلصات آمن تماماً للجلوكوما والبروستاتا."
+        rationale: Normalizes both hypermotility and hypomotility in IBS / functional abdominal pain.
+        dosage_instruction:
+          sequence: 2
+          dose_value: 200
+          dose_unit: mg
+          frequency: 3
+          period: 1
+          period_unit: d
+          duration_value: 14
+          duration_unit: d
+          route: PO
+          patient_instruction: "قرص (200 مجم) قبل الأكل بربع ساعة 3 مرات يومياً لمدة أسبوعين"
+      - drug_id: ornidazole
+        brand: Ornivoda / Tibezole 500mg
+        dose_note: "قرص بعد الأكل كل 12 ساعة لمدة 5 أيام فقط عند ثبوت عدوى أميبا/جيارديا أو بكتيريا لاهوائية (أخف على المعدة من Flagyl)."
+        rationale: Targeted 5-nitroimidazole with convenient BID dosing and superior GI tolerance.
+        dosage_instruction:
+          sequence: 3
+          dose_value: 500
+          dose_unit: mg
+          frequency: 2
+          period: 1
+          period_unit: d
+          duration_value: 5
+          duration_unit: d
+          route: PO
+          patient_instruction: "قرص واحد (500 مجم) بعد الأكل كل 12 ساعة لمدة 5 أيام فقط"
+      - drug_id: amigraine
+        brand: Amigraine ADCO
+        dose_note: "عند بداية نوبة الصداع النصفي فقط (حد أقصى 4 أقراص/اليوم و6/الأسبوع) — تنبيه أمان صارم: ممنوع تماماً في الحمل أو الضغط أو كبار السن أو مع الماكرولايد!"
+        rationale: Acute migraine abortive ONLY in screened low-risk non-pregnant normotensive adults; prefer Paracetamol/Triptan when any vascular/pregnancy risk exists.
+        dosage_instruction:
+          sequence: 4
+          dose_value: 1
+          dose_unit: tab
+          as_needed: true
+          as_needed_for: "بداية نوبة الصداع النصفي الحادة فقط (حد أقصى 6 أقراص أسبوعياً)"
+          route: PO
+          patient_instruction: "قرص واحد عند بداية الصداع النصفي فقط — ممنوع الاستخدام اليومي وممنوع تماماً في الحمل والضغط"
+      - drug_id: vitamin_b_complex_im
+        brand: Cyanoheptan 2ml IM Ampoules
+        dose_note: "أمبول حقن عضل عميق يوماً بعد يوم (6 أمبولات) — عضل فقط وممنوع الوريد (ولا يُخلط اسمه مع فاتح الشهية Cyproheptadine)."
+        rationale: Neurotropic B-vitamin complex (B1/B6/B12/Folic/Orotic acid) for peripheral nerve support.
+        dosage_instruction:
+          sequence: 5
+          dose_value: 2
+          dose_unit: ml
+          frequency: 1
+          period: 2
+          period_unit: d
+          duration_value: 12
+          duration_unit: d
+          route: IM
+          patient_instruction: "أمبول حقن عضل عميق يوماً بعد يوم (إجمالي 6 أمبولات — عضل فقط)"
+    sources:
+      - reference: "ACG GERD Guideline 2024, WGO IBS Guideline & American Headache Society"
+        edition_or_year: "2024–2026"
+        verified_date: "2026-12-28"
+    tags:
+      - analyzed_rx
+      - gi
+      - ibs
+      - gerd
+      - migraine
+      - safety_audit
+      - outpatient
+    body_md: "## 4 نقاط ذهبية في تدقيق هذه الروشتة\n1. **توقيت تحليل جرثومة المعدة (`H. pylori`):** لو المريض سيُجري تحليل `H. pylori Stool Ag`، اطلبه **قبل** بدء [[drug:vonoprazan]] (أو بعد إيقافه بأسبوعين) لتفادي النتيجة السلبية الكاذبة.\n2. **ترشيد [[drug:ornidazole]]:** لا يُضاف عشوائياً لكل حالة قولون عصبي إلا بوجود دليل إكلينيكي/تحليل براز لأميبا أو جيارديا، ويمتاز عن `Flagyl` بأنه كل 12 ساعة وأخف على المعدة.\n3. **حارس أمان [[drug:amigraine]]:** جرّب الآن تشغيل فلتر **`🤰 Pregnancy`** أو **`❤️ HTN`** أو **`👴 Elderly`** في الشريط العلوي — ستجد التطبيق يُنير بالأحمر فوراً على `Amigraine` ويقترح البديل الآمن [[drug:paracetamol]]!\n4. **عدم الخلط الاسمي (`Sound-Alike`):** [[drug:vitamin_b_complex_im]] (`Cyanoheptan`) هو حقن **فيتامين ب المركب عضل فقط**، وليس `Cyproheptadine` (فاتح الشهية الفموي)."
