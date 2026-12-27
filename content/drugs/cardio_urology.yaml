@@ -1,0 +1,281 @@
+# Clinic OS v2.1 Specialty Drug Pack — Cardiovascular, Vasopressors & Urology
+pack_name: "Cardiovascular, Vasopressors & Urology"
+records:
+  - id: amlodipine
+    type: drug
+    generic_name: Amlodipine Besylate
+    arabic_name: "أملوديبين بيسيلات"
+    drug_class: "Cardio — Calcium Channel Blocker (Dihydropyridine CCB)"
+    category: cardio
+    subclass: Calcium Channel Blocker (CCB)
+    potency: maintenance
+    mechanism_of_action: "Long-acting dihydropyridine L-type calcium channel blocker that relaxes peripheral arterial vascular smooth muscle, lowering systemic vascular resistance and blood pressure with minimal negative inotropy."
+    indications:
+      - Essential hypertension (first-line monotherapy or combination)
+      - Hypertensive urgency (oral gradual BP reduction without end-organ damage)
+      - Chronic stable angina and vasospastic angina
+    storage_guidelines:
+      - note: "Store tablets at room temperature (15–30°C) in original blister pack protected from light and moisture."
+    search_aliases:
+      - "نورفاسك"
+      - "الكابرس"
+      - "ألكابرس"
+      - "أملور"
+      - "ضغط"
+      - hypertension
+      - ccb
+      - norvasc
+    egyptian_brands:
+      - name: Norvasc
+        arabic: "نورفاسك"
+        is_primary: true
+      - name: Alkapress
+        arabic: "ألكابرس"
+      - name: Amlor
+        arabic: "أملور"
+      - name: Myodura
+        arabic: "مايودورا"
+    formulations:
+      - form: tablet
+        label: Tablet 5mg
+        strength_mg: 5
+        allowed_routes: [PO]
+      - form: tablet
+        label: Tablet 10mg
+        strength_mg: 10
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "Initial 5 mg PO once daily (Elderly or hepatic impairment: start 2.5 mg OD); titrate over 1–2 weeks to max 10 mg PO OD."
+        max_daily_mg: 10
+      pediatric:
+        allowed: true
+        min_age_years: 6
+        notes: "للأطفال ≥ 6 سنوات: 2.5–5 مجم بالفم مرة يومياً لارتفاع ضغط الدم تحت إشراف طبيب أطفال."
+    default_prescription:
+      dose_value: 5
+      dose_unit: mg
+      frequency: 1
+      period: 1
+      period_unit: d
+      chronic: true
+      route: PO
+      patient_instruction: "قرص واحد (5 مجم) مرة واحدة يومياً في نفس الموعد يومياً (بانتظام دون توقف مفاجئ)"
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: "تُفضّل بدائل الحمل المعتمدة مثل Methyldopa أو Labetalol أو Nifedipine XL كخط أول."
+      elderly:
+        status: caution
+        reason: "ابدأ بجرعة صغيرة (2.5 مجم يومياً) لتجنّب الدوخة وهبوط الضغط الانتصابي."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: "مسموح من سن 6 سنوات فأكثر فقط (2.5–5 مجم يومياً)."
+      diabetes:
+        status: safe
+      hypertension:
+        status: safe
+    common_side_effects:
+      - effect: "Peripheral ankle edema (تورم القدمين والكاحلين — أشهر عرض جانبي)"
+        management: "لا يُعالج بمدرات البول! الحل الصحيح هو تقليل الجرعة (من 10 إلى 5 مجم) أو إضافة ACEi/ARB لتقليل التوسّع الشرياني المفرط."
+      - effect: "Flushing, headache, palpitations (احمرار الوجه وصداع)"
+        management: "غالباً يتحسن خلال أسبوعين أو بتقليل الجرعة."
+    sources:
+      - reference: "ESC/ESH Hypertension Guidelines & MSF Essential Drugs"
+        edition_or_year: 2024 / 2026
+        section_or_page: Amlodipine monograph
+        verified_date: 2026-12-27
+      - reference: Egyptian Drug Authority (EDA) Registered Leaflet
+        edition_or_year: "2026"
+        verified_date: 2026-12-27
+    tags: [cardio, hypertension, ccb, angina, er, outpatient]
+    body_md: "## نقاط إكلينيكية حاسمة في الطوارئ والعيادة\n- **Hypertensive Urgency vs Emergency:** في الطوارئ يُستخدم أملوديبين فقط في حالات **Hypertensive Urgency** (ضغط مرتفع بدون تلف أعضاء حاد)؛ **لا يصلح للـ Hypertensive Emergency** لبطء بداية مفعوله (يحتاج ساعات)، حيث تتطلب الطوارئ أدوية وريدية سريعة التحكم.\n- **ممنوع تماماً** في حالات الصدمة (Cardiogenic / Septic Shock) أو تضيق الصمام الأورطي الشديد (Severe Aortic Stenosis).\n- **قاعدة تورم القدمين:** تورم الكاحلين مع `Norvasc` سببه توسّع الشرايين وليس احتباس سوائل عام، لذا **لا تصف مدر بول له**؛ قلّل الجرعة أو أضف ACEi/ARB."
+  - id: norepinephrine
+    type: drug
+    generic_name: Norepinephrine (Noradrenaline)
+    arabic_name: "نورإبينفرين (نورأدرينالين — رافع للضغط)"
+    drug_class: "Cardio / ICU — First-Line Vasopressor (Alpha-1 > Beta-1)"
+    category: cardio
+    subclass: First-Line Vasopressor (ICU/ER)
+    potency: emergency
+    mechanism_of_action: Potent peripheral alpha-1 adrenergic agonist (vasoconstriction increasing SVR and MAP) with modest beta-1 adrenergic activity supporting cardiac output without excessive tachycardia.
+    indications:
+      - "First-line vasopressor in Septic Shock (target MAP >= 65 mmHg)"
+      - Cardiogenic and vasodilatory shock in ICU/ER resuscitation
+    storage_guidelines:
+      - note: "Store ampoules below 25°C protected from light. Discard diluted infusion if solution turns pinkish or brown (oxidation); replace infusion bag every 24 hours."
+    search_aliases:
+      - "ليفوفيد"
+      - "نورأدرينالين"
+      - "نورادرينالين"
+      - "رافع ضغط"
+      - "صدمة تسممية"
+      - levophed
+      - noradrenaline
+      - vasopressor
+    egyptian_brands:
+      - name: Levophed
+        arabic: "ليفوفيد"
+        is_primary: true
+      - name: Noradrenaline
+        arabic: "نورأدرينالين أمبول"
+    formulations:
+      - form: ampoule
+        label: Ampoule 4mg / 4ml (1mg/ml)
+        strength_mg: 4
+        volume_ml: 4
+        mg_per_ml: 1
+        allowed_routes: [IV_infusion]
+        forbidden_routes:
+          - route: IV_bolus
+            severity: fatal
+            reason: "ممنوع الحقن الوريدي المباشر (IV Bolus) أو العضل — يُعطى فقط بالتنقيط المستمر المضبوط (Syringe Pump) مع مراقبة الضغط والـ ECG."
+    iv_compatibility:
+      ns_09: true
+      ringer: false
+      notes: "يُخفف ويفضّل في D5W (جلوكوز 5%) أو NS 0.9% عبر سرنجة آلية (Syringe Pump) في خط مركزي (Central Line) — أو كانيولا طرفية كبيرة مؤقتاً أثناء النقل للرعاية مع فحص مكان الحقن باستمرار لتفادي النخر (Extravasation)."
+    dosing:
+      adult:
+        standard: "Start 0.05–0.1 mcg/kg/min IV infusion via pump; titrate every 2–5 min to target MAP ≥ 65 mmHg (typical range 0.05–1.0 mcg/kg/min)."
+      pediatric:
+        allowed: true
+        notes: "0.05–0.1 mcg/kg/min بالتنقيط المستمر في الرعاية المركزة للأطفال (PICU) وتُعاير حتى استقرار الضغط."
+    safety_flags:
+      asthma:
+        status: safe
+      renal_impairment:
+        status: safe
+      peptic_ulcer:
+        status: safe
+      pregnancy:
+        status: caution
+        reason: "يُستخدم لإنقاذ حياة الأم في الصدمة الشديدة رغم احتمالية تقليل التروية المشيمية."
+      elderly:
+        status: caution
+        reason: "راقب تروية الأطراف والـ ECG وتجنّب ارتفاع الضغط المفرط؛ استهدف MAP ≥ 65 mmHg."
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: caution
+        reason: "يُستخدم في بيئة رعاية مركزة (PICU) بمضخة معايرة دقيقة فقط."
+      diabetes:
+        status: safe
+      hypertension:
+        status: caution
+        reason: "تُضبط الجرعة بدقة بالـ Syringe Pump لهدف MAP 65–70 mmHg (أو أعلى قليلاً في مرضى الضغط المزمن حسب استجابة الكلى) مع تجنّب الارتفاع المفاجئ."
+    common_side_effects:
+      - effect: "Extravasation & local tissue necrosis (تسرّب ونخر الأنسجة)"
+        management: "استخدم Central Line بأسرع وقت؛ إذا حدث تسرّب أوقف الحقن فوراً واسحب من الكانيولا واحقن Phentolamine موضعياً إن توفر."
+      - effect: "Arrhythmias & peripheral ischemia (اضطراب نظم القلب وبرودة الأطراف)"
+        management: "مراقبة ECG مستمرة وتعويض السوائل الناقصة بالتوازي."
+    sources:
+      - reference: Surviving Sepsis Campaign International Guidelines
+        edition_or_year: "2021"
+        section_or_page: "Vasopressors — First-line Norepinephrine"
+        verified_date: 2026-12-27
+      - reference: EDA Levophed / Noradrenaline Leaflet
+        edition_or_year: "2026"
+        verified_date: 2026-12-27
+    tags: [cardio, vasopressor, sepsis, shock, er, icu]
+    body_md: "## الخط الأول في الصدمة التسممية (`Septic Shock`)\n- **متى نبدأه؟** إذا استمر هبوط الضغط (`MAP < 65 mmHg`) رغم إعطاء السوائل الوريدية المناسبة (أو مبكراً في مريض مسن لا يتحمل سوائل كثيرة خشية ارتشاح الرئة).\n- **تحضير عملي شائع في مصر (Syringe Pump):**\n  - `4 mg` (أمبول واحد) في `50 ml D5W` ← التركيز **`80 mcg/ml`**.\n  - لا يُعطى أبداً كـ IV Bolus، ولا يُوقف فجأة (يُسحب بالتدريج عند استقرار الضغط)."
+  - id: potassium_citrate
+    type: drug
+    generic_name: Potassium Citrate
+    arabic_name: "سترات البوتاسيوم (قلونة البول)"
+    drug_class: "Urology — Urinary Alkalinizer"
+    category: urology
+    subclass: Urinary Alkalinizer
+    potency: maintenance
+    mechanism_of_action: "Citrate is metabolized to bicarbonate in the liver, increasing urinary pH (alkalinization) and urinary citrate excretion, which dissolves radiolucent uric acid stones and inhibits calcium oxalate crystallization."
+    indications:
+      - "Medical dissolution (chemolysis) and prevention of uric acid nephrolithiasis (target Urine pH 6.0–6.5)"
+      - Hypocitraturic calcium oxalate nephrolithiasis
+    storage_guidelines:
+      - note: "Store sachets and extended-release tablets tightly sealed in a cool dry place (<30°C) away from humidity."
+    search_aliases:
+      - "يوروسولفين"
+      - "فوار املاح"
+      - "قلونة البول"
+      - "حصوة يوريك اسيد"
+      - "سترات البوتاسيوم"
+      - uric acid stone
+      - urosolvine
+      - urolith
+    egyptian_brands:
+      - name: Urosolvine
+        arabic: "يوروسولفين فوار (تحتوي سترات/بيكربونات)"
+        is_primary: true
+      - name: K-Citrate / Urocit-K
+        arabic: "سترات البوتاسيوم (أقراص ممتدة المفعول)"
+      - name: Citron
+        arabic: "سيترون فوار"
+    formulations:
+      - form: sachet
+        label: Effervescent Sachet (dissolved in glass of water)
+        allowed_routes: [PO]
+      - form: tablet
+        label: Extended-Release Tablet 10 mEq (1080 mg)
+        strength_mg: 1080
+        allowed_routes: [PO]
+    dosing:
+      adult:
+        standard: "10–20 mEq PO 2–3 times daily with meals (or 1–2 effervescent sachets in water TID) targeting Urine pH 6.0–6.5."
+      pediatric:
+        allowed: true
+        notes: "يُستخدم في الأطفال المصابين بحصوات اليوريك أسيد تحت إشراف طب الكلى/المسالك (حوالي 1–2 mEq/kg/day مقسمة)."
+    default_prescription:
+      dose_value: 1
+      dose_unit: sachet
+      frequency: 3
+      period: 1
+      period_unit: d
+      duration_value: 30
+      duration_unit: d
+      route: PO
+      patient_instruction: "كيس فوار مذاب في كوب ماء كبير بعد الأكل 3 مرات يومياً مع شرب 2.5–3 لتر ماء يومياً"
+    safety_flags:
+      renal_impairment:
+        status: contraindicated
+        reason: "خطر ارتفاع البوتاسيوم القاتل (Hyperkalemia) في القصور الكلوي أو انقطاع البول."
+      peptic_ulcer:
+        status: caution
+        reason: "أقراص سترات البوتاسيوم قد تسبب تهيجاً معوياً؛ يُؤخذ بعد الأكل ومع كوب ماء كبير."
+      elderly:
+        status: caution
+        reason: "راقب وظائف الكلى والبوتاسيوم خاصة إذا كان المريض يتناول ACEi/ARB أو مدرات حافظة للبوتاسيوم."
+      asthma:
+        status: safe
+      pregnancy:
+        status: safe
+      glaucoma_bph:
+        status: safe
+      pediatric:
+        status: safe
+      diabetes:
+        status: safe
+      hypertension:
+        status: caution
+        reason: "إذا كان مريض الضغط يتناول ACEi/ARB أو Spironolactone راقب البوتاسيوم؛ كما أن الفوارات الغنية بالصوديوم (مثل بيكربونات الصوديوم في بعض الأصناف) تُتجنب في الضغط ويفضّل سترات البوتاسيوم الخالصة."
+    common_side_effects:
+      - effect: "Hyperkalemia (ارتفاع البوتاسيوم في مرضى الكلى)"
+        management: "افحص وظائف الكلى (Creatinine) والبوتاسيوم قبل وبعد البدء."
+      - effect: Mild GI upset / nausea
+        management: "يُؤخذ بعد الأكل ومذاباً في كوب ماء كامل."
+    sources:
+      - reference: "EAU & AUA Urolithiasis Guidelines"
+        edition_or_year: 2024 / 2025
+        section_or_page: Uric Acid Stone Chemolysis
+        verified_date: 2026-12-27
+      - reference: "EDA Registered Effervescent & K-Citrate Leaflets"
+        edition_or_year: "2026"
+        verified_date: 2026-12-27
+    tags: [urology, renal_stone, uric_acid, alkalinizer, outpatient]
+    body_md: "## الهدف الإكلينيكي في حصوات اليوريك أسيد\n- **المبدأ:** حصوات اليوريك أسيد تتكون في **البول الحامضي (`pH ≤ 5.5`)** حتى لو كان اليوريك أسيد في الدم طبيعياً!\n- **العلاج الذهبي (Chemolysis):** رفع درجة حموضة البول (**Urine pH**) إلى **6.0–6.5** مع شرب سوائل غزيرة (2.5–3 لتر يومياً) قد **يُذيب حصوة اليوريك أسيد بالكامل** دون جراحة.\n- **تحذير:** لا ترفع `Urine pH` فوق 7.0 لتجنّب ترسب حصوات فوسفات الكالسيوم."
