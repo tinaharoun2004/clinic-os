@@ -153,7 +153,7 @@
     if (/respirat|asthma|bronchodil|saba|ics/.test(cls)) return "respiratory";
     if (/cardio|hypertens|vasopressor|ccb|statin|anticoag/.test(cls)) return "cardio";
     if (/urolog|alkalin|renal_stone/.test(cls)) return "urology";
-    if (/gastro|ppi|gi|antiemetic/.test(cls)) return "gi";
+    if (/gastro|ppi|gi\b|antiemetic/.test(cls)) return "gi";
     if (/diabet|endocrin|steroid|thyroid/.test(cls)) return "endocrine";
     return "other";
   }

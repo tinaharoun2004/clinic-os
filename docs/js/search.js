@@ -1,4 +1,4 @@
-/* Clinic OS Instant Bilingual Arabic/English Search Engine (0 AI Tokens) */
+/* Clinic OS v2.3 Instant Bilingual Arabic/English Search & Live Autocomplete Engine (0 AI Tokens) */
 (function (global) {
   "use strict";
 
@@ -42,6 +42,10 @@
 
     for (let i = 0; i < indexList.length; i++) {
       const item = indexList[i];
+      // Cases are intentionally excluded from global search (relocated inside Notes tab)
+      if (item.type === "case") {
+        continue;
+      }
       if (typeFilter && typeFilter !== "all" && item.type !== typeFilter) {
         continue;
       }
@@ -85,8 +89,99 @@
     return scored.map((entry) => entry.item);
   }
 
+  // EGX-Radar-style live autocomplete candidate generator (Verified -> SA STG -> 27k EG Market, zero Cases)
+  function getAutocompleteSuggestions(query, bundle, options) {
+    const opts = options || {};
+    const rawQ = String(query || "").trim();
+    const normQ = normalizeText(rawQ);
+    if (!normQ) {
+      return { query: rawQ, items: [], counts: { verified: 0, stg: 0, market: 0, total: 0 } };
+    }
+
+    const maxVerified = opts.maxVerified || 5;
+    const maxStg = opts.maxStg || 5;
+    const maxMarket = opts.maxMarket || 7;
+
+    const items = [];
+
+    // 1. Verified Clinic OS Library (Diseases, Drugs, Pearls — never Cases)
+    const verifiedMatches = searchIndex(rawQ, (bundle && bundle.search_index) || [], "all");
+    const topVerified = verifiedMatches.slice(0, maxVerified);
+    for (let i = 0; i < topVerified.length; i++) {
+      const v = topVerified[i];
+      items.push({
+        kind: v.type,
+        group: "verified",
+        id: v.id,
+        title: v.title,
+        arabic: v.arabic || "",
+        subtitle: v.subtitle || "",
+        meta: v.type === "drug" ? "Verified Card" : (v.type === "disease" ? "EG Protocol" : "Pearl"),
+        badge: v.type === "drug" ? "💊 DRUG" : (v.type === "disease" ? "📋 PROTOCOL" : "⚡ PEARL"),
+        badgeClass: v.type === "drug" ? "drug" : (v.type === "disease" ? "disease" : "warn")
+      });
+    }
+
+    // 2. SA STG Clinical Disease Compendium (1,277 offline diseases)
+    const STGDb = ClinicOS.STGDb;
+    let stgCount = 0;
+    if (STGDb && STGDb.isReady() && normQ.length >= 2) {
+      const stgMatches = STGDb.search(rawQ, { limit: maxStg });
+      stgCount = stgMatches.length;
+      for (let i = 0; i < stgMatches.length; i++) {
+        const s = stgMatches[i];
+        const lvl = s.pub === "phc" ? "PHC" : (s.pub === "adult" ? "Adult Hosp" : "Paed Hosp");
+        items.push({
+          kind: "stg",
+          group: "stg",
+          id: s.id,
+          title: s.title,
+          arabic: "",
+          subtitle: s.chapter_name + (s.icd10 ? " • " + s.icd10 : ""),
+          meta: lvl,
+          badge: "🌍 " + lvl,
+          badgeClass: "stg"
+        });
+      }
+    }
+
+    // 3. Offline 27,617 Egyptian Market Products
+    const MarketDB = ClinicOS.MarketDB;
+    let marketCount = 0;
+    if (MarketDB && MarketDB.isReady() && normQ.length >= 2) {
+      const mktMatches = MarketDB.search(rawQ, { limit: maxMarket });
+      marketCount = mktMatches.length;
+      for (let i = 0; i < mktMatches.length; i++) {
+        const m = mktMatches[i];
+        items.push({
+          kind: "market",
+          group: "market",
+          id: String(m.id),
+          title: m.name,
+          arabic: m.arabic || "",
+          subtitle: (m.active ? m.active : "Egyptian Market") + (m.form ? " • " + m.form : ""),
+          meta: m.price ? m.price + " EGP" : "",
+          badge: m.linkedDrugId ? "🇪🇬 + ✅" : "🇪🇬 EG",
+          badgeClass: "market"
+        });
+      }
+    }
+
+    return {
+      query: rawQ,
+      items: items,
+      counts: {
+        verified: topVerified.length,
+        stg: stgCount,
+        market: marketCount,
+        total: items.length
+      }
+    };
+  }
+
   ClinicOS.Search = {
     normalizeText: normalizeText,
-    searchIndex: searchIndex
+    searchIndex: searchIndex,
+    getAutocompleteSuggestions: getAutocompleteSuggestions
   };
 })(window);
