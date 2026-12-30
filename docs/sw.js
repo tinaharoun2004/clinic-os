@@ -1,7 +1,7 @@
-/* Clinic OS v2.3.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode + SA STG + Visual Atlas Cache) */
+/* Clinic OS v2.3.1 Offline-First Service Worker (Fresh Online + Instant Airplane Mode + SA STG + Visual Atlas Cache) */
 "use strict";
 
-const CACHE_NAME = "clinic-os-v2.3.0";
+const CACHE_NAME = "clinic-os-v2.3.1";
 const ATLAS_CACHE_NAME = "clinic-os-atlas-v1";
 const NETWORK_TIMEOUT_MS = 2500;
 
