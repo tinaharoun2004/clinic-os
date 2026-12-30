@@ -1,4 +1,4 @@
-/* Clinic OS v2.2 Triple Drug Imaging System (IndexedDB Camera + 327 Visual Atlas + Google Images) */
+/* Clinic OS v2.3 Triple Drug Imaging System (IndexedDB Camera + 327 Visual Atlas + Google Images) */
 (function (global) {
   "use strict";
 
@@ -12,10 +12,110 @@
   const ATLAS_LS_KEY = "clinic_os_visual_atlas_cache_v1";
   const MAX_CUSTOM_SIDE_PX = 800;
 
+  // Strict Family -> Allowed Visual Atlas Sub-Groups (prevents multi-folder photos from leaking foreign subgroups like Anti-Gout/OB-GYN into GIT)
+  const FAMILY_SUBGROUP_ALLOWLIST = {
+    analgesics: new Set([
+      "General Analgesics",
+      "Antipyretics (Fever)",
+      "General Anti-Inflammatory",
+      "Anti-Gout",
+      "Bones & Joints",
+      "Muscle relaxant"
+    ]),
+    antibiotics: new Set([
+      "Broad spectrum › Tablets",
+      "Broad spectrum › Syrup / Pediatric",
+      "Broad spectrum › IV / IM Injections",
+      "Broad spectrum › Topical",
+      "Strong",
+      "Anti-Fungal › Tablets",
+      "Anti-Fungal › Oral",
+      "Anti-Fungal › IV / IM Injections",
+      "Anti-Fungal › Topical",
+      "Parasitic › Tablets",
+      "Parasitic › Oral",
+      "UTI & Urinary",
+      "Vaginal infection"
+    ]),
+    cardio: new Set([
+      "Anti-hypertension",
+      "Anti-angina",
+      "Heart Failure",
+      "Arrhythmic drugs",
+      "Heme & Anticoagulants",
+      "Cholesterol / Lipids"
+    ]),
+    cns: new Set([
+      "Anti-epileptic",
+      "Vertigo & Vomiting",
+      "Headache & Migraine",
+      "Anti-depressant",
+      "Mood Stabilizer / Antipsychotic",
+      "Sleeping pill"
+    ]),
+    dermatology: new Set([
+      "Dermatology / Creams",
+      "Anti-Fungal › Topical",
+      "Broad spectrum › Topical"
+    ]),
+    endocrine: new Set([
+      "Diabetes (Oral/Insulin)",
+      "Corticosteroid",
+      "Obesity",
+      "Obesity & Appetite › Appetite stimulant"
+    ]),
+    gi: new Set([
+      "Antacids & GERD",
+      "Peptic Ulcer Treatment",
+      "Anti-emetic",
+      "Prokinetic",
+      "Anti-Spasmodic",
+      "Diarrhea (Step 1→5)",
+      "Constipation",
+      "IBD",
+      "Hepatic & HBV",
+      "Hepatic › HAV Treatment"
+    ]),
+    ophthalmology_ent: new Set([
+      "Ophthalmology (Eye)",
+      "ENT (Throat & Nose)",
+      "Allergy & Cold"
+    ]),
+    respiratory: new Set([
+      "Allergy & Cold",
+      "Cough",
+      "Asthma",
+      "Asthma › Bronchodilators",
+      "Bronchodilators",
+      "Asthma › Nebulizer Combinations",
+      "Asthma › Corticosteroid"
+    ]),
+    urology: new Set([
+      "UTI & Urinary",
+      "Stones",
+      "Prostate & ED",
+      "Prostate & ED › Premature Ejaculation",
+      "OB/GYN"
+    ]),
+    vitamins: new Set([
+      "Vitamins & Supplements"
+    ])
+  };
+
+  // Pure dosage-form labels already handled by the dedicated Form/Route filter row
+  const REDUNDANT_FORM_SUBGROUPS = new Set([
+    "Oral",
+    "Tablets",
+    "Cream",
+    "Topical",
+    "IV / IM Injections"
+  ]);
+
   let atlasItems = [];
   let atlasMeta = null;
   let atlasById = {};
   let atlasPromise = null;
+  const warmedUrls = new Set();
 
   function esc(str) {
     if (str === null || str === undefined) return "";
@@ -242,10 +342,15 @@
 
   function getAtlasSubgroups(familyId) {
     const set = new Set();
+    const allow = familyId && familyId !== "all" ? FAMILY_SUBGROUP_ALLOWLIST[familyId] : null;
     for (let i = 0; i < atlasItems.length; i++) {
       const it = atlasItems[i];
       if (familyId && familyId !== "all" && !(it.families || []).includes(familyId)) continue;
-      (it.subgroups || []).forEach((s) => set.add(s));
+      (it.subgroups || []).forEach((s) => {
+        if (REDUNDANT_FORM_SUBGROUPS.has(s)) return;
+        if (allow && !allow.has(s)) return;
+        set.add(s);
+      });
     }
     return Array.from(set).sort();
   }
@@ -295,6 +400,24 @@
     return out;
   }
 
+  // Gently pre-decode visible Visual Atlas WebP images to eliminate iPad Safari lazy-paint blank boxes
+  function warmAtlasImages(items, maxCount) {
+    if (!Array.isArray(items) || !items.length || typeof global.Image !== "function") return;
+    const cap = Math.min(maxCount || 24, items.length);
+    for (let i = 0; i < cap; i++) {
+      const url = getAtlasImageUrl(items[i]);
+      if (!url || warmedUrls.has(url)) continue;
+      warmedUrls.add(url);
+      try {
+        const img = new global.Image();
+        img.decoding = "async";
+        img.src = url;
+      } catch (_) {
+        /* ignore */
+      }
+    }
+  }
+
   async function precacheAllAtlasImages(onProgress) {
     if (!atlasItems.length) return { cached: 0, total: 0 };
     const total = atlasItems.length;
@@ -327,7 +450,7 @@
       '<div class="drug-photo-widget" id="drawerPhotoWidget" data-photo-key="' + esc(photoKey) + '" data-official-img="' + esc(officialImgPath || "") + '" data-google-query="' + esc(googleQuery || "") + '">' +
       '<div id="drawerPhotoPreviewSlot">' +
       (officialImgPath
-        ? '<div class="drug-photo-preview-box"><img src="' + esc(getAtlasImageUrl(officialImgPath)) + '" alt="' + esc(googleQuery || "Drug box") + '" loading="lazy"></div>' +
+        ? '<div class="drug-photo-preview-box"><img src="' + esc(getAtlasImageUrl(officialImgPath)) + '" alt="' + esc(googleQuery || "Drug box") + '" loading="eager" decoding="async"></div>' +
           '<div class="lookalike-warn" dir="rtl">⚠️ تأكد دائماً من قراءة التركيز والمادة الفعالة — شكل العلبة قد يتغير أو يتشابه بين التركيزات.</div>'
         : "") +
       "</div>" +
@@ -352,13 +475,13 @@
 
     if (custom && custom.dataUrl) {
       slot.innerHTML =
-        '<div class="drug-photo-preview-box"><img src="' + esc(custom.dataUrl) + '" alt="' + esc(googleQuery || "Personal clinic photo") + '"></div>' +
+        '<div class="drug-photo-preview-box"><img src="' + esc(custom.dataUrl) + '" alt="' + esc(googleQuery || "Personal clinic photo") + '" loading="eager" decoding="async"></div>' +
         '<div class="badge-row" style="margin-bottom:4px;"><span class="badge safe">📷 صورتك الشخصية (محفوظة أوفلاين)</span></div>' +
-        '<div class="lookalike-warn" dir="rtl">⚠️ تأكد دائماً من قراءة التركيز والمادة الفعالة — شكل العلبة قد يتشابه بين التركيزات.</div>';
+        '<div class="lookalike-warn" dir="rtl">⚠️ تأكد دائماً من قراءة التركيز والمادة الفعالة — شكل العلبة قد يتغير أو يتشابه بين التركيزات.</div>';
       if (delBtn) delBtn.classList.remove("hidden");
     } else if (officialImgPath) {
       slot.innerHTML =
-        '<div class="drug-photo-preview-box"><img src="' + esc(getAtlasImageUrl(officialImgPath)) + '" alt="' + esc(googleQuery || "Drug box") + '"></div>' +
+        '<div class="drug-photo-preview-box"><img src="' + esc(getAtlasImageUrl(officialImgPath)) + '" alt="' + esc(googleQuery || "Drug box") + '" loading="eager" decoding="async"></div>' +
         '<div class="badge-row" style="margin-bottom:4px;"><span class="badge market">🖼️ صورة من الأطلس الأوفلاين</span></div>' +
         '<div class="lookalike-warn" dir="rtl">⚠️ تأكد دائماً من قراءة التركيز والمادة الفعالة — شكل العلبة قد يتغير أو يتشابه بين التركيزات.</div>';
       if (delBtn) delBtn.classList.add("hidden");
@@ -375,6 +498,7 @@
     getAtlasImageUrl: getAtlasImageUrl,
     getAtlasCountByFamily: getAtlasCountByFamily,
     getAtlasSubgroups: getAtlasSubgroups,
+    warmAtlasImages: warmAtlasImages,
     precacheAllAtlasImages: precacheAllAtlasImages,
     compressFileToDataUrl: compressFileToDataUrl,
     saveCustomImage: saveCustomImage,

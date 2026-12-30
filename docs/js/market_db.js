@@ -1,4 +1,4 @@
-/* Clinic OS v2.2 Offline IndexedDB Egyptian Drug Market Engine (27,617 Classified Products, 14 Families) */
+/* Clinic OS v2.3 Offline IndexedDB Egyptian Drug Market Engine (27,617 Products, 14 Families, Sub-Group & Active Links) */
 (function (global) {
   "use strict";
 
@@ -40,9 +40,93 @@
     drops: /drops/i
   };
 
+  // Precision Sub-Group -> Egyptian 27k Market Matcher Rules (tested against all 27,617 records)
+  const SUBGROUP_MATCHERS = [
+    // GIT & Hepatic
+    [/constipation/i, /laxative|constipat|bisacodyl|lactulose|senna|sennoside|glycerin|lubiprostone|picosulfate|macrogol|polyethylene glycol|docusate|psyllium|ispaghula|bran/i],
+    [/p-cab|potassium-competitive/i, /potassium-competitive|vonoprazan|vonaspire|vonseca|vonacidan|vonopep/i],
+    [/antacids|gerd/i, /antacid|proton pump|potassium-competitive|gerd|reflux|omeprazole|esomeprazole|pantoprazole|lansoprazole|rabeprazole|dexlansoprazole|vonoprazan|famotidine|alginate|magaldrate|simethicone/i],
+    [/peptic ulcer/i, /proton pump|peptic ulcer|potassium-competitive|sucralfate|bismuth|misoprostol|omeprazole|esomeprazole|pantoprazole|lansoprazole|vonoprazan|famotidine/i],
+    [/diarrh/i, /antidiarrheal|diarrh|loperamide|nifuroxazide|racecadotril|diosmectite|smecta|rehydration|saccharomyces|lactobacillus|streptoquin|antinal|kaolin/i],
+    [/anti-?emetic/i, /antiemetic|anti-emetic|ondansetron|granisetron|metoclopramide|domperidone|meclizine|dimenhydrinate/i],
+    [/prokinetic/i, /motility|prokinetic|5ht4|itopride|mosapride|domperidone|metoclopramide|prucalopride|trimebutine/i],
+    [/gi motility|anti-?spasmodic/i, /irritable bowel|antispasmodic|spasmo|trimebutine|mebeverine|hyoscine|tiemonium|pinaverium|otilonium|alverine|drotaverine|pipenzolate|coloverin|spasmofree|visceralgine|buscopan/i],
+    [/hepatic|hbv|hav/i, /jaundice|hepatitis|liver|hepatic|silymarin|ursodeoxycholic|entecavir|tenofovir|sofosbuvir|ornithine|ademetionine|lecithin/i],
+    [/\bibd\b/i, /ulcerative colitis|crohn|ibd|mesalazine|mesalamine|sulfasalazine|budesonide|azathioprine/i],
+
+    // Cardiology & Heme
+    [/beta-?blocker/i, /selective b1|unselective|beta.?block|bisoprolol|nebivolol|atenolol|metoprolol|carvedilol|propranolol|labetalol|sotalol|esmolol/i],
+    [/ccb \+ arb|arb \+ ccb/i, /angiotensin blocker with calcium|amlodipine\+valsartan|valsartan\+amlodipine|amlodipine\+olmesartan|amlodipine\+telmisartan|amlodipine\+irbesartan|amlodipine\+candesartan|exforge/i],
+    [/calcium channel|\bccb\b/i, /calcium channel|amlodipine|nifedipine|felodipine|lercanidipine|diltiazem|verapamil|nimodipine/i],
+    [/loop diuretic/i, /\bloop\b|furosemide|torsemide|bumetanide/i],
+    [/\bmra\b|sparing diuretic/i, /aldosterone|spironolactone|eplerenone|potassium.?sparing|amiloride/i],
+    [/anti-?hypertension/i, /antihypertensive|angiotensin|\bace\b|calcium channel|selective b1|alpha 1|thiazide|amlodipine|valsartan|losartan|candesartan|telmisartan|irbesartan|olmesartan|ramipril|perindopril|enalapril|captopril|bisoprolol|nebivolol|indapamide|hydrochlorothiazide|methyldopa/i],
+    [/cholesterol|lipids|statin/i, /statin|lipid|cholesterol|atorvastatin|rosuvastatin|simvastatin|fluvastatin|pitavastatin|ezetimibe|fenofibrate|gemfibrozil/i],
+    [/heme|anticoagulant/i, /anticoagulant|factor xa|adp receptor|antiplatelet|thrombolytic|hemostatic|erythropoiesis|warfarin|rivaroxaban|apixaban|dabigatran|enoxaparin|heparin|clopidogrel|ticagrelor|aspirin|tranexamic|etamsylate/i],
+    [/heart failure/i, /\bloop\b|aldosterone|sacubitril|digoxin|ivabradine|furosemide|torsemide|bumetanide|spironolactone|eplerenone|carvedilol|bisoprolol|valsartan|ramipril/i],
+    [/arrhythm/i, /arrhythm|amiodarone|flecainide|propafenone|digoxin|adenosine|verapamil|diltiazem|sotalol|lidocaine/i],
+    [/anti-?angina/i, /anti-ischemic|nitrate|angina|nitroglycerin|glyceryl trinitrate|isosorbide|trimetazidine|ranolazine|ivabradine|nicorandil/i],
+    [/vasopressor/i, /norepinephrine|noradrenaline|epinephrine|adrenaline|dopamine|dobutamine|phenylephrine|vasopressin/i],
+
+    // Analgesics & Anti-Inflammatory
+    [/non-nsaid|paracetamol|antipyretic/i, /antipyretic|paracetamol|acetaminophen|metamizole|dipyrone/i],
+    [/pyrazolone/i, /metamizole|dipyrone|novalgin/i],
+    [/nsaid|anti-?inflammatory|bones & joints/i, /nsaid|acetic acid|propionic acid|oxicam|cox-2|salicylates|anti-inflammatory|diclofenac|ibuprofen|ketoprofen|naproxen|ketorolac|meloxicam|piroxicam|tenoxicam|lornoxicam|celecoxib|etoricoxib|indomethacin|diacerein|glucosamine|chondroitin/i],
+    [/anti-?gout/i, /antigout|gout|colchicine|allopurinol|febuxostat|benzbromarone/i],
+    [/muscle relaxant/i, /muscle relaxant|tizanidine|baclofen|thiocolchicoside|orphenadrine|methocarbamol|chlorzoxazone|cyclobenzaprine|tolperisone|eperisone/i],
+    [/general analgesics/i, /analgesic|opioid|tramadol|paracetamol|ibuprofen|diclofenac|ketoprofen|ketorolac|celecoxib|etoricoxib/i],
+
+    // Respiratory, Cold & Allergy
+    [/cough/i, /cough|mucolytic|antitussive|expectorant|ambroxol|bromhexine|acetylcysteine|carbocisteine|guaifenesin|dextromethorphan|butamirate|ivy|oxomemazine|pentoxyverine/i],
+    [/bronchodilator|saba/i, /bronchodilator|salbutamol|albuterol|terbutaline|formoterol|salmeterol|ipratropium|tiotropium|theophylline|aminophylline/i],
+    [/inhaled corticosteroid|\bics\b|asthma.*corticosteroid/i, /inhaled|budesonide|fluticasone|beclometasone|beclomethasone|mometasone|ciclesonide/i],
+    [/asthma|nebulizer/i, /bronchodilator|leukotriene|inhaled|salbutamol|albuterol|formoterol|salmeterol|ipratropium|tiotropium|theophylline|montelukast|budesonide|fluticasone|beclometasone/i],
+    [/allergy & cold/i, /antiallergy|anti-allergy|cold |decongestant|second-generation|third-generation|cetirizine|levocetirizine|loratadine|desloratadine|fexofenadine|bilastine|rupatadine|chlorpheniramine|pseudoephedrine|phenylephrine/i],
+
+    // Antibiotics & Anti-Infectives
+    [/macrolide/i, /macrolide|azithromycin|clarithromycin|erythromycin|roxithromycin|spiramycin/i],
+    [/cephalosporin/i, /first-generation|second-generation|third-generation|fourth-generation|ceftriaxone|cefotaxime|cefixime|cefuroxime|cefdinir|cefpodoxime|cephalexin|cefalexin|cefadroxil|cefepime|ceftazidime|cefoperazone/i],
+    [/nitroimidazole|parasitic/i, /nitroimidazole|anthelmintic|antiprotozoal|metronidazole|ornidazole|tinidazole|secnidazole|nitazoxanide|albendazole|mebendazole|flubendazole|praziquantel|ivermectin/i],
+    [/anti-?fungal/i, /imidazole|triazole|allylamine|antifungal|fluconazole|itraconazole|ketoconazole|terbinafine|nystatin|clotrimazole|miconazole|voriconazole|amphotericin/i],
+    [/broad spectrum/i, /penicillin|clavulan|amoxicillin|ampicillin|sultamicillin|quinolone|ciprofloxacin|levofloxacin|moxifloxacin|cephalosporin|first-generation|second-generation|third-generation|macrolide|azithromycin|doxycycline/i],
+    [/strong/i, /carbapenem|meropenem|imipenem|vancomycin|linezolid|piperacillin|tazobactam|cefepime|ceftazidime|amikacin|colistin|tigecycline|teicoplanin/i],
+    [/vaginal infection/i, /vaginal|clotrimazole|miconazole|terconazole|butoconazole|metronidazole|ornidazole|tinidazole|clindamycin/i],
+
+    // Endocrine, Diabetes & Steroids
+    [/dpp-?4|gliptin/i, /dpp-4|linagliptin|sitagliptin|vildagliptin|saxagliptin|alogliptin/i],
+    [/diabetes/i, /sglt2|dpp-4|sulfonylurea|secretagogue|insulin|biguanide|glinide|glp-1|glitazone|anti-diabetic|metformin|glimepiride|gliclazide|glibenclamide|sitagliptin|vildagliptin|linagliptin|empagliflozin|dapagliflozin|pioglitazone|semaglutide|liraglutide/i],
+    [/corticosteroid/i, /corticosteroid|prednisolone|prednisone|dexamethasone|methylprednisolone|hydrocortisone|betamethasone|triamcinolone/i],
+    [/obesity|appetite/i, /weight|orlistat|liraglutide|semaglutide|chromium|cyproheptadine|garcinia|appetite/i],
+    [/thyroid/i, /thyroid|levothyroxine|carbimazole|methimazole|propylthiouracil/i],
+
+    // Urology & OB/GYN
+    [/urinary alkalinizer|stones|uti & urinary/i, /alkalinizer|citrate|fosfomycin|nitrofurantoin|rowatinex|kellagon|proximol|urivin|epimag|cystone|pipemidic|phenazopyridine|cranberry/i],
+    [/premature ejaculation/i, /delay action|premature ejaculation|dapoxetine|lidocaine/i],
+    [/prostate & ed/i, /prostate|alpha blocker|5 alpha-reductase|delay action|premature ejaculation|tamsulosin|alfuzosin|silodosin|doxazosin|finasteride|dutasteride|sildenafil|tadalafil|vardenafil|dapoxetine|saw palmetto/i],
+    [/ob\/gyn/i, /vaginal|uterine|oxytocin|misoprostol|progesterone|dydrogesterone|ergometrine|methylergometrine|clotrimazole|miconazole|terconazole|estradiol|norethisterone/i],
+
+    // CNS, Neuro & Psychiatry
+    [/anti-?epileptic/i, /anti-epileptic|gaba analog|carboxamide|triazine|sv2a|valpro|carbamazepine|oxcarbazepine|levetiracetam|lamotrigine|phenytoin|topiramate|pregabalin|gabapentin/i],
+    [/migraine|headache|ergotamine/i, /migraine|ergotamine|amigraine|sumatriptan|zolmitriptan|eletriptan|rizatriptan|naratriptan|topiramate|flunarizine/i],
+    [/anti-?depressant/i, /antidepressant|ssri|snri|escitalopram|sertraline|fluoxetine|paroxetine|citalopram|venlafaxine|duloxetine|amitriptyline|clomipramine|mirtazapine|bupropion|vortioxetine/i],
+    [/mood stabilizer|antipsychotic/i, /antipsychotic|risperidone|olanzapine|quetiapine|aripiprazole|haloperidol|clozapine|amisulpride|lithium|valproate|lamotrigine/i],
+    [/sleeping pill/i, /sleep|anxiolytic|hypnotic|benzodiazepine|zolpidem|eszopiclone|zopiclone|melatonin|alprazolam|bromazepam|clonazepam|diazepam|lorazepam/i],
+    [/vertigo/i, /vertigo|betahistine|cinnarizine|dimenhydrinate|flunarizine|meclizine|vestibular|betaserc|verserc|stugeron/i],
+
+    // Eye, ENT, Derm & Vitamins
+    [/ophthalmology|eye/i, /ophthalmic|antiglaucoma|mydriatic|eye |artificial tears|timolol|latanoprost|dorzolamide|brimonidine|tobramycin|moxifloxacin|ofloxacin|olopatadine|fluorometholone/i],
+    [/\bent\b|throat|nose/i, /sore throat|mouth spray|ear wax|otic|lozenges|nasal|xylometazoline|oxymetazoline|mometasone|fluticasone|benzydamine|chlorhexidine/i],
+    [/dermatology|creams/i, /topical corticosteroid|anti-acne|healing topical|soothing|scar|psoriasis|scabicide|anti-lice|keratolytic|acne|emollient|dandruff|fusidic|mupirocin|clotrimazole|terbinafine|betamethasone|hydrocortisone|mometasone|adapalene|tretinoin/i],
+    [/vitamin b12|neuropathy/i, /vitamin b|cobalamin|mecobalamin|methylcobalamin|cyanocobalamin|hydroxocobalamin|thioctic|alpha lipoic|milga|neuroton|neurobion|methycobal/i],
+    [/vitamin b-?complex/i, /vitamin b|b-complex|thiamine|pyridoxine|cyanocobalamin|neuroton|becozyme|livabion|cyanoheptan|tri-b/i],
+    [/vitamins & supplements/i, /multivitamin|vitamin|iron|calcium|zinc|omega|antioxidant|magnesium|folic|supplement/i]
+  ];
+
   let memoryRecords = [];
   let memoryIndex = [];
   let activeToDrugId = {};
+  let activeExactCounts = {};
+  let activeTokenCounts = {};
   let familyCounts = {};
   let marketMeta = null;
   let initPromise = null;
@@ -59,6 +143,30 @@
     if (!s) return "";
     s = s.replace(/sulph/g, "sulf").replace(/oestr/g, "estr").replace(/haem/g, "hem").replace(/paed/g, "ped");
     return s.replace(/\s+/g, " ").trim();
+  }
+
+  function splitActiveIngredients(activeStr) {
+    if (!activeStr) return [];
+    const raw = String(activeStr).trim();
+    if (!raw) return [];
+    // Split on "+", " / ", or " and " (avoid splitting numbers/units like "500mg/5ml")
+    const normalizedSep = raw
+      .replace(/([a-zA-Z])\s*\/\s*([a-zA-Z])/g, "$1 + $2")
+      .replace(/\s+\/\s+/g, " + ");
+    const parts = normalizedSep
+      .split(/\s*\+\s*/)
+      .map((p) => p.replace(/\s+/g, " ").trim())
+      .filter((p) => p.length >= 2);
+    const seen = new Set();
+    const unique = [];
+    for (let i = 0; i < parts.length; i++) {
+      const c = canonicalActive(parts[i]);
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        unique.push(parts[i]);
+      }
+    }
+    return unique;
   }
 
   function openDb() {
@@ -107,10 +215,11 @@
     const canon = canonicalActive(raw);
     if (activeToDrugId[canon]) return activeToDrugId[canon];
 
-    if (raw.includes("+")) {
-      const parts = raw.split("+").map((p) => canonicalActive(p)).filter(Boolean).sort();
+    if (raw.includes("+") || /[a-zA-Z]\/[a-zA-Z]/.test(raw)) {
+      const parts = splitActiveIngredients(raw).map((p) => canonicalActive(p)).filter(Boolean).sort();
       const comboKey = parts.join(" + ");
-      return activeToDrugId[comboKey] || null;
+      if (activeToDrugId[comboKey]) return activeToDrugId[comboKey];
+      return null;
     }
 
     const parenMatch = raw.match(/\(([^)]+)\)/);
@@ -153,17 +262,40 @@
     memoryRecords = payload.records;
 
     const counts = {};
+    const exactAct = {};
+    const tokAct = {};
     const idxList = new Array(memoryRecords.length);
+
     for (let i = 0; i < memoryRecords.length; i++) {
       const r = memoryRecords[i];
       const nName = norm(r[1]);
       const nAr = norm(r[2]);
-      const nAct = canonicalActive(r[3]);
+      const rawAct = String(r[3] || "");
+      const nAct = canonicalActive(rawAct);
       const nComp = norm(r[5]);
       const nForm = norm(r[4]);
+      const nCat = norm(r[7] || "");
       const fam = String(r[8] || "other").trim() || "other";
       const nSub = norm(r[9] || r[7] || "");
       counts[fam] = (counts[fam] || 0) + 1;
+
+      if (nAct) {
+        exactAct[nAct] = (exactAct[nAct] || 0) + 1;
+        const actParts = splitActiveIngredients(rawAct);
+        const seenPart = new Set();
+        for (let p = 0; p < actParts.length; p++) {
+          const cp = canonicalActive(actParts[p].replace(/\([^)]*\)/g, " "));
+          if (cp && !seenPart.has(cp)) {
+            seenPart.add(cp);
+            tokAct[cp] = (tokAct[cp] || 0) + 1;
+            const ft = cp.split(" ")[0];
+            if (ft && ft.length >= 4 && !seenPart.has(ft)) {
+              seenPart.add(ft);
+              tokAct[ft] = (tokAct[ft] || 0) + 1;
+            }
+          }
+        }
+      }
 
       idxList[i] = {
         pos: i,
@@ -172,15 +304,19 @@
         nAr: nAr,
         nAct: nAct,
         nForm: nForm,
+        nCat: nCat,
         rawForm: String(r[4] || ""),
         rawName: String(r[1] || "") + " " + String(r[2] || ""),
         family: fam,
         nSub: nSub,
-        blob: nName + " " + nAr + " " + nAct + " " + nComp + " " + nForm + " " + nSub
+        subHay: String(r[9] || "") + " " + String(r[7] || "") + " " + rawAct + " " + String(r[1] || ""),
+        blob: nName + " " + nAr + " " + nAct + " " + nComp + " " + nForm + " " + nSub + " " + nCat
       };
     }
     memoryIndex = idxList;
     familyCounts = counts;
+    activeExactCounts = exactAct;
+    activeTokenCounts = tokAct;
 
     if (Store && typeof Store.setMarketStatus === "function") {
       Store.setMarketStatus({
@@ -269,11 +405,35 @@
     return re.test(idxEntry.rawForm);
   }
 
+  function getSubgroupMatcher(subgroupLabel) {
+    const clean = String(subgroupLabel || "").trim();
+    if (!clean || clean === "all") return null;
+    for (let i = 0; i < SUBGROUP_MATCHERS.length; i++) {
+      if (SUBGROUP_MATCHERS[i][0].test(clean)) {
+        return SUBGROUP_MATCHERS[i][1];
+      }
+    }
+    // Generic fallback: match meaningful tokens from subgroup label against subclass/category/active
+    const stopWords = { the: 1, and: 1, for: 1, step: 1, treatment: 1, drugs: 1, general: 1, oral: 1, topical: 1, tablets: 1, syrup: 1 };
+    const toks = norm(clean).split(" ").filter((t) => t.length >= 3 && !stopWords[t]);
+    if (!toks.length) return null;
+    return {
+      test: function (hay) {
+        const low = norm(hay);
+        for (let t = 0; t < toks.length; t++) {
+          if (low.includes(toks[t])) return true;
+        }
+        return false;
+      }
+    };
+  }
+
   function search(query, options) {
     const opts = options || {};
     const limit = opts.limit || 25;
     const formFilter = opts.form && opts.form !== "all" ? opts.form : "";
     const familyFilter = opts.family && opts.family !== "all" ? opts.family : "";
+    const subgroupMatcher = getSubgroupMatcher(opts.subgroup);
     const normQ = norm(query);
     if (!normQ || !memoryIndex.length) return [];
 
@@ -285,6 +445,7 @@
       const idx = memoryIndex[i];
       if (familyFilter && idx.family !== familyFilter) continue;
       if (formFilter && !matchesFormBucket(idx, formFilter)) continue;
+      if (subgroupMatcher && !subgroupMatcher.test(idx.subHay)) continue;
 
       let ok = true;
       for (let t = 0; t < tokens.length; t++) {
@@ -322,6 +483,7 @@
     const limit = opts.limit || 24;
     const formFilter = opts.form || "all";
     const comboOnly = opts.useCase === "combination";
+    const subgroupMatcher = getSubgroupMatcher(opts.subgroup);
     const normQ = norm(opts.query || "");
     const tokens = normQ ? normQ.split(" ").filter(Boolean) : [];
 
@@ -334,6 +496,7 @@
       if (familyId && familyId !== "all" && idx.family !== familyId) continue;
       if (formFilter !== "all" && !matchesFormBucket(idx, formFilter)) continue;
       if (comboOnly && !String(memoryRecords[idx.pos][3] || "").includes("+")) continue;
+      if (subgroupMatcher && !subgroupMatcher.test(idx.subHay)) continue;
 
       if (tokens.length) {
         let ok = true;
@@ -390,6 +553,120 @@
     return found.slice(0, maxItems);
   }
 
+  // Fast O(1) active ingredient count (exact or single-ingredient token)
+  function countByActiveIngredient(activeIngredient) {
+    const target = canonicalActive(activeIngredient);
+    if (!target) return 0;
+    if (activeExactCounts[target]) return activeExactCounts[target];
+    const clean = canonicalActive(String(activeIngredient || "").replace(/\([^)]*\)/g, " "));
+    if (activeTokenCounts[clean]) return activeTokenCounts[clean];
+    const firstTok = clean.split(" ")[0];
+    if (firstTok && firstTok.length >= 4 && activeTokenCounts[firstTok]) {
+      return activeTokenCounts[firstTok];
+    }
+    return 0;
+  }
+
+  // Find all Egyptian market products for an active ingredient (exact match first, then partial/salt match)
+  function findByActiveIngredient(activeIngredient, options) {
+    const opts = options || {};
+    const limit = opts.limit || 40;
+    const excludeStr = opts.excludeId !== undefined && opts.excludeId !== null ? String(opts.excludeId) : "";
+    const exactOnly = Boolean(opts.exactOnly);
+    const raw = String(activeIngredient || "").trim();
+    const target = canonicalActive(raw);
+    if (!target || !memoryIndex.length) return { total: 0, items: [], cheapestPrice: null };
+
+    const stripped = canonicalActive(raw.replace(/\([^)]*\)/g, " "));
+    const isComboQuery = raw.includes("+") || /[a-zA-Z]\/[a-zA-Z]/.test(raw);
+    const comboParts = isComboQuery
+      ? splitActiveIngredients(raw).map((p) => canonicalActive(p.replace(/\([^)]*\)/g, " ")).split(" ")[0]).filter((t) => t.length >= 3)
+      : [];
+    const firstTok = stripped.split(" ")[0];
+
+    const found = [];
+    for (let i = 0; i < memoryIndex.length; i++) {
+      const idx = memoryIndex[i];
+      if (!idx.nAct || idx.id === excludeStr) continue;
+
+      let rank = 0;
+      if (idx.nAct === target || idx.nAct === stripped) {
+        rank = 3;
+      } else if (!exactOnly) {
+        if (isComboQuery && comboParts.length >= 2) {
+          let allHit = true;
+          for (let p = 0; p < comboParts.length; p++) {
+            if (!idx.nAct.includes(comboParts[p])) {
+              allHit = false;
+              break;
+            }
+          }
+          if (allHit) rank = 2;
+        } else if (stripped.length >= 4 && idx.nAct.includes(stripped)) {
+          rank = 2;
+        } else if (firstTok && firstTok.length >= 5 && idx.nAct.includes(firstTok)) {
+          rank = 1;
+        }
+      }
+
+      if (rank > 0) {
+        const rec = rowToRecord(memoryRecords[idx.pos]);
+        rec._matchRank = rank;
+        found.push(rec);
+      }
+    }
+
+    found.sort((a, b) => {
+      if (b._matchRank !== a._matchRank) return b._matchRank - a._matchRank;
+      const pa = parsePriceNum(a.price);
+      const pb = parsePriceNum(b.price);
+      if (pa !== pb) return pa - pb;
+      return a.name.localeCompare(b.name);
+    });
+
+    let cheapest = null;
+    for (let i = 0; i < found.length; i++) {
+      const p = parseFloat(found[i].price);
+      if (Number.isFinite(p) && p > 0) {
+        if (cheapest === null || p < cheapest) cheapest = p;
+      }
+    }
+
+    const items = found.slice(0, limit).map((rec) => {
+      delete rec._matchRank;
+      return rec;
+    });
+
+    return {
+      total: found.length,
+      items: items,
+      cheapestPrice: cheapest
+    };
+  }
+
+  // Resolve clickable active ingredient metadata (supports both single actives and A + B combinations!)
+  function resolveActiveIngredient(activeStr) {
+    const raw = String(activeStr || "").trim();
+    if (!raw) {
+      return { raw: "", canonical: "", linkedDrugId: null, marketCount: 0, parts: [] };
+    }
+    const partsRaw = splitActiveIngredients(raw);
+    const parts = partsRaw.map((partName) => ({
+      name: partName,
+      canonical: canonicalActive(partName),
+      linkedDrugId: findLinkedClinicalDrugId(partName),
+      marketCount: countByActiveIngredient(partName)
+    }));
+
+    return {
+      raw: raw,
+      canonical: canonicalActive(raw),
+      linkedDrugId: findLinkedClinicalDrugId(raw),
+      marketCount: countByActiveIngredient(raw),
+      parts: parts
+    };
+  }
+
   function getFamilyCounts() {
     return familyCounts;
   }
@@ -413,7 +690,12 @@
     browseByFamily: browseByFamily,
     getById: getById,
     findAlternatives: findAlternatives,
+    findByActiveIngredient: findByActiveIngredient,
+    countByActiveIngredient: countByActiveIngredient,
+    splitActiveIngredients: splitActiveIngredients,
+    resolveActiveIngredient: resolveActiveIngredient,
     findLinkedClinicalDrugId: findLinkedClinicalDrugId,
+    canonicalActive: canonicalActive,
     getFamilyCounts: getFamilyCounts,
     getFamilyMeta: getFamilyMeta,
     getMeta: getMeta,
