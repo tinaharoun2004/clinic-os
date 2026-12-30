@@ -1,7 +1,7 @@
-/* Clinic OS v2.2.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode + Visual Atlas Cache) */
+/* Clinic OS v2.3.0 Offline-First Service Worker (Fresh Online + Instant Airplane Mode + SA STG + Visual Atlas Cache) */
 "use strict";
 
-const CACHE_NAME = "clinic-os-v2.2.0";
+const CACHE_NAME = "clinic-os-v2.3.0";
 const ATLAS_CACHE_NAME = "clinic-os-atlas-v1";
 const NETWORK_TIMEOUT_MS = 2500;
 
@@ -15,6 +15,7 @@ const APP_SHELL_ASSETS = [
   "./js/safety_engine.js",
   "./js/calculators.js",
   "./js/market_db.js",
+  "./js/stg_db.js",
   "./js/drug_images.js",
   "./js/rx_builder.js",
   "./js/renderers.js",
@@ -25,6 +26,7 @@ const OPTIONAL_DATA_ASSETS = [
   "./data/clinic_bundle.json",
   "./data/meta.json",
   "./data/eg_market.json",
+  "./data/sa_stg_diseases.json",
   "./data/visual_atlas.json"
 ];
 
@@ -112,11 +114,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Visual Drug Atlas images (./img/atlas/*.webp): Cache-First permanently in dedicated atlas cache
+  // Visual Drug Atlas images (./img/atlas/*.webp): Fast Cache-First permanently in dedicated atlas cache
+  // Never resolves to null so iPad Safari never stalls painting visible WebP thumbnails!
   if (url.pathname.includes("/img/atlas/")) {
     event.respondWith(
       caches.open(ATLAS_CACHE_NAME).then((cache) =>
-        cache.match(req).then((cached) => {
+        cache.match(req, { ignoreSearch: true }).then((cached) => {
           if (cached) return cached;
           return fetch(req)
             .then((res) => {
@@ -125,15 +128,15 @@ self.addEventListener("fetch", (event) => {
               }
               return res;
             })
-            .catch(() => null);
+            .catch(() => Response.error());
         })
       )
     );
     return;
   }
 
-  // Large 27k Egyptian market file: Cache-First (versioned by market_hash in IndexedDB)
-  if (url.pathname.endsWith("/eg_market.json")) {
+  // Large offline databases (27k EG market + 1,277 SA STG diseases): Cache-First + background revalidate
+  if (url.pathname.endsWith("/eg_market.json") || url.pathname.endsWith("/sa_stg_diseases.json")) {
     event.respondWith(
       caches.match(req).then((cached) => {
         const net = fetch(req)
@@ -144,7 +147,7 @@ self.addEventListener("fetch", (event) => {
             }
             return res;
           })
-          .catch(() => null);
+          .catch(() => cached || Response.error());
         if (cached) {
           event.waitUntil(net);
           return cached;
@@ -173,7 +176,7 @@ self.addEventListener("fetch", (event) => {
           if (req.mode === "navigate") {
             return caches.match("./index.html").then((idx) => idx || caches.match("./"));
           }
-          return null;
+          return Response.error();
         })
       )
   );
