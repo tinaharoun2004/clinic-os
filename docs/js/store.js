@@ -1,4 +1,4 @@
-/* Clinic OS v2.0 State Store, Offline Cache & LocalStorage Persistence */
+/* Clinic OS v2.3 State Store, Offline Cache & LocalStorage Persistence */
 (function (global) {
   "use strict";
 
@@ -39,7 +39,7 @@
   const EMPTY_BUNDLE = {
     meta: {
       app: "Clinic OS",
-      schema_version: "2.0.0",
+      schema_version: "2.3.0",
       bundle_hash: "pending",
       built_at: null,
       counts: {
@@ -50,7 +50,10 @@
         total_searchable: 0,
         roadmap_diseases_total: 0,
         roadmap_diseases_ready: 0,
-        market_drugs: 0
+        market_drugs: 0,
+        atlas_images: 0,
+        stg_diseases: 0,
+        stg_general_diseases: 0
       }
     },
     drugs: {},
@@ -79,6 +82,7 @@
     clinicName: "Clinic OS — Personal Practice",
     doctorName: "",
     specialtyLine: "Outpatient Clinic & Emergency Reference",
+    doctorSubtitle: "Outpatient Clinic & Emergency Reference",
     phone: ""
   };
 
@@ -118,12 +122,30 @@
     };
   }
 
+  function inferMarketFormDefaults(formStr) {
+    const f = String(formStr || "").toLowerCase();
+    if (/syrup|oral\s*solution|susp/.test(f)) return { form: "syrup", dose_unit: "ml", route: "PO" };
+    if (/sachet|effervescent/.test(f)) return { form: "sachet", dose_unit: "sachet", route: "PO" };
+    if (/iv\s*solution|infusion/.test(f)) return { form: "infusion", dose_unit: "ml", route: "IV_infusion" };
+    if (/injection|amp|vial/.test(f)) return { form: "ampoule", dose_unit: "ml", route: "IM" };
+    if (/nebulizer|inhaler|spray/.test(f)) return { form: "inhaler", dose_unit: "puff", route: "Inhalation" };
+    if (/suppository|enema/.test(f)) return { form: "suppository", dose_unit: "supp", route: "PR" };
+    if (/drops/.test(f)) return { form: "drops", dose_unit: "drops", route: "Topical" };
+    if (/topical|cream|gel|oint/.test(f)) return { form: "cream", dose_unit: "app", route: "Topical" };
+    if (/capsule/.test(f)) return { form: "capsule", dose_unit: "cap", route: "PO" };
+    return { form: "tablet", dose_unit: "tab", route: "PO" };
+  }
+
   function normalizeScratchpadItem(rawItem, idx) {
     const item = rawItem && typeof rawItem === "object" ? rawItem : {};
     return {
       uid: item.uid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
       sequence: Number.isFinite(Number(item.sequence)) ? Number(item.sequence) : idx + 1,
       drug_id: item.drug_id || "",
+      is_market: Boolean(item.is_market),
+      market_id: item.market_id ? String(item.market_id) : "",
+      is_custom: Boolean(item.is_custom),
+      generic_name: item.generic_name || "",
       brand: item.brand || "",
       form: item.form || "",
       dose_value: item.dose_value !== undefined && item.dose_value !== null ? item.dose_value : "",
@@ -146,6 +168,8 @@
   }
 
   const loadedScratchpad = safeReadJSON(LS_KEYS.SCRATCHPAD, []).map(normalizeScratchpadItem);
+  const loadedClinicProfile = Object.assign({}, DEFAULT_CLINIC_PROFILE, safeReadJSON(LS_KEYS.CLINIC_PROFILE, {}));
+  loadedClinicProfile.doctorSubtitle = loadedClinicProfile.specialtyLine || loadedClinicProfile.doctorSubtitle || DEFAULT_CLINIC_PROFILE.specialtyLine;
 
   const state = {
     bundle: EMPTY_BUNDLE,
@@ -162,9 +186,10 @@
     activeDrawerDrugId: null,
     activeMarketItem: null,
     activeAtlasItem: null,
+    activeIngredientDrawer: null,
     rxScratchpad: loadedScratchpad,
     rxHeader: Object.assign({}, DEFAULT_RX_HEADER, safeReadJSON(LS_KEYS.RX_HEADER, {})),
-    clinicProfile: Object.assign({}, DEFAULT_CLINIC_PROFILE, safeReadJSON(LS_KEYS.CLINIC_PROFILE, {})),
+    clinicProfile: loadedClinicProfile,
     notes: safeReadJSON(LS_KEYS.NOTES, []),
     recentItems: safeReadJSON(LS_KEYS.RECENT, []),
     marketStatus: {
@@ -172,6 +197,14 @@
       loading: false,
       count: 0,
       snapshotDate: null,
+      error: null
+    },
+    stgStatus: {
+      ready: false,
+      loading: false,
+      count: 0,
+      generalCount: 0,
+      source: null,
       error: null
     },
     atlasStatus: {
@@ -192,7 +225,13 @@
       drugFamilyQuery: "",
       marketBrowseLimit: 24,
       diseaseSetting: "all",
+      stgLevel: "all",
+      stgSpecialty: "all",
+      stgIncludeHivTb: false,
+      stgQuery: "",
+      stgLimit: 36,
       caseSubtype: "all",
+      notesTab: "notes",
       searchType: "all",
       roadmapTab: "diseases",
       roadmapQuery: "",
@@ -311,6 +350,9 @@
       Object.assign(
         {
           drug_id: drugId,
+          is_market: false,
+          is_custom: false,
+          generic_name: drug.generic_name || "",
           brand: brandLabel || defaultBrand,
           form: defaults.form,
           dose_unit: defaults.dose_unit,
@@ -321,6 +363,70 @@
         extra,
         { sequence: state.rxScratchpad.length + 1 }
       ),
+      state.rxScratchpad.length
+    );
+
+    state.rxScratchpad.push(entry);
+    renumberScratchpad();
+    safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
+    notify("scratchpad");
+    return true;
+  }
+
+  // Add any of the 27,617 Egyptian Market products directly into Rx Builder
+  function addMarketDrugToScratchpad(marketItem) {
+    if (!marketItem || !marketItem.name) return false;
+    // Upgrade automatically to verified clinical card if linked!
+    if (marketItem.linkedDrugId && state.bundle && state.bundle.drugs && state.bundle.drugs[marketItem.linkedDrugId]) {
+      return addToScratchpad(marketItem.linkedDrugId, marketItem.name);
+    }
+
+    const def = inferMarketFormDefaults(marketItem.form);
+    const entry = normalizeScratchpadItem(
+      {
+        drug_id: "market:" + String(marketItem.id),
+        is_market: true,
+        market_id: String(marketItem.id),
+        is_custom: false,
+        generic_name: marketItem.active || marketItem.name,
+        brand: marketItem.name,
+        form: def.form,
+        dose_value: "",
+        dose_unit: def.dose_unit,
+        route: def.route,
+        duration_unit: "d",
+        patient_instruction: "",
+        sequence: state.rxScratchpad.length + 1
+      },
+      state.rxScratchpad.length
+    );
+
+    state.rxScratchpad.push(entry);
+    renumberScratchpad();
+    safeWriteJSON(LS_KEYS.SCRATCHPAD, state.rxScratchpad);
+    notify("scratchpad");
+    return true;
+  }
+
+  // Add a custom free-text medication / supplement directly into Rx Builder
+  function addCustomDrugToScratchpad(customName) {
+    const clean = String(customName || "").trim();
+    if (!clean) return false;
+    const entry = normalizeScratchpadItem(
+      {
+        drug_id: "custom:" + Date.now().toString(36),
+        is_market: false,
+        is_custom: true,
+        generic_name: clean,
+        brand: clean,
+        form: "tablet",
+        dose_value: "",
+        dose_unit: "tab",
+        route: "PO",
+        duration_unit: "d",
+        patient_instruction: "",
+        sequence: state.rxScratchpad.length + 1
+      },
       state.rxScratchpad.length
     );
 
@@ -364,9 +470,13 @@
     notify("scratchpad");
   }
 
+  // Clear ALL encounter/visit data (medications + patient name, age, diagnosis, allergies, labs, follow-up)
+  // while keeping persistent Clinic Header Profile intact!
   function clearScratchpad() {
     state.rxScratchpad = [];
+    state.rxHeader = Object.assign({}, DEFAULT_RX_HEADER);
     safeWriteJSON(LS_KEYS.SCRATCHPAD, []);
+    safeWriteJSON(LS_KEYS.RX_HEADER, state.rxHeader);
     notify("scratchpad");
   }
 
@@ -380,6 +490,9 @@
   function setClinicProfile(patch) {
     if (!patch || typeof patch !== "object") return;
     state.clinicProfile = Object.assign({}, state.clinicProfile, patch);
+    if (patch.specialtyLine !== undefined) {
+      state.clinicProfile.doctorSubtitle = patch.specialtyLine;
+    }
     safeWriteJSON(LS_KEYS.CLINIC_PROFILE, state.clinicProfile);
     notify("clinic_profile");
   }
@@ -387,6 +500,11 @@
   function setMarketStatus(patch) {
     state.marketStatus = Object.assign({}, state.marketStatus, patch || {});
     notify("market_status");
+  }
+
+  function setStgStatus(patch) {
+    state.stgStatus = Object.assign({}, state.stgStatus, patch || {});
+    notify("stg_status");
   }
 
   function setAtlasStatus(patch) {
@@ -523,6 +641,8 @@
     setChildWeight: setChildWeight,
     getFormDefaults: getFormDefaults,
     addToScratchpad: addToScratchpad,
+    addMarketDrugToScratchpad: addMarketDrugToScratchpad,
+    addCustomDrugToScratchpad: addCustomDrugToScratchpad,
     updateScratchpadItem: updateScratchpadItem,
     moveScratchpadItem: moveScratchpadItem,
     removeFromScratchpad: removeFromScratchpad,
@@ -530,6 +650,7 @@
     setRxHeader: setRxHeader,
     setClinicProfile: setClinicProfile,
     setMarketStatus: setMarketStatus,
+    setStgStatus: setStgStatus,
     setAtlasStatus: setAtlasStatus,
     addNote: addNote,
     deleteNote: deleteNote,

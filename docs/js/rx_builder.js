@@ -1,4 +1,4 @@
-/* Clinic OS v2.0 Encounter Prescription Builder & Print/PDF Exporter */
+/* Clinic OS v2.3 Encounter Prescription Builder, Live Drug Autocomplete & Clean Print/PDF Exporter */
 (function (global) {
   "use strict";
 
@@ -6,6 +6,8 @@
   const Store = ClinicOS.Store;
   const Safety = ClinicOS.Safety;
   const Calculators = ClinicOS.Calculators;
+  const Search = ClinicOS.Search;
+  const MarketDB = ClinicOS.MarketDB;
 
   function esc(str) {
     if (str === null || str === undefined) return "";
@@ -119,38 +121,47 @@
     const items = state.rxScratchpad || [];
     const today = new Date().toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
 
+    const allergiesText = String(hdr.allergies || "").trim();
     const activeFlags = Array.from(state.safetyFlags || []).map((f) => {
       const m = Safety.FLAG_META[f];
       return m ? m.short : f;
     });
-    const hasAllergiesOrAlerts = Boolean((hdr.allergies || "").trim()) || activeFlags.length > 0;
 
+    // Clean PDF Rule: Hide Allergies/NKDA banner completely when allergies field is blank (unless explicit safety alerts exist)
     let allergyBannerHtml = "";
-    if (hasAllergiesOrAlerts) {
+    if (allergiesText && activeFlags.length > 0) {
       allergyBannerHtml =
         '<div class="rxp-allergy-banner">' +
-        "⚠️ ALLERGIES &amp; CLINICAL ALERTS (READ BEFORE DISPENSING): " +
-        (hdr.allergies ? "Allergies: " + esc(hdr.allergies) : "No drug allergies stated") +
-        (activeFlags.length ? " | Patient Alerts: " + esc(activeFlags.join(", ")) : "") +
+        "⚠️ ALLERGIES: " + esc(allergiesText) +
+        " | CLINICAL ALERTS: " + esc(activeFlags.join(", ")) +
         "</div>";
-    } else {
+    } else if (allergiesText) {
       allergyBannerHtml =
-        '<div class="rxp-allergy-banner clear">✅ ALLERGIES: No Known Drug Allergies (NKDA) reported</div>';
+        '<div class="rxp-allergy-banner">' +
+        "⚠️ ALLERGIES (READ BEFORE DISPENSING): " + esc(allergiesText) +
+        "</div>";
+    } else if (activeFlags.length > 0) {
+      allergyBannerHtml =
+        '<div class="rxp-allergy-banner">' +
+        "⚠️ CLINICAL ALERTS: " + esc(activeFlags.join(", ")) +
+        "</div>";
     }
 
     const rowsHtml = items.length
       ? items.map((item, idx) => {
           const drug = drugsMap[item.drug_id];
-          const gen = drug ? drug.generic_name : item.drug_id;
+          const gen = drug ? drug.generic_name : (item.generic_name || item.brand || "");
           const brand = item.brand || gen;
           const prioBadge = item.priority && item.priority !== "routine"
             ? " [" + String(item.priority).toUpperCase() + "]"
             : "";
+          const subLine = (gen && gen.toLowerCase() !== brand.toLowerCase() ? gen : "") +
+            (item.form ? ((gen && gen.toLowerCase() !== brand.toLowerCase()) ? " • " : "") + item.form : "");
           return (
             "<tr>" +
             "<td><strong>" + (idx + 1) + "</strong></td>" +
             "<td><strong>" + esc(brand) + "</strong>" + esc(prioBadge) +
-            '<br><span style="color:#4b5563;font-size:8.5pt;">' + esc(gen) + (item.form ? " • " + esc(item.form) : "") + "</span></td>" +
+            (subLine ? '<br><span style="color:#4b5563;font-size:8.5pt;">' + esc(subLine) + "</span>" : "") + "</td>" +
             "<td>" + esc(formatTimingSummary(item)) + "</td>" +
             '<td dir="rtl" style="text-align:right;font-weight:700;">' + esc(item.patient_instruction || "حسب إرشادات الطبيب") + "</td>" +
             "</tr>"
@@ -214,29 +225,121 @@
     return true;
   }
 
+  // Direct print of the Unified Paper Rx Sheet from any verified disease page
+  function printUnifiedRxSheet(diseaseId, state) {
+    const container = global.document.getElementById("rxPrintContainer");
+    const dis = state && state.bundle && state.bundle.diseases && state.bundle.diseases[diseaseId];
+    const Renderers = ClinicOS.Renderers;
+    if (!container || !dis || !Renderers || typeof Renderers.renderUnifiedRxSheetPrintHtml !== "function") {
+      return false;
+    }
+    container.innerHTML = Renderers.renderUnifiedRxSheetPrintHtml(dis, state);
+    global.print();
+    return true;
+  }
+
+  // Live Autocomplete Suggestions for adding drugs inside Rx Builder (Verified first -> 27k EG Market -> Custom)
+  function renderRxAddSuggestions(rawQuery, state) {
+    const q = String(rawQuery || "").trim();
+    const drugsMap = (state && state.bundle && state.bundle.drugs) || {};
+    const normQ = Search ? Search.normalizeText(q) : q.toLowerCase();
+
+    const verifiedList = Object.values(drugsMap);
+    let verifiedHits = [];
+    if (!normQ) {
+      verifiedHits = verifiedList.slice(0, 8);
+    } else {
+      const toks = normQ.split(" ").filter(Boolean);
+      verifiedHits = verifiedList.filter((d) => {
+        const blob = Search
+          ? Search.normalizeText(
+              [d.generic_name, d.arabic_name, d.drug_class, (d.egyptian_brands || []).map((b) => b.name + " " + (b.arabic || "")).join(" ")].join(" ")
+            )
+          : String(d.generic_name || "").toLowerCase();
+        for (let t = 0; t < toks.length; t++) {
+          if (!blob.includes(toks[t])) return false;
+        }
+        return true;
+      }).slice(0, 6);
+    }
+
+    const marketHits = normQ.length >= 2 && MarketDB && MarketDB.isReady()
+      ? MarketDB.search(q, { limit: 8 })
+      : [];
+
+    let html = "";
+
+    if (verifiedHits.length) {
+      html += '<div class="suggest-group-hdr">' + (normQ ? "✅ VERIFIED CLINICAL CARDS (AUTO-FILLS DOSES)" : "✅ QUICK-ADD VERIFIED DRUGS") + "</div>";
+      verifiedHits.forEach((d) => {
+        const brand = d.egyptian_brands && d.egyptian_brands[0] ? d.egyptian_brands[0].name : "";
+        html +=
+          '<button type="button" class="suggest-item" data-rx-pick-drug="' + esc(d.id) + '">' +
+          '<div class="suggest-main">' +
+          '<div class="suggest-title-line"><span class="badge safe sm">✅ VERIFIED</span><strong class="suggest-title">' + esc(d.generic_name) + (brand ? " (" + esc(brand) + ")" : "") + "</strong></div>" +
+          (d.arabic_name ? '<div class="suggest-ar" dir="rtl">' + esc(d.arabic_name) + "</div>" : "") +
+          "</div>" +
+          '<div class="suggest-meta">+ Add</div>' +
+          "</button>";
+      });
+    }
+
+    if (marketHits.length) {
+      html += '<div class="suggest-group-hdr">🇪🇬 EGYPTIAN MARKET (27,617 PRODUCTS)</div>';
+      marketHits.forEach((m) => {
+        const hasCard = Boolean(m.linkedDrugId && drugsMap[m.linkedDrugId]);
+        html +=
+          '<button type="button" class="suggest-item" data-rx-pick-market="' + esc(m.id) + '">' +
+          '<div class="suggest-main">' +
+          '<div class="suggest-title-line"><span class="badge ' + (hasCard ? "safe" : "market") + ' sm">' + (hasCard ? "🇪🇬 + ✅" : "🇪🇬 EG") + '</span><strong class="suggest-title" dir="auto">' + esc(m.name) + "</strong></div>" +
+          '<div class="suggest-sub">' + esc(m.active || "Egyptian Market") + (m.form ? " • " + esc(m.form) : "") + "</div>" +
+          "</div>" +
+          '<div class="suggest-meta">' + (m.price ? esc(m.price) + " EGP" : "+ Add") + "</div>" +
+          "</button>";
+      });
+    }
+
+    if (q) {
+      html += '<button type="button" class="suggest-footer-btn" data-rx-pick-custom="' + esc(q) + '">✏️ أضف "' + esc(q) + '" كصنف يدوي للروشتة (+ Add Custom)</button>';
+    } else if (!verifiedHits.length) {
+      html += '<div class="suggest-empty">اكتب اسم الدواء أو المادة الفعالة (إنجليزي أو عربي)...</div>';
+    }
+
+    return html;
+  }
+
+  function hasAnyEncounterData(state) {
+    if (state.rxScratchpad && state.rxScratchpad.length > 0) return true;
+    const hdr = state.rxHeader || {};
+    return Boolean(
+      (hdr.patientName || "").trim() ||
+      (hdr.patientAge || "").trim() ||
+      (hdr.patientGender || "").trim() ||
+      (hdr.allergies || "").trim() ||
+      (hdr.diagnosis || "").trim() ||
+      (hdr.requestedLabs || "").trim() ||
+      (hdr.followUpNote || "").trim()
+    );
+  }
+
   function renderRxBuilderPanel(state) {
     const drugsMap = (state.bundle && state.bundle.drugs) || {};
-    const drugsList = Object.values(drugsMap);
     const items = state.rxScratchpad || [];
     const hdr = state.rxHeader || {};
     const profile = state.clinicProfile || {};
     const audit = Safety.auditPrescription(items, drugsMap, state.safetyFlags, state.childWeightKg);
-
-    const drugOptions = drugsList.map((d) => {
-      const b = d.egyptian_brands && d.egyptian_brands[0] ? " (" + d.egyptian_brands[0].name + ")" : "";
-      return '<option value="' + esc(d.id) + '">' + esc(d.generic_name + b) + "</option>";
-    }).join("");
+    const canClear = hasAnyEncounterData(state);
 
     let html = '<div class="card" style="margin-bottom:16px;">';
     html += '<div class="rx-step-top" style="margin-bottom:10px;">';
     html += '<div><h3 style="margin:0;">🧾 Encounter Rx Builder &amp; Safety Auditor</h3>' +
-      '<div class="muted" style="font-size:0.8rem;">Ordered DosageInstructions • DUPLICATE / DOSEDURH / 9-Flag Safety Audit • Print / PDF</div></div>';
+      '<div class="muted" style="font-size:0.8rem;">Live search (Verified + 27k EG Market) • DUPLICATE / DOSEDURH / 9-Flag Safety Audit • Clean Print / PDF</div></div>';
     html += '<div class="badge-row">' +
       '<button type="button" class="btn-primary sm" id="btnPrintRx">🖨️ Print / Save PDF</button>' +
-      (items.length ? '<button type="button" class="btn-outline sm" id="btnClearScratchpad">Clear Rx</button>' : "") +
+      (canClear ? '<button type="button" class="btn-outline sm" id="btnClearScratchpad" style="color:var(--danger);border-color:var(--danger);">🧹 Clear Rx</button>' : "") +
       "</div></div>";
 
-    html += '<details style="margin-bottom:12px;"><summary class="muted" style="cursor:pointer;font-size:0.8rem;font-weight:700;">⚙️ Clinic Header Profile (for Print/PDF)</summary>';
+    html += '<details style="margin-bottom:12px;"><summary class="muted" style="cursor:pointer;font-size:0.8rem;font-weight:700;">⚙️ Clinic Header Profile (محفوظة دائماً في الطباعة — لا تُمسح مع Clear Rx)</summary>';
     html += '<div class="form-grid" style="margin-top:8px;">' +
       '<div class="field"><label>Clinic Name</label><input type="text" data-clinic-field="clinicName" value="' + esc(profile.clinicName) + '"></div>' +
       '<div class="field"><label>Doctor Name</label><input type="text" data-clinic-field="doctorName" placeholder="e.g., Dr. Ahmed" value="' + esc(profile.doctorName) + '"></div>' +
@@ -248,14 +351,16 @@
       '<div class="field"><label>Patient Name</label><input type="text" dir="auto" data-rx-header="patientName" placeholder="اسم المريض (اختياري)" value="' + esc(hdr.patientName) + '"></div>' +
       '<div class="field"><label>Age</label><input type="text" data-rx-header="patientAge" placeholder="e.g., 10y / 62y" value="' + esc(hdr.patientAge) + '"></div>' +
       '<div class="field"><label>Diagnosis</label><input type="text" dir="auto" data-rx-header="diagnosis" placeholder="التشخيص" value="' + esc(hdr.diagnosis) + '"></div>' +
-      '<div class="field"><label style="color:var(--danger);">⚠️ Allergies (Printed ABOVE Drugs)</label><input type="text" dir="auto" data-rx-header="allergies" placeholder="NKDA or Penicillin / NSAIDs..." value="' + esc(hdr.allergies) + '"></div>' +
+      '<div class="field"><label style="color:var(--danger);">⚠️ Allergies (Optional — Hidden if Empty)</label><input type="text" dir="auto" data-rx-header="allergies" placeholder="اتركها فارغة لإخفاء البرواز في الـ PDF..." value="' + esc(hdr.allergies) + '"></div>' +
       "</div>";
 
-    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
-      '<select id="rxAddSelect" style="flex:1;min-width:210px;background:var(--bg2);color:var(--txt);border:1px solid var(--border);border-radius:9px;padding:9px;">' +
-      '<option value="">-- Add verified drug to Rx (auto-fills form &amp; route defaults) --</option>' + drugOptions +
-      "</select>" +
-      '<button type="button" class="btn-primary sm" id="btnAddSelectedToRx">+ Add Drug</button>' +
+    // LIVE AUTOCOMPLETE ADD-DRUG BOX (Replaces static dropdown — supports Verified + 27k EG Market + Custom!)
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">' +
+      '<div class="rx-add-search-wrap" id="rxAddSearchWrap">' +
+      '<input type="search" id="rxDrugSearchInput" class="search-input" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" style="padding:9px 12px;" placeholder="🔍 ابحث لإضافة دواء للروشتة (موثّق بجرعته أو من الـ 27 ألف دواء مصري) — يمكنك إضافة عدة أدوية متتالية...">' +
+      '<div id="rxAddSuggestMenu" class="rx-add-suggest-menu hidden" role="listbox"></div>' +
+      "</div>" +
+      '<button type="button" class="btn-outline sm" id="btnAddCustomRx">✏️ + Custom</button>' +
       "</div>";
 
     if (items.length) {
@@ -283,20 +388,31 @@
     }
 
     if (!items.length) {
-      html += '<p class="muted" style="font-size:0.86rem;">No medications in the Rx Builder yet. Add drugs above, click <strong>+ Rx</strong> on any drug card, or click <strong>📋 Apply Protocol to Rx</strong> inside any disease page.</p>';
+      html += '<p class="muted" style="font-size:0.86rem;">No medications in the Rx Builder yet. Search &amp; add drugs above, click <strong>+ Rx</strong> on any drug card, or click <strong>📋 Apply Protocol to Rx</strong> inside any disease page.</p>';
     } else {
       const issueUids = new Set(audit.issues.filter((i) => i.uid).map((i) => i.uid));
       items.forEach((item, idx) => {
         const drug = drugsMap[item.drug_id];
-        const gen = drug ? drug.generic_name : item.drug_id;
+        const gen = drug ? drug.generic_name : (item.generic_name || item.brand || item.drug_id);
         const hasIss = issueUids.has(item.uid);
+
+        let titlePillHtml = "";
+        if (drug) {
+          titlePillHtml = '<button type="button" class="drug-link-pill" data-open-drug="' + esc(item.drug_id) + '">💊 ' + esc(item.brand || gen) + "</button>" +
+            '<span class="muted" style="font-size:0.8rem;">' + esc(gen) + "</span>";
+        } else if (item.is_market && item.market_id) {
+          titlePillHtml = '<button type="button" class="active-link-pill market" data-open-market-drug="' + esc(item.market_id) + '">🇪🇬 ' + esc(item.brand || gen) + " ↗</button>" +
+            '<span class="badge market">Manual Dose</span>' +
+            (item.generic_name ? '<span class="muted" style="font-size:0.78rem;">' + esc(item.generic_name) + "</span>" : "");
+        } else {
+          titlePillHtml = '<span class="badge">✏️ CUSTOM</span><strong>' + esc(item.brand || gen) + "</strong>";
+        }
 
         html += '<div class="rx-line-card' + (hasIss ? " has-issue" : "") + '">';
         html += '<div class="rx-step-top" style="margin-bottom:8px;">' +
           '<div class="badge-row">' +
           '<span class="badge drug">#' + (idx + 1) + "</span>" +
-          '<button type="button" class="drug-link-pill" data-open-drug="' + esc(item.drug_id) + '">💊 ' + esc(item.brand || gen) + "</button>" +
-          '<span class="muted" style="font-size:0.8rem;">' + esc(gen) + "</span>" +
+          titlePillHtml +
           "</div>" +
           '<div class="badge-row">' +
           '<button type="button" class="btn-outline sm" data-move-rx="' + esc(item.uid) + '" data-move-dir="up"' + (idx === 0 ? " disabled" : "") + ">↑</button>" +
@@ -352,6 +468,8 @@
     formatTimingSummary: formatTimingSummary,
     buildPrintHtml: buildPrintHtml,
     printPrescription: printPrescription,
+    printUnifiedRxSheet: printUnifiedRxSheet,
+    renderRxAddSuggestions: renderRxAddSuggestions,
     renderRxBuilderPanel: renderRxBuilderPanel
   };
 })(window);

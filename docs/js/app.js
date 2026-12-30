@@ -1,19 +1,22 @@
-/* Clinic OS v2.0 Main Controller, Offline Hash Router, IndexedDB Sync & Event Orchestrator */
+/* Clinic OS v2.3 Main Controller, Live Autocomplete, SA STG Compendium, Active Links & Offline Sync */
 (function (global) {
   "use strict";
 
   const ClinicOS = (global.ClinicOS = global.ClinicOS || {});
   const Store = ClinicOS.Store;
+  const Search = ClinicOS.Search;
   const Renderers = ClinicOS.Renderers;
   const Calculators = ClinicOS.Calculators;
   const Safety = ClinicOS.Safety;
   const MarketDB = ClinicOS.MarketDB;
+  const STGDb = ClinicOS.STGDb;
   const DrugImages = ClinicOS.DrugImages;
   const RxBuilder = ClinicOS.RxBuilder;
 
   let toastTimer = null;
   let searchDebounce = null;
   let rxEditRefreshTimer = null;
+  let suggestState = { items: [], activeIdx: -1 };
 
   function $(id) {
     return global.document.getElementById(id);
@@ -37,8 +40,82 @@
     return { page: parts[0] || "home", id: parts[1] ? decodeURIComponent(parts[1]) : null };
   }
 
+  function closeSuggestMenu() {
+    const menu = $("searchSuggestMenu");
+    const inp = $("globalSearch");
+    if (menu) menu.classList.add("hidden");
+    if (inp) inp.setAttribute("aria-expanded", "false");
+    suggestState = { items: [], activeIdx: -1 };
+  }
+
+  function openSuggestMenu(query) {
+    const menu = $("searchSuggestMenu");
+    const inp = $("globalSearch");
+    if (!menu || !Search || typeof Search.getAutocompleteSuggestions !== "function") return;
+    const clean = String(query || "").trim();
+    if (!clean) {
+      closeSuggestMenu();
+      return;
+    }
+    const res = Search.getAutocompleteSuggestions(clean, Store.state.bundle);
+    suggestState = { items: res.items || [], activeIdx: -1 };
+    menu.innerHTML = Renderers.renderAutocompleteDropdown(res, -1);
+    menu.classList.remove("hidden");
+    if (inp) inp.setAttribute("aria-expanded", "true");
+  }
+
+  function highlightSuggestIndex(newIdx) {
+    const menu = $("searchSuggestMenu");
+    if (!menu || !suggestState.items.length) return;
+    const total = suggestState.items.length;
+    const idx = ((newIdx % total) + total) % total;
+    suggestState.activeIdx = idx;
+    menu.querySelectorAll(".suggest-item").forEach((el, i) => {
+      const active = i === idx;
+      el.classList.toggle("highlighted", active);
+      el.setAttribute("aria-selected", active ? "true" : "false");
+      if (active && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function commitGlobalSearch(rawVal) {
+    const q = String(rawVal !== undefined ? rawVal : (($("globalSearch") && $("globalSearch").value) || "")).trim();
+    closeSuggestMenu();
+    Store.state.searchQuery = q;
+    const clr = $("btnClearSearch");
+    if (clr) clr.classList.toggle("hidden", !q);
+    renderApp();
+  }
+
+  function selectSuggestItem(kind, id) {
+    closeSuggestMenu();
+    const inp = $("globalSearch");
+    const clr = $("btnClearSearch");
+    if (inp) inp.value = "";
+    if (clr) clr.classList.add("hidden");
+    const wasSearchPage = Boolean(Store.state.searchQuery);
+    Store.state.searchQuery = "";
+
+    if (kind === "drug") {
+      if (wasSearchPage) renderApp();
+      openDrugDrawer(id);
+    } else if (kind === "market") {
+      if (wasSearchPage) renderApp();
+      openMarketDrugDrawer(id);
+    } else if (kind === "stg") {
+      closeDrugDrawer();
+      navigate("stg/" + encodeURIComponent(id));
+    } else if (kind === "disease" || kind === "pearl" || kind === "case") {
+      closeDrugDrawer();
+      navigate(kind + "/" + encodeURIComponent(id));
+    }
+  }
+
   function navigate(route) {
     const targetHash = "#" + route.replace(/^#/, "");
+    closeSuggestMenu();
     if (Store.state.searchQuery) {
       Store.state.searchQuery = "";
       const inp = $("globalSearch");
@@ -56,24 +133,25 @@
   function syncChrome(state) {
     const counts = (state.bundle && state.bundle.meta && state.bundle.meta.counts) || {};
     const rmStats = (state.bundle && state.bundle.roadmap && state.bundle.roadmap.stats) || {};
+    const stgGen = (state.stgStatus && state.stgStatus.generalCount) || counts.stg_general_diseases || 0;
+    const totalDiseasesDisplay = stgGen ? ((counts.diseases || 0) + stgGen).toLocaleString() : (counts.diseases || 0);
     const setTxt = (id, val) => { const el = $(id); if (el) el.textContent = String(val); };
 
-    setTxt("cntDiseases", counts.diseases || 0);
+    setTxt("cntDiseases", totalDiseasesDisplay);
     setTxt("cntDrugs", counts.drugs || 0);
-    setTxt("cntCases", counts.cases || 0);
     setTxt("cntPearls", counts.pearls || 0);
     setTxt("cntRoadmap", rmStats.diseases_total || counts.roadmap_diseases_total || 0);
     setTxt("cntScratchpad", state.rxScratchpad.length);
-    setTxt("cntNotes", state.notes.length);
+    setTxt("cntNotes", (state.notes ? state.notes.length : 0) + (counts.cases || 0));
 
     const ver = state.bundle && state.bundle.meta && state.bundle.meta.bundle_hash
-      ? "v" + (state.bundle.meta.schema_version || "2.0") + " #" + String(state.bundle.meta.bundle_hash).slice(0, 5)
-      : "v2.0";
+      ? "v" + (state.bundle.meta.schema_version || "2.3") + " #" + String(state.bundle.meta.bundle_hash).slice(0, 5)
+      : "v2.3";
     setTxt("sbBundleVersion", ver);
 
     const route = parseRoute();
-    const topRoute = route.page === "disease" ? "diseases"
-      : route.page === "case" ? "cases"
+    const topRoute = (route.page === "disease" || route.page === "stg") ? "diseases"
+      : (route.page === "case" || route.page === "cases") ? "notes"
       : route.page === "pearl" ? "pearls"
       : route.page;
 
@@ -180,6 +258,7 @@
     Store.state.activeDrawerDrugId = drugId;
     Store.state.activeMarketItem = null;
     Store.state.activeAtlasItem = null;
+    Store.state.activeIngredientDrawer = null;
     Store.trackRecent("drug", drugId, drug.generic_name);
 
     const eyebrow = $("drawerEyebrow");
@@ -207,6 +286,7 @@
     Store.state.activeDrawerDrugId = null;
     Store.state.activeMarketItem = item;
     Store.state.activeAtlasItem = null;
+    Store.state.activeIngredientDrawer = null;
 
     const eyebrow = $("drawerEyebrow");
     const titleEl = $("drawerTitle");
@@ -217,11 +297,42 @@
 
     if (eyebrow) eyebrow.textContent = "🇪🇬 EGYPTIAN MARKET DIRECTORY (NO DOSES)";
     if (titleEl) titleEl.textContent = item.name;
-    if (addBtn) addBtn.classList.add("hidden");
+    if (addBtn) addBtn.classList.remove("hidden");
     if (bodyEl) bodyEl.innerHTML = Renderers.renderMarketDrugDrawerContent(item, Store.state);
     if (drawer) drawer.classList.remove("hidden");
     if (backdrop) backdrop.classList.remove("hidden");
     hydrateActiveDrawerPhoto();
+  }
+
+  function openActiveIngredientDrawer(activeName) {
+    const clean = String(activeName || "").trim();
+    if (!clean) return;
+
+    // If this active ingredient already has a Verified Clinical Card, open it immediately!
+    const linkedId = MarketDB ? MarketDB.findLinkedClinicalDrugId(clean) : null;
+    if (linkedId && Store.state.bundle && Store.state.bundle.drugs && Store.state.bundle.drugs[linkedId]) {
+      openDrugDrawer(linkedId);
+      return;
+    }
+
+    Store.state.activeDrawerDrugId = null;
+    Store.state.activeMarketItem = null;
+    Store.state.activeAtlasItem = null;
+    Store.state.activeIngredientDrawer = clean;
+
+    const eyebrow = $("drawerEyebrow");
+    const titleEl = $("drawerTitle");
+    const bodyEl = $("drawerBody");
+    const addBtn = $("btnAddDrawerToRx");
+    const drawer = $("drugDrawer");
+    const backdrop = $("drawerBackdrop");
+
+    if (eyebrow) eyebrow.textContent = "🔬 ACTIVE INGREDIENT — EGYPTIAN ALTERNATIVES";
+    if (titleEl) titleEl.textContent = clean;
+    if (addBtn) addBtn.classList.add("hidden");
+    if (bodyEl) bodyEl.innerHTML = Renderers.renderActiveIngredientDrawerContent(clean, Store.state);
+    if (drawer) drawer.classList.remove("hidden");
+    if (backdrop) backdrop.classList.remove("hidden");
   }
 
   function openAtlasDrawer(atlasId) {
@@ -233,6 +344,7 @@
     Store.state.activeDrawerDrugId = null;
     Store.state.activeMarketItem = null;
     Store.state.activeAtlasItem = item;
+    Store.state.activeIngredientDrawer = null;
 
     const eyebrow = $("drawerEyebrow");
     const titleEl = $("drawerTitle");
@@ -253,10 +365,25 @@
     Store.state.activeDrawerDrugId = null;
     Store.state.activeMarketItem = null;
     Store.state.activeAtlasItem = null;
+    Store.state.activeIngredientDrawer = null;
     const drawer = $("drugDrawer");
     const backdrop = $("drawerBackdrop");
     if (drawer) drawer.classList.add("hidden");
     if (backdrop) backdrop.classList.add("hidden");
+  }
+
+  function bindDiseasesInteractions() {
+    const stgInp = $("stgDiseaseFilterInput");
+    if (stgInp) {
+      stgInp.addEventListener("input", () => {
+        Store.state.uiFilters.stgQuery = stgInp.value;
+        Store.state.uiFilters.stgLimit = 36;
+        const container = $("stgListContainer");
+        if (container) {
+          container.innerHTML = Renderers.renderStgListBody(Store.state);
+        }
+      });
+    }
   }
 
   function bindToolsInteractions() {
@@ -415,24 +542,47 @@
       if (el) el.addEventListener("input", updateBmiCalc);
     });
 
-    // 4. Rx Builder Actions
-    const btnAddSel = $("btnAddSelectedToRx");
-    if (btnAddSel) {
-      btnAddSel.addEventListener("click", () => {
-        const sel = $("rxAddSelect");
-        if (!sel || !sel.value) {
-          showToast("Select a drug first.");
-          return;
+    // 4. Rx Builder Live Autocomplete Search Box (Verified + 27k EG Market + Custom)
+    const rxSearchInp = $("rxDrugSearchInput");
+    const rxSuggestMenu = $("rxAddSuggestMenu");
+    if (rxSearchInp && rxSuggestMenu && RxBuilder) {
+      const renderRxMenu = () => {
+        rxSuggestMenu.innerHTML = RxBuilder.renderRxAddSuggestions(rxSearchInp.value, Store.state);
+        rxSuggestMenu.classList.remove("hidden");
+      };
+      rxSearchInp.addEventListener("focus", renderRxMenu);
+      rxSearchInp.addEventListener("input", renderRxMenu);
+      rxSearchInp.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          rxSuggestMenu.classList.add("hidden");
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          const firstBtn = rxSuggestMenu.querySelector(".suggest-item, .suggest-footer-btn");
+          if (firstBtn) firstBtn.click();
         }
-        Store.addToScratchpad(sel.value);
-        showToast("Added to Rx Builder.");
       });
     }
+
+    const btnAddCustom = $("btnAddCustomRx");
+    if (btnAddCustom) {
+      btnAddCustom.addEventListener("click", () => {
+        const inp = $("rxDrugSearchInput");
+        const val = inp ? inp.value.trim() : "";
+        if (!val) {
+          showToast("اكتب اسم الصنف في مربع البحث أولاً.");
+          if (inp) inp.focus();
+          return;
+        }
+        Store.addCustomDrugToScratchpad(val);
+        showToast("✏️ Added '" + val + "' to Rx Builder.");
+      });
+    }
+
     const btnClearRx = $("btnClearScratchpad");
     if (btnClearRx) {
       btnClearRx.addEventListener("click", () => {
         Store.clearScratchpad();
-        showToast("Rx Builder cleared.");
+        showToast("🧹 تم مسح الروشتة وبيانات الزيارة (ترويسة العيادة محفوظة).");
       });
     }
     const btnPrintRx = $("btnPrintRx");
@@ -467,7 +617,6 @@
           const patch = {};
           patch[field] = inp.value;
           Store.updateScratchpadItem(uid, patch);
-          // Re-run audit cleanly when duration/dose/route/frequency changes after short pause
           if (field === "duration_value" || field === "dose_value" || field === "route" || field === "frequency") {
             if (rxEditRefreshTimer) global.clearTimeout(rxEditRefreshTimer);
             rxEditRefreshTimer = global.setTimeout(() => {
@@ -598,6 +747,14 @@
       return;
     }
 
+    // Avoid hijacking active typing when background IndexedDB hydration finishes
+    const activeEl = global.document.activeElement;
+    const isTypingInForm = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+    if ((reason === "market_status" || reason === "stg_status" || reason === "atlas_status") && isTypingInForm) {
+      syncChrome(Store.state);
+      return;
+    }
+
     const state = Store.state;
     syncChrome(state);
 
@@ -610,8 +767,15 @@
       const route = parseRoute();
       if (route.page === "diseases") {
         main.innerHTML = Renderers.renderDiseasesList(state);
+        bindDiseasesInteractions();
       } else if (route.page === "disease" && route.id) {
+        const d = state.bundle && state.bundle.diseases && state.bundle.diseases[route.id];
+        if (d) Store.trackRecent("disease", d.id, d.title_en);
         main.innerHTML = Renderers.renderDiseaseDetail(route.id, state);
+      } else if (route.page === "stg" && route.id) {
+        const s = STGDb && STGDb.isReady() ? STGDb.getById(route.id) : null;
+        if (s) Store.trackRecent("stg", s.id, s.title);
+        main.innerHTML = Renderers.renderStgDiseaseDetail(route.id, state);
       } else if (route.page === "drugs") {
         main.innerHTML = Renderers.renderDrugsList(state);
         bindDrugsInteractions();
@@ -619,7 +783,10 @@
         main.innerHTML = Renderers.renderRoadmap(state);
         bindRoadmapInteractions();
       } else if (route.page === "cases") {
-        main.innerHTML = Renderers.renderCasesList(state);
+        // Legacy #cases route seamlessly opens the Cases sub-tab inside Notes
+        Store.state.uiFilters.notesTab = "cases";
+        main.innerHTML = Renderers.renderNotes(state);
+        bindNotesInteractions();
       } else if (route.page === "case" && route.id) {
         main.innerHTML = Renderers.renderCaseDetail(route.id, state);
       } else if (route.page === "pearls") {
@@ -643,6 +810,17 @@
         bodyEl.innerHTML = Renderers.renderDrugDrawerContent(state.activeDrawerDrugId, state);
         hydrateActiveDrawerPhoto();
       }
+    } else if (state.activeMarketItem) {
+      const bodyEl = $("drawerBody");
+      if (bodyEl) {
+        bodyEl.innerHTML = Renderers.renderMarketDrugDrawerContent(state.activeMarketItem, state);
+        hydrateActiveDrawerPhoto();
+      }
+    } else if (state.activeIngredientDrawer) {
+      const bodyEl = $("drawerBody");
+      if (bodyEl) {
+        bodyEl.innerHTML = Renderers.renderActiveIngredientDrawerContent(state.activeIngredientDrawer, state);
+      }
     }
   }
 
@@ -655,11 +833,75 @@
 
   function setupEventDelegation() {
     global.document.addEventListener("click", (e) => {
+      // Dismiss floating autocomplete menus when clicking outside them
+      if (!e.target.closest("#searchShell")) {
+        closeSuggestMenu();
+      }
+      if (!e.target.closest("#rxAddSearchWrap")) {
+        const rxMenu = $("rxAddSuggestMenu");
+        if (rxMenu) rxMenu.classList.add("hidden");
+      }
+
       const target = e.target.closest(
-        "button, [data-route], [data-open-drug], [data-open-market-drug], [data-open-atlas], [data-open-record], [data-flag], [data-jump-to], [data-apply-protocol], [data-swap-rx], [data-move-rx], [data-select-family]"
+        "button, [data-route], [data-open-drug], [data-open-market-drug], [data-open-active], [data-open-atlas], [data-open-record], [data-open-stg-disease], [data-suggest-kind], [data-commit-search], [data-rx-pick-drug], [data-rx-pick-market], [data-rx-pick-custom], [data-flag], [data-jump-to], [data-apply-protocol], [data-print-rx-sheet], [data-copy-rx-sheet], [data-swap-rx], [data-move-rx], [data-select-family], [data-notes-tab]"
       );
       if (!target) return;
 
+      // Live Global Autocomplete Pick
+      const sugKind = target.getAttribute("data-suggest-kind");
+      const sugId = target.getAttribute("data-suggest-id");
+      if (sugKind && sugId) {
+        e.stopPropagation();
+        selectSuggestItem(sugKind, sugId);
+        return;
+      }
+      if (target.hasAttribute("data-commit-search")) {
+        e.stopPropagation();
+        commitGlobalSearch();
+        return;
+      }
+
+      // Live Rx Builder Autocomplete Pick
+      const pickDrugId = target.getAttribute("data-rx-pick-drug");
+      if (pickDrugId) {
+        e.stopPropagation();
+        Store.addToScratchpad(pickDrugId);
+        showToast("✅ Added verified drug to Rx Builder.");
+        const rxInp = $("rxDrugSearchInput");
+        if (rxInp) rxInp.focus();
+        return;
+      }
+      const pickMarketId = target.getAttribute("data-rx-pick-market");
+      if (pickMarketId) {
+        e.stopPropagation();
+        const mItem = MarketDB ? MarketDB.getById(pickMarketId) : null;
+        if (mItem && Store.addMarketDrugToScratchpad(mItem)) {
+          showToast("🇪🇬 Added " + mItem.name + " to Rx Builder.");
+        }
+        const rxInp = $("rxDrugSearchInput");
+        if (rxInp) rxInp.focus();
+        return;
+      }
+      const pickCustom = target.getAttribute("data-rx-pick-custom");
+      if (pickCustom) {
+        e.stopPropagation();
+        if (Store.addCustomDrugToScratchpad(pickCustom)) {
+          showToast("✏️ Added '" + pickCustom + "' to Rx Builder.");
+        }
+        const rxInp = $("rxDrugSearchInput");
+        if (rxInp) rxInp.focus();
+        return;
+      }
+
+      // Clickable Active Ingredient
+      const activeName = target.getAttribute("data-open-active");
+      if (activeName) {
+        e.stopPropagation();
+        openActiveIngredientDrawer(activeName);
+        return;
+      }
+
+      // Open Verified Clinical Drug Card Drawer
       const drugId = target.getAttribute("data-open-drug");
       if (drugId) {
         e.stopPropagation();
@@ -667,6 +909,7 @@
         return;
       }
 
+      // Open Egyptian Market Product Drawer
       const marketId = target.getAttribute("data-open-market-drug");
       if (marketId) {
         e.stopPropagation();
@@ -674,6 +917,16 @@
         return;
       }
 
+      // Open SA STG Disease Detail Page
+      const stgId = target.getAttribute("data-open-stg-disease");
+      if (stgId) {
+        e.stopPropagation();
+        closeDrugDrawer();
+        navigate("stg/" + encodeURIComponent(stgId));
+        return;
+      }
+
+      // Open Visual Atlas Photo Drawer
       const atlasId = target.getAttribute("data-open-atlas");
       if (atlasId) {
         e.stopPropagation();
@@ -691,6 +944,84 @@
         Store.state.searchQuery = atlasSearchQ;
         Store.state.uiFilters.searchType = "market";
         renderApp();
+        return;
+      }
+
+      // Unified Paper Rx Sheet Print & Copy
+      const printSheetDisId = target.getAttribute("data-print-rx-sheet");
+      if (printSheetDisId && RxBuilder) {
+        RxBuilder.printUnifiedRxSheet(printSheetDisId, Store.state);
+        return;
+      }
+      const copySheetDisId = target.getAttribute("data-copy-rx-sheet");
+      if (copySheetDisId) {
+        const dis = Store.state.bundle && Store.state.bundle.diseases && Store.state.bundle.diseases[copySheetDisId];
+        if (dis) {
+          const txt = Renderers.buildUnifiedRxSheetPlainText(dis, Store.state);
+          if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
+            global.navigator.clipboard.writeText(txt).then(() => showToast("📋 تم نسخ نص الروشتة بنجاح!"));
+          } else {
+            showToast("Clipboard unavailable — use Print / PDF.");
+          }
+        }
+        return;
+      }
+
+      // SA STG Disease Directory Filters
+      const stgLevel = target.getAttribute("data-stg-level");
+      if (stgLevel) {
+        Store.state.uiFilters.stgLevel = stgLevel;
+        Store.state.uiFilters.stgLimit = 36;
+        renderApp();
+        return;
+      }
+      const stgSpec = target.getAttribute("data-stg-specialty");
+      if (stgSpec) {
+        Store.state.uiFilters.stgSpecialty = stgSpec;
+        Store.state.uiFilters.stgLimit = 36;
+        renderApp();
+        return;
+      }
+      if (target.hasAttribute("data-toggle-stg-hiv")) {
+        Store.state.uiFilters.stgIncludeHivTb = !Store.state.uiFilters.stgIncludeHivTb;
+        if (!Store.state.uiFilters.stgIncludeHivTb && Store.state.uiFilters.stgSpecialty === "hiv_tb") {
+          Store.state.uiFilters.stgSpecialty = "all";
+        }
+        Store.state.uiFilters.stgLimit = 36;
+        renderApp();
+        return;
+      }
+      if (target.hasAttribute("data-reset-stg-filters")) {
+        Store.state.uiFilters.stgLevel = "all";
+        Store.state.uiFilters.stgSpecialty = "all";
+        Store.state.uiFilters.stgQuery = "";
+        Store.state.uiFilters.stgLimit = 36;
+        renderApp();
+        return;
+      }
+      const loadMoreStg = target.getAttribute("data-load-more-stg");
+      if (loadMoreStg) {
+        Store.state.uiFilters.stgLimit = (Store.state.uiFilters.stgLimit || 36) + (parseInt(loadMoreStg, 10) || 40);
+        const container = $("stgListContainer");
+        if (container) {
+          container.innerHTML = Renderers.renderStgListBody(Store.state);
+        } else {
+          renderApp();
+        }
+        return;
+      }
+
+      // Notes / Cases Sub-Tabs (set before data-route so back button from Case Detail lands on Cases tab!)
+      const notesTab = target.getAttribute("data-notes-tab");
+      if (notesTab) {
+        Store.state.uiFilters.notesTab = notesTab;
+        const routeAttr = target.getAttribute("data-route");
+        if (routeAttr) {
+          closeDrugDrawer();
+          navigate(routeAttr);
+        } else {
+          renderApp();
+        }
         return;
       }
 
@@ -712,6 +1043,7 @@
       const dSub = target.getAttribute("data-drug-subgroup");
       if (dSub) {
         Store.state.uiFilters.drugSubgroup = dSub;
+        Store.state.uiFilters.marketBrowseLimit = 24;
         renderApp();
         return;
       }
@@ -783,6 +1115,9 @@
           const brand = altDrug.egyptian_brands && altDrug.egyptian_brands[0] ? altDrug.egyptian_brands[0].name : altDrug.generic_name;
           Store.updateScratchpadItem(swapUid, {
             drug_id: swapToId,
+            is_market: false,
+            is_custom: false,
+            generic_name: altDrug.generic_name,
             brand: brand,
             form: def.form,
             dose_unit: def.dose_unit,
@@ -866,6 +1201,7 @@
       const dForm = target.getAttribute("data-drug-form");
       if (dForm) {
         Store.state.uiFilters.drugForm = dForm;
+        Store.state.uiFilters.marketBrowseLimit = 24;
         renderApp();
         return;
       }
@@ -916,6 +1252,7 @@
         return;
       }
       if (target.id === "btnExitSearchView") {
+        closeSuggestMenu();
         Store.state.searchQuery = "";
         const inp = $("globalSearch");
         if (inp) inp.value = "";
@@ -932,25 +1269,72 @@
       }
     });
 
+    // Global Search Bar — EGX Radar Live Autocomplete (keeps current page intact while typing!)
     const searchEl = $("globalSearch");
     const clearBtn = $("btnClearSearch");
     if (searchEl) {
       searchEl.addEventListener("input", () => {
         const val = searchEl.value;
-        if (clearBtn) clearBtn.classList.toggle("hidden", !val.trim());
+        const trimmed = val.trim();
+        if (clearBtn) clearBtn.classList.toggle("hidden", !trimmed);
         if (searchDebounce) global.clearTimeout(searchDebounce);
+
+        if (!trimmed) {
+          closeSuggestMenu();
+          if (Store.state.searchQuery) {
+            Store.state.searchQuery = "";
+            renderApp();
+          }
+          return;
+        }
+
         searchDebounce = global.setTimeout(() => {
-          Store.state.searchQuery = val;
-          renderApp();
-        }, 70);
+          openSuggestMenu(trimmed);
+        }, 60);
+      });
+
+      searchEl.addEventListener("focus", () => {
+        const trimmed = searchEl.value.trim();
+        if (trimmed && !Store.state.searchQuery) {
+          openSuggestMenu(trimmed);
+        }
+      });
+
+      searchEl.addEventListener("keydown", (e) => {
+        const menu = $("searchSuggestMenu");
+        const isOpen = menu && !menu.classList.contains("hidden");
+        if (e.key === "ArrowDown" && isOpen) {
+          e.preventDefault();
+          highlightSuggestIndex(suggestState.activeIdx + 1);
+        } else if (e.key === "ArrowUp" && isOpen) {
+          e.preventDefault();
+          highlightSuggestIndex(suggestState.activeIdx - 1);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (isOpen && suggestState.activeIdx >= 0 && suggestState.items[suggestState.activeIdx]) {
+            const picked = suggestState.items[suggestState.activeIdx];
+            selectSuggestItem(picked.kind, picked.id);
+          } else {
+            commitGlobalSearch(searchEl.value);
+          }
+        } else if (e.key === "Escape") {
+          if (isOpen) {
+            closeSuggestMenu();
+            searchEl.blur();
+          }
+        }
       });
     }
+
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
         if (searchEl) searchEl.value = "";
         clearBtn.classList.add("hidden");
-        Store.state.searchQuery = "";
-        renderApp();
+        closeSuggestMenu();
+        if (Store.state.searchQuery) {
+          Store.state.searchQuery = "";
+          renderApp();
+        }
       });
     }
 
@@ -967,7 +1351,10 @@
       $("btnAddDrawerToRx").addEventListener("click", () => {
         if (Store.state.activeDrawerDrugId) {
           Store.addToScratchpad(Store.state.activeDrawerDrugId);
-          showToast("Added to Rx Builder.");
+          showToast("✅ Added to Rx Builder.");
+        } else if (Store.state.activeMarketItem) {
+          Store.addMarketDrugToScratchpad(Store.state.activeMarketItem);
+          showToast("🇪🇬 Added " + Store.state.activeMarketItem.name + " to Rx Builder.");
         }
       });
     }
@@ -995,22 +1382,27 @@
         showToast("Downloading updated library...");
         const ok = await Store.loadBundle(true);
         if (ok) {
-          const mHash = Store.state.bundle && Store.state.bundle.meta && Store.state.bundle.meta.market
-            ? Store.state.bundle.meta.market.market_hash
-            : null;
+          const meta = (Store.state.bundle && Store.state.bundle.meta) || {};
+          const mHash = meta.market ? meta.market.market_hash : null;
+          const stgHash = meta.stg ? meta.stg.stg_hash : null;
           if (MarketDB) MarketDB.init(mHash, true);
+          if (STGDb) STGDb.init(stgHash, true);
           if (DrugImages) DrugImages.loadAtlas(true);
           if (global.navigator.serviceWorker && global.navigator.serviceWorker.controller) {
             global.navigator.serviceWorker.controller.postMessage({ type: "REFRESH_ALL" });
           }
-          showToast("Clinic OS v2.0 library updated!");
+          showToast("Clinic OS v2.3 library updated!");
         }
       });
     }
 
     global.document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && (Store.state.activeDrawerDrugId || Store.state.activeMarketItem || Store.state.activeAtlasItem)) {
-        closeDrugDrawer();
+      if (e.key === "Escape") {
+        if (Store.state.activeDrawerDrugId || Store.state.activeMarketItem || Store.state.activeAtlasItem || Store.state.activeIngredientDrawer) {
+          closeDrugDrawer();
+        } else {
+          closeSuggestMenu();
+        }
       } else if (e.key === "/" && global.document.activeElement.tagName !== "INPUT" && global.document.activeElement.tagName !== "TEXTAREA") {
         e.preventDefault();
         if (searchEl) searchEl.focus();
@@ -1035,12 +1427,15 @@
     await Store.loadBundle(false);
     renderApp();
 
-    // Hydrate 27,617 Egyptian Drug Market into offline IndexedDB in background
-    const mHash = Store.state.bundle && Store.state.bundle.meta && Store.state.bundle.meta.market
-      ? Store.state.bundle.meta.market.market_hash
-      : null;
+    // Hydrate 27,617 Egyptian Drug Market + 1,277 SA STG Disease Compendium + 327 Visual Atlas offline!
+    const meta = (Store.state.bundle && Store.state.bundle.meta) || {};
+    const mHash = meta.market ? meta.market.market_hash : null;
+    const stgHash = meta.stg ? meta.stg.stg_hash : null;
     if (MarketDB) {
       MarketDB.init(mHash, false);
+    }
+    if (STGDb) {
+      STGDb.init(stgHash, false);
     }
     if (DrugImages) {
       DrugImages.loadAtlas(false);
