@@ -527,7 +527,7 @@ prescription:
         self._seed_mini_catalog(catdir)
 
         bundle, meta = compile_bundle(cdir, odir, catalog_dir=catdir, strict_v2=True)
-        assert meta["schema_version"] == "2.0.0"
+        assert meta["schema_version"] == "2.3.0"
         assert meta["counts"]["drugs"] == 2
         assert meta["counts"]["diseases"] == 1
         assert meta["counts"]["market_drugs"] == 4
@@ -689,6 +689,78 @@ records:
         assert (odir / "visual_atlas.json").exists()
         assert (tmp_path / "docs" / "img" / "atlas" / "atlas_001.webp").read_bytes() == b"RIFFxxxxWEBP"
 
+
+    def test_sa_stg_diseases_unpack_and_meta(self, tmp_path: Path):
+        cdir = tmp_path / "content"
+        catdir = tmp_path / "catalog"
+        odir = tmp_path / "docs" / "data"
+        self._seed_mini_content(cdir)
+        self._seed_mini_catalog(catdir)
+
+        mini_stg = {
+            "meta": {
+                "source": "South Africa NDoH STG/EML Test",
+                "built_at": "2026-12-30",
+            },
+            "records": [
+                {
+                    "id": "sa_phc_17_1_1",
+                    "pub": "phc",
+                    "code": "17.1.1",
+                    "chapter_num": 17,
+                    "chapter_name": "Respiratory Conditions",
+                    "specialty": "respiratory",
+                    "is_hiv_tb": False,
+                    "title": "Acute Exacerbation of Asthma",
+                    "icd10": "J45",
+                    "sections": {"description": "Acute asthma.", "medicine_treatment": "Salbutamol"},
+                    "meds": [{"drug": "Salbutamol", "dose": "5mg", "route": "Nebulised"}],
+                },
+                {
+                    "id": "sa_adult_2_8_2",
+                    "pub": "adult",
+                    "code": "2.8.2",
+                    "chapter_num": 2,
+                    "chapter_name": "Blood and Blood Forming Organs",
+                    "specialty": "hematology_nutrition",
+                    "is_hiv_tb": False,
+                    "title": "Venous Thrombo-Embolism - Acute Treatment",
+                    "icd10": "I82",
+                    "sections": {"medicine_treatment": "Rivaroxaban 15mg BD"},
+                    "meds": [{"drug": "Rivaroxaban", "dose": "15mg", "route": "Oral"}],
+                },
+                {
+                    "id": "sa_phc_11_1",
+                    "pub": "phc",
+                    "code": "11.1",
+                    "chapter_num": 11,
+                    "chapter_name": "HIV and AIDS",
+                    "specialty": "hiv_tb",
+                    "is_hiv_tb": True,
+                    "title": "Antiretroviral Therapy",
+                    "icd10": "B20",
+                    "sections": {"description": "ART regimen"},
+                    "meds": [],
+                },
+            ],
+        }
+        with gzip.open(catdir / "sa_stg_diseases.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump(mini_stg, fh, ensure_ascii=False)
+
+        _, meta = compile_bundle(cdir, odir, catalog_dir=catdir, strict_v2=True)
+        assert meta["schema_version"] == "2.3.0"
+        assert meta["counts"]["stg_diseases"] == 3
+        assert meta["counts"]["stg_general_diseases"] == 2
+        assert meta["stg"]["total_conditions"] == 3
+        assert meta["stg"]["general_conditions"] == 2
+        assert meta["stg"]["hiv_tb_conditions"] == 1
+        assert meta["stg"]["by_level"] == {"phc": 1, "adult": 1, "paed": 0}
+        assert len(meta["stg"]["stg_hash"]) == 12
+        stg_out = odir / "sa_stg_diseases.json"
+        assert stg_out.exists()
+        parsed_out = json.loads(stg_out.read_text(encoding="utf-8"))
+        assert len(parsed_out["records"]) == 3
+
     def test_broken_do_not_prescribe_drug_fails_build(self, tmp_path: Path):
         cdir = tmp_path / "content"
         self._seed_mini_content(cdir)
@@ -731,3 +803,9 @@ def test_live_repository_content_integrity():
     assert errors == [], "Content validation errors:\n" + "\n".join(errors)
     assert len(graph["drugs"]) > 0
     assert len(graph["search_index"]) > 0
+    if (catalog_dir / "sa_stg_diseases.json.gz").exists():
+        with gzip.open(catalog_dir / "sa_stg_diseases.json.gz", "rt", encoding="utf-8") as fh:
+            stg_live = json.load(fh)
+        assert isinstance(stg_live.get("records"), list)
+        assert len(stg_live["records"]) >= 1000
+
