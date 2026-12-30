@@ -51,7 +51,7 @@
   function openSuggestMenu(query) {
     const menu = $("searchSuggestMenu");
     const inp = $("globalSearch");
-    if (!menu || !Search || typeof Search.getAutocompleteSuggestions !== "function") return;
+    if (!menu || !Search || typeof Search.getAutocompleteSuggestions !== "function" || !Renderers || typeof Renderers.renderAutocompleteDropdown !== "function") return;
     const clean = String(query || "").trim();
     if (!clean) {
       closeSuggestMenu();
@@ -83,6 +83,7 @@
   function commitGlobalSearch(rawVal) {
     const q = String(rawVal !== undefined ? rawVal : (($("globalSearch") && $("globalSearch").value) || "")).trim();
     closeSuggestMenu();
+    Store.state.uiFilters.searchType = "all";
     Store.state.searchQuery = q;
     const clr = $("btnClearSearch");
     if (clr) clr.classList.toggle("hidden", !q);
