@@ -1306,3 +1306,583 @@ table.clinical-table tr:last-child td { border-bottom: none; }
     color: #4b5563;
   }
 }
+
+
+/* ==========================================================================
+   Clinic OS v2.3 Additions: Live Search Autocomplete, Unified Paper Rx Sheet,
+   Clickable Active Ingredients, SA STG Compendium & Notes/Cases Tabs
+   ========================================================================== */
+
+/* --- Live Autocomplete Search Dropdown (EGX Radar Style) --- */
+.search-shell {
+  position: relative;
+}
+
+.search-suggest-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 68vh;
+  overflow-y: auto;
+  background: var(--bg2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  z-index: 120;
+  padding: 6px;
+}
+
+.search-suggest-menu.hidden {
+  display: none;
+}
+
+.suggest-group-hdr {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  padding: 7px 10px 4px;
+  text-transform: uppercase;
+}
+
+.suggest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--txt);
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.suggest-item:hover,
+.suggest-item.highlighted {
+  background: var(--card-hi);
+  border-color: var(--accent);
+}
+
+.suggest-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.suggest-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.suggest-title {
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: var(--txt);
+}
+
+.suggest-ar {
+  font-size: 0.8rem;
+  color: var(--accent-hi);
+  margin-top: 2px;
+}
+
+.suggest-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggest-meta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--safe);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.suggest-empty {
+  padding: 12px 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.suggest-footer-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.suggest-footer-btn:hover {
+  background: var(--accent);
+  color: #0b0f14;
+}
+
+/* --- Clickable Active Ingredient Pills --- */
+.active-link-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.active-link-sep {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+.active-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.active-link-pill.sm {
+  padding: 2px 7px;
+  font-size: 0.74rem;
+}
+
+.active-link-pill.verified {
+  border-color: var(--safe);
+  background: var(--safe-soft);
+  color: var(--safe);
+}
+
+.active-link-pill.market {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.active-link-pill.warn {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.active-link-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+.active-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.active-drawer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Unified Paper Rx Sheet (1st Default Tab in Disease Detail) --- */
+.rx-paper-sheet {
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+[data-theme="light"] .rx-paper-sheet {
+  background: #ffffff;
+  border-color: #00897b;
+}
+
+.rx-paper-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap-reverse;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+.rx-paper-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  direction: rtl;
+  text-align: right;
+  flex: 1;
+  min-width: 220px;
+}
+
+.rx-paper-meta strong {
+  color: var(--txt);
+}
+
+.rx-paper-doctor {
+  text-align: right;
+  direction: rtl;
+}
+
+.rx-paper-doctor h3 {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+  color: var(--accent-hi);
+}
+
+.rx-paper-doctor div {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.rx-paper-live-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: var(--card-hi);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.rx-paper-body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.rx-paper-symbol {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.3rem;
+  font-style: italic;
+  font-weight: 900;
+  color: var(--accent-hi);
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.rx-paper-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rx-paper-sec-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--accent-hi);
+  margin: 4px 0 8px;
+}
+
+.rx-paper-med-list {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.rx-paper-med-item {
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid transparent;
+}
+
+.rx-paper-med-item.danger {
+  background: var(--danger-soft);
+  border-left-color: var(--danger);
+}
+
+.rx-paper-med-item.warn {
+  background: var(--warn-soft);
+  border-left-color: var(--warn);
+}
+
+.rx-paper-med-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+
+.rx-paper-drug-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--txt);
+  font-weight: 800;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  text-align: left;
+}
+
+.rx-paper-drug-link:hover {
+  color: var(--accent-hi);
+}
+
+.rx-paper-route {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rx-paper-timing {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.rx-paper-live-dose {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  font-size: 0.84rem;
+}
+
+.rx-paper-inst {
+  margin-top: 3px;
+  font-size: 0.88rem;
+  color: var(--txt);
+  line-height: 1.55;
+}
+
+.rx-paper-alert {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.rx-paper-alt-block {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--card-hi);
+  border: 1px dashed var(--border);
+  font-size: 0.84rem;
+}
+
+.rx-paper-alt-hdr {
+  font-weight: 800;
+  color: var(--warn);
+  margin-bottom: 5px;
+}
+
+.rx-paper-alt-row {
+  margin-bottom: 6px;
+}
+
+.rx-paper-alt-row.danger {
+  color: var(--danger);
+}
+
+.rx-paper-dnp {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.rx-paper-divider {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 12px 0;
+}
+
+.rx-paper-bullets {
+  margin: 4px 0 6px;
+  padding-inline-start: 20px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.rx-paper-bullets li {
+  margin-bottom: 4px;
+}
+
+.rx-paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* --- SA STG Compendium (Layer 2 Diseases) --- */
+.stg-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.stg-search-row .search-input {
+  flex: 1;
+}
+
+.badge.stg,
+.badge.stg-phc {
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border-color: rgba(38, 166, 154, 0.35);
+}
+
+.badge.stg-adult {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: rgba(88, 166, 255, 0.35);
+}
+
+.badge.stg-paed {
+  background: var(--purple-soft);
+  color: var(--purple);
+  border-color: rgba(179, 136, 255, 0.35);
+}
+
+.stg-sec-card {
+  margin-bottom: 12px;
+}
+
+.stg-prose p {
+  margin: 0 0 7px;
+  font-size: 0.86rem;
+  line-height: 1.58;
+}
+
+.stg-prose ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.stg-prose li {
+  margin-bottom: 3px;
+}
+
+.stg-subhead {
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--accent-hi);
+  margin: 10px 0 4px;
+}
+
+.stg-eg-status {
+  font-size: 0.72rem;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.stg-eg-status.ok {
+  color: var(--safe);
+}
+
+.stg-eg-status.eg {
+  color: var(--blue);
+}
+
+.stg-eg-status.missing {
+  color: var(--warn);
+}
+
+/* --- Rx Builder Live Autocomplete Input Shell (used in Phase 3) --- */
+.rx-add-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.rx-add-suggest-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 290px;
+  overflow-y: auto;
+  background: var(--bg2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  z-index: 90;
+  padding: 4px;
+}
+
+.rx-add-suggest-menu.hidden {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .rx-paper-sheet {
+    padding: 14px;
+  }
+  .rx-paper-body {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rx-paper-symbol {
+    font-size: 1.7rem;
+  }
+}
+
+@media print {
+  .rx-paper-sheet {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1.5px solid #00695c !important;
+    box-shadow: none !important;
+    padding: 14pt !important;
+  }
+  .rx-paper-drug-link {
+    color: #111827 !important;
+    text-decoration: none !important;
+  }
+  .rx-paper-actions,
+  .rx-paper-live-strip {
+    display: none !important;
+  }
+}
